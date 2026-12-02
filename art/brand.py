@@ -54,10 +54,10 @@ W2,H2=1920,550; hd=paper(W2,H2,9); d=ImageDraw.Draw(hd)
 d.rectangle([14,14,W2-15,H2-15],outline=INKC,width=3); d.rectangle([24,24,W2-25,H2-25],outline=INKC,width=1)
 center(d,W2/2,52,"SAGE",ImageFont.truetype(RYE,116),INKC)
 rule(d,620,1300,200,w=2)
-cast=[("doctor","Doctor"),("details","Details"),("conflicts","Conflicts"),("graphics","Graphics"),("advisor","Advisor"),("troubleshoot","Troubleshoot"),("backups","Backups")]
-sz=200; margin=150; gap=(W2-2*margin-sz*len(cast))/(len(cast)-1); x=margin
+cast=[("doctor","Doctor"),("details","Details"),("conflicts","Conflicts"),("graphics","Graphics"),("advisor","Advisor"),("plugins","Plugins"),("troubleshoot","Troubleshoot"),("backups","Backups")]
+sz=184; margin=118; gap=(W2-2*margin-sz*len(cast))/(len(cast)-1); x=margin
 for t,label in cast:
-    o=owl(t,sz); hd.paste(o,(int(x),236),o); center(d,x+sz/2,446,label,gar(36,600),INKC); x+=sz+gap
+    o=owl(t,sz); hd.paste(o,(int(x),240),o); center(d,x+sz/2,440,label,gar(34,600),INKC); x+=sz+gap
 hd.save(f"{OUT}/sage_nexus_header_1920x550.png")
 
 # preview sheet
