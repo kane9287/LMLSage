@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Weapon Tweaks</Name>
+  <Author>Eve</Author>
+  <Version>1.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/weapons.meta</GamePath>
+        <FilePath>weapons.meta</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

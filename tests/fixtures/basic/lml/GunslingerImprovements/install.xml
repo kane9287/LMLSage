@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Gunslinger Improvements</Name>
+  <Author>Gus</Author>
+  <Version>1.0</Version>
+  <Link>https://www.nexusmods.com/reddeadredemption2/mods/7242</Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/shop_items.meta</GamePath>
+        <FilePath>shop_items.meta</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

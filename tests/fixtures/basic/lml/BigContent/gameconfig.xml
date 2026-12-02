@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fwAllConfigs>
+  <ConfigArray>
+    <Item>
+      <Build>Any</Build>
+      <Platforms>Any</Platforms>
+      <Config type="CGameConfig">
+        <PoolSizes>
+          <Entries>
+          <Item>
+            <PoolName>AnimatedBuilding</PoolName>
+            <PoolSize value="25"/>
+          </Item>
+          <Item>
+            <PoolName>Building</PoolName>
+            <PoolSize value="6000"/>
+          </Item>
+          <Item>
+            <PoolName>ScenarioPoint</PoolName>
+            <PoolSize value="9000"/>
+          </Item>
+          </Entries>
+        </PoolSizes>
+      </Config>
+    </Item>
+  </ConfigArray>
+</fwAllConfigs>

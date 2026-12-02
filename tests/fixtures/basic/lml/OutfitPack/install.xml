@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Outfit Pack</Name>
+  <Author>Fay</Author>
+  <Version>1.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <StreamingFiles>stream</StreamingFiles>
+      <StreamingFiles>Options/Hats</StreamingFiles>
+      <DataFile type="LML_RPF_MANIFEST">manifest_outfits.ymf</DataFile>
+    </Resource>
+  </Resources>
+</EasyInstall>

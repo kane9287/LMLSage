@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Weather Pack B</Name>
+  <Author>Bob</Author>
+  <Version>2.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_clear.xml</GamePath>
+        <FilePath>w_clear.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_rain.xml</GamePath>
+        <FilePath>w_rain.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_fog.xml</GamePath>
+        <FilePath>w_fog.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_snow.xml</GamePath>
+        <FilePath>w_snow.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_thunder.xml</GamePath>
+        <FilePath>w_thunder.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_cloudy.xml</GamePath>
+        <FilePath>w_cloudy.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/visualsettings.dat</GamePath>
+        <FilePath>visualsettings.dat</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

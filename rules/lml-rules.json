@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "updated": "2026-12-02",
+  "about": "Shared load-order rules for LML Sage. Every rule must quote its source (the mod author's page, readme or post). Add rules with a pull request or a 'rule' issue: https://github.com/rams95blue/LMLSage/issues/new?labels=rule",
+  "mods": {
+    "gunslinger-improvements": { "names": ["Gunslinger Improvements"], "nexus": [7242] },
+    "catalogue-improvements":  { "names": ["Catalogue Improvements", "CI"] },
+    "the-outlaws-return":      { "names": ["The Outlaw's Return", "TOR - The Outlaw's Return", "TOR"] }
+  },
+  "rules": [
+    {
+      "kind": "after", "mod": "gunslinger-improvements", "other": "catalogue-improvements",
+      "evidence": "give Gunslinger Improvements priority over CI (and TOR, if you are using that) by placing it below those mods on your load list",
+      "source": "https://www.nexusmods.com/reddeadredemption2/mods/7242"
+    },
+    {
+      "kind": "after", "mod": "gunslinger-improvements", "other": "the-outlaws-return",
+      "evidence": "give Gunslinger Improvements priority over CI (and TOR, if you are using that) by placing it below those mods on your load list",
+      "source": "https://www.nexusmods.com/reddeadredemption2/mods/7242"
+    },
+    {
+      "kind": "overwrite", "mod": "gunslinger-improvements",
+      "evidence": "placing it below those mods on your load list, and ticking the \"overwrite\" box",
+      "source": "https://www.nexusmods.com/reddeadredemption2/mods/7242"
+    },
+    {
+      "kind": "requires-tool", "mod": "gunslinger-improvements", "other": "ScriptHookRDR2",
+      "evidence": "Make sure you have ScriptHookRDR2 and Lenny's Mod Loader installed",
+      "source": "https://www.nexusmods.com/reddeadredemption2/mods/7242"
+    }
+  ]
+}

@@ -103,6 +103,7 @@ namespace LmlSage
             btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => SaveOrder());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
             var btRefresh = Btn("Refresh", "Re-read mods.xml and every mod folder from disk, then analyze again (F5)", (s, e) => ReloadPrompt());
+            var btSort = Btn("Sort", "Sort the load order with the shared rules, Sage's own rules and authors' instructions (preview first)", (s, e) => SortLoadOrder());
             var btLml = Btn("LML Manager", "Open Lenny's Mod Manager to install, update and reorder mods. Sage refreshes when it saves.", (s, e) => OpenLmlManager());
             var btBackups = Btn("Backups", "Restore, compare or make backups", (s, e) => ShowBackups());
             var trouble = new ToolStripDropDownButton(Theme.Caps("Troubleshoot")) { ShowDropDownArrow = true, ToolTipText = "Tools for tracking down a bug" };
@@ -115,11 +116,18 @@ namespace LmlSage
             trouble.DropDownItems.Add("What changed since known good?", null, (s, e) => ShowKnownGoodDiff());
             trouble.DropDownItems.Add(new ToolStripSeparator());
             trouble.DropDownItems.Add("Which mod provides this file?…   Ctrl+Shift+F", null, (s, e) => ShowWhoProvides());
+            trouble.DropDownItems.Add("Merge duplicate XML files…", null, (s, e) => ShowMergeCandidates());
+            trouble.DropDownItems.Add(new ToolStripSeparator());
+            trouble.DropDownItems.Add("Share my setup (file)…", null, (s, e) => ExportSetup());
+            trouble.DropDownItems.Add("Copy my setup as text", null, (s, e) => CopySetupText());
+            trouble.DropDownItems.Add("Compare with a shared setup…", null, (s, e) => CompareSetup());
             foreach (ToolStripItem i in trouble.DropDownItems) i.ForeColor = Theme.Text;
             var more = new ToolStripDropDownButton(Theme.Caps("More")) { ShowDropDownArrow = true };
             more.DropDownItems.Add("Reload  (F5)", null, (s, e) => ReloadPrompt());
             var prof = new ToolStripMenuItem("Profiles"); prof.DropDownOpening += (s, e) => { FillProfiles(prof); ThemeMenu(prof); }; prof.DropDownItems.Add("(loading)"); more.DropDownItems.Add(prof);
             more.DropDownItems.Add("Export report…", null, (s, e) => ExportReport());
+            more.DropDownItems.Add("Check for mod updates", null, (s, e) => CheckModUpdates(false));
+            more.DropDownItems.Add("Shared rules: update now", null, (s, e) => LoadShared(true, true));
             more.DropDownItems.Add(new ToolStripSeparator());
             more.DropDownItems.Add("Open game folder", null, (s, e) => OpenPath(store != null ? store.GameDir : null));
             more.DropDownItems.Add("Open lml folder", null, (s, e) => OpenPath(store != null ? store.LmlDir : null));
@@ -127,8 +135,9 @@ namespace LmlSage
             more.DropDownItems.Add("Launch Red Dead Redemption 2", null, (s, e) => LaunchGame());
             more.DropDownItems.Add(new ToolStripSeparator());
             more.DropDownItems.Add("Settings…", null, (s, e) => OpenSettings());
+            more.DropDownItems.Add("About LML Sage…", null, (s, e) => ShowAbout());
             foreach (ToolStripItem i in more.DropDownItems) i.ForeColor = Theme.Text;
-            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSave, btBackups, trouble, more });
+            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more });
             ThemeMenu(trouble); ThemeMenu(more);
             foreach (ToolStripItem it in tools.Items) it.ForeColor = Theme.Text;
             logo.ForeColor = Theme.Style == SkinStyle.Classic ? Color.White : Theme.Accent;
@@ -208,8 +217,8 @@ namespace LmlSage
 
             // ---- right: tabs
             tabs = new DarkTabs { Dock = DockStyle.Fill };
-            tpDoctor = new TabPage("Doctor"); tpDetails = new TabPage("Mod details"); tpConf = new TabPage("Conflicts"); tpGfx = new TabPage("Graphics stack"); tpAdvisor = new TabPage("Advisor"); tpLog = new TabPage("Activity");
-            foreach (var tp in new[] { tpDoctor, tpDetails, tpConf, tpGfx, tpAdvisor, tpLog }) { tp.BackColor = Theme.Face; tp.ForeColor = Theme.Text; tp.Font = Theme.UiFont; tp.Padding = new Padding(8); tabs.TabPages.Add(tp); }
+            tpDoctor = new TabPage("Doctor"); tpDetails = new TabPage("Mod details"); tpConf = new TabPage("Conflicts"); tpGfx = new TabPage("Graphics stack"); tpAdvisor = new TabPage("Advisor"); tpPlugins = new TabPage("Plugins"); tpLog = new TabPage("Activity");
+            foreach (var tp in new[] { tpDoctor, tpDetails, tpConf, tpGfx, tpAdvisor, tpPlugins, tpLog }) { tp.BackColor = Theme.Face; tp.ForeColor = Theme.Text; tp.Font = Theme.UiFont; tp.Padding = new Padding(8); tabs.TabPages.Add(tp); }
             BuildDoctor(); BuildDetails(); BuildConflicts(); BuildGraphics(); BuildAdvisor();
             rtLog = MkRich(); rtLog.Font = Theme.Mono; tpLog.Controls.Add(Theme.Sunk(rtLog));
             AddHeader(tpDoctor, "doctor", "Doctor", "Checks your setup for conflicts, broken files, graphics mix-ups and crash clues.");
@@ -218,6 +227,7 @@ namespace LmlSage
             AddHeader(tpGfx, "graphics", "Graphics stack", "Every graphics-related game file, and which mod's copy the game uses.");
             AddHeader(tpAdvisor, "advisor", "Advisor", "Load-order advice from mod authors and the community.");
             AddHeader(tpLog, "activity", "Activity", "What Sage did this session.");
+            BuildPlugins();
             split.Panel2.Controls.Add(tabs);
 
             banner = new InfoBar();
@@ -318,6 +328,7 @@ namespace LmlSage
             ab("Paste notes…", "Paste text Sage can't fetch (a sticky post, a Discord answer…) for the selected mod", (s, e) => PasteNotes(CurrentMod()));
             ab("Preview reorder", "Show the load order that satisfies the ticked rules", (s, e) => PreviewReorder(false));
             ab("Apply reorder", "Reorder the list to satisfy the ticked rules (what-if until Apply; Undo works)", (s, e) => PreviewReorder(true));
+            ab("Share rule…", "Propose the selected rule for the shared rule list on GitHub (opens a prefilled issue)", (s, e) => SuggestRule());
             lblAdvisor = new Label { Dock = DockStyle.Top, Height = 24, ForeColor = Theme.Muted, BackColor = Theme.Face, Text = "Advice from mod authors (pages, readmes, file notes) and the community (Nexus comments, forum threads), merged by consensus. Tick the rules you trust." };
             var sp = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 300, BackColor = Theme.Face, SplitterWidth = 5 };
             sp.Panel1.BackColor = Theme.Face; sp.Panel2.BackColor = Theme.Face;
@@ -371,6 +382,14 @@ namespace LmlSage
             catch (Exception ex) { MessageBox.Show(this, "Could not read the lml folder:\n" + ex.Message, "LML Sage"); return; }
             dirty = false; pendingChanges.Clear(); ResetHistory(); UpdateTitle();
             bisect = backups != null ? Bisect.Load(Bisect.PathFor(backups.Root)) : null; UpdateBisectBar();
+            plugins = Plugins.Scan(store.GameDir); FillPlugins();
+            gameBuild = Updates.GameBuild(store.GameDir, null);
+            if (backups != null)
+            {
+                DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen);
+                DateTime? w; int n; modUpdates = Updates.Load(Path.Combine(backups.Root, "updates.txt"), out w, out n); updatesChecked = w;
+            }
+            if (shared == null && settings.SharedRules) LoadShared(true, false);
             Log("Loaded " + store.Mods.Count + " mods from " + store.LmlDir);
             Log(lmlManager != null ? "LML Mod Manager: " + lmlManager : "LML Mod Manager (ModManager.UI.exe) not found — set it in Settings to open it from Sage.");
             loadedHash = FileHash(store.ModsXmlPath);
@@ -419,12 +438,15 @@ namespace LmlSage
                     rules = Advisor.Consolidate(rules.Concat(Advisor.BuiltinRules(analysis).Where(b => !rules.Any(r => r.Id == b.Id))));
                     ApplyDecisions();
                     AddKnownGoodFinding();
+                    if (gameBuild == null && analysis.VfsLog != null && !string.IsNullOrEmpty(analysis.VfsLog.GameVersion) && backups != null) { gameBuild = analysis.VfsLog.GameVersion; DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen); }
+                    AddSessionFindings(); MergeShared(false);
                     cats = Categories.Compute(analysis); FillCatCombo();
                     FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); ShowModDetails();
                     stLeft.Text = string.Format("{0} critical · {1} high · {2} medium   │", analysis.Count(Severity.Critical), analysis.Count(Severity.High), analysis.Count(Severity.Medium));
                     UpdateHeaders();
                     stMid.Text = analysis.Store.Mods.Count(m => m.Enabled) + " of " + analysis.Store.Mods.Count + " mods enabled · " + analysis.Targets.Count + " game files touched · " + analysis.Conflicts.Count() + " contested";
                     if (reanalyzeQueued) { reanalyzeQueued = false; Analyze(); }
+                    else if (!autoChecksDone) { autoChecksDone = true; AutoChecks(); }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
@@ -477,6 +499,7 @@ namespace LmlSage
                 n.Add(risk == 2 ? "⚠ " + st.Missing + " missing" : "◌ " + st.Missing + " trimmed");
             }
             int ex = ModEditor.CountExcluded(m, store.LmlDir); if (ex > 0) n.Add("✂ " + ex + " excluded");
+            var upd = modUpdates.FirstOrDefault(u => u.Folder == m.Folder); if (upd != null) n.Add("↑ " + upd.Latest);
             if (analysis != null && analysis.Findings.Any(f => f.Area == "Graphics" && f.Sev >= Severity.High && f.Mods.Contains(m.Folder))) n.Add("◐ graphics");
             return string.Join("  ", n);
         }
@@ -685,6 +708,9 @@ namespace LmlSage
                 var fs = analysis.Findings.Where(f => f.Mods.Contains(m.Folder) && !memory.Muted.Contains(f.Key)).ToList();
                 if (fs.Count > 0) fact("Doctor", fs.Count + " finding(s), worst: " + fs.Max(f => f.Sev));
             }
+            if (st.TextureBytes > 0) fact("Textures", Util.HumanSize(st.TextureBytes) + " in " + st.TextureFiles + " .ytd file(s) used by the game");
+            var mu = modUpdates.FirstOrDefault(u => u.Folder == m.Folder);
+            if (mu != null) fact("Update", mu.Latest + " on Nexus (you have " + mu.Installed + ")");
             var rel = rules.Where(r => r.Mod == m.Folder || r.Other == m.Folder).ToList();
             if (rel.Count > 0) fact("Advisor", rel.Count + " rule(s), " + rel.Count(r => Advisor.Satisfied(r, store.Mods) == false) + " not met");
             var buttons = new List<KeyValuePair<string, Action>>
@@ -692,6 +718,7 @@ namespace LmlSage
                 new KeyValuePair<string, Action>("Show in list", () => SelectMod(m)),
                 new KeyValuePair<string, Action>("Open folder", () => OpenPath(Path.Combine(store.LmlDir, m.Folder))),
             };
+            if (mu != null) buttons.Add(new KeyValuePair<string, Action>("Get update", () => SettingsDialog.Open(mu.Url + "?tab=files")));
             if (m.Info != null && !string.IsNullOrEmpty(m.Info.Link)) buttons.Add(new KeyValuePair<string, Action>("Mod page", () => SettingsDialog.Open(m.Info.Link)));
             if (analysis != null && analysis.Findings.Any(f => f.Mods.Contains(m.Folder))) buttons.Add(new KeyValuePair<string, Action>("Its findings", () => { tbFindMod = m.Folder; tabs.SelectedTab = tpDoctor; FillFindings(); }));
             new ModCard(m.DisplayName, facts, buttons).ShowNear(screen, this);
@@ -846,6 +873,7 @@ namespace LmlSage
                         return;
                     }
                     break;
+                case "mergeXml": MergeXml(a.Other); return;
                 case "excludeMany":
                     {
                         var byMod = (a.Other ?? "").Split('\n').Where(l => l.Contains("\t")).Select(l => l.Split('\t')).GroupBy(p => p[0]).ToList();
@@ -1186,16 +1214,445 @@ namespace LmlSage
         }
         DropButton cbCat; bool suppressCat;
 
+        // ---- merge duplicate XML files
+        void MergeXml(string targetKey)
+        {
+            if (analysis == null || store == null) return;
+            var t = analysis.Targets.FirstOrDefault(x => x.Key == targetKey);
+            if (t == null) { MessageBox.Show(this, "That file isn't in the current analysis any more. Analyze again.", "Merge"); return; }
+            // one copy per enabled mod, highest priority (lowest in the list) first
+            var src = t.Providers.Where(p => p.Mod.Enabled && p.Source != null && File.Exists(p.Source)).GroupBy(p => p.Mod)
+                       .Select(g => g.Last()).OrderByDescending(p => store.Mods.IndexOf(p.Mod))
+                       .Select(p => new MergeSource { Mod = p.Mod, File = p.Source }).ToList();
+            if (src.Count < 2) { MessageBox.Show(this, "Fewer than two enabled mods provide this file, so there's nothing to merge.", "Merge"); return; }
+            var notXml = src.Where(x => !XmlMerge.IsTextXml(x.File)).ToList();
+            if (notXml.Count > 0) { MessageBox.Show(this, "These copies aren't text XML (binary RSC files can't be merged):\n" + string.Join("\n", notXml.Select(x => x.Mod.DisplayName)), "Merge"); return; }
+            string gamePath = Analyzer.Display(t.Key), file = Path.GetFileName(gamePath);
+            bool max = XmlMerge.PrefersMax(gamePath);
+            var res = XmlMerge.Merge(src, max);
+            if (res.Error != null) { MessageBox.Show(this, "Can't merge: " + res.Error, "Merge"); return; }
+            var create = new KeyValuePair<string, Action>("Create the merged mod", () =>
+            {
+                if (dirty && MessageBox.Show(this, "Apply your unapplied changes first? The merged mod is added to the list as a new entry.", "Merge", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                if (dirty && !SaveOrder()) return;
+                bool gc = Path.GetFileName(gamePath).Equals("gameconfig.xml", StringComparison.OrdinalIgnoreCase);
+                var turnOff = MessageBox.Show(this, "Also turn off " + file + " in the original mods (" + string.Join(", ", src.Select(x => x.Mod.DisplayName)) + ")?\n\n" +
+                    (gc ? "Strongly recommended: two active gameconfig.xml files crash the game." : "Recommended: then only the merged copy is active, whatever the order.") +
+                    "\nThe entries are commented out in their install.xml (backups kept; right-click a mod → Restore excluded files).", "Merge", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (turnOff == DialogResult.Cancel) return;
+                if (backups != null) try { backups.Snapshot("pre-exclude", "Before merging " + file); } catch (Exception ex) { MessageBox.Show(this, "Snapshot failed, nothing was changed:\n" + ex.Message, "Merge"); return; }
+                string folder;
+                try { folder = XmlMerge.WriteMod(store.LmlDir, gamePath, res.Doc, src.Select(x => x.Mod.DisplayName)); }
+                catch (Exception ex) { MessageBox.Show(this, "Couldn't write the merged mod: " + ex.Message, "Merge"); return; }
+                Log("Merged " + file + " from " + src.Count + " mods into lml\\" + folder);
+                if (turnOff == DialogResult.Yes)
+                    foreach (var x in src)
+                        try { foreach (var l in ModEditor.Exclude(x.Mod, new[] { t.Key }, store.LmlDir, dataDir)) Log("  " + x.Mod.DisplayName + ": " + l); }
+                        catch (Exception ex) { Log("  exclude failed for " + x.Mod.DisplayName + ": " + ex.Message); }
+                foreach (Form f in Application.OpenForms.Cast<Form>().Where(x => x.Text.StartsWith("Merge ")).ToList()) f.Close();
+                LoadGame();   // picks the new folder up at the bottom of the list
+                var nm = store.Mods.FirstOrDefault(x => x.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
+                if (nm != null)
+                {
+                    store.Mods.Remove(nm); store.Mods.Add(nm); nm.Enabled = true;
+                    MarkDirty("Added the merged " + file + " at the bottom");
+                    FillMods(); Reselect(new[] { nm });
+                    MessageBox.Show(this, "Created \"" + folder + "\" at the bottom of the list. Press Apply to write it to mods.xml.", "Merge");
+                }
+            });
+            TextReport("Merge " + file, rt =>
+            {
+                AppendRt(rt, src.Count + " copies of " + gamePath + "\n", Theme.Title, Theme.Accent);
+                AppendRt(rt, "Starting from \"" + src[0].Mod.DisplayName + "\" (the copy the game uses now), adding what the others have:\n", Theme.UiFont, Theme.Text);
+                AppendRt(rt, "  " + res.Added + " entr" + (res.Added == 1 ? "y" : "ies") + " added that only another mod has\n", Theme.UiFont, Theme.Text);
+                if (max) AppendRt(rt, "  " + res.Raised + " value(s) raised to the larger number (gameconfig: bigger pools avoid crashes)\n", Theme.UiFont, Theme.Text);
+                AppendRt(rt, "  " + res.Kept + (max ? " value(s) where the copy in use already had the larger number\n\n" : " value(s) where the mods disagree and the load-order winner's value was kept\n\n"), Theme.UiFont, Theme.Text);
+                if (res.Decisions.Count == 0) AppendRt(rt, "The copies are equivalent — merging adds nothing.\n", Theme.UiFont, Theme.Muted);
+                foreach (var d in res.Decisions.Take(120))
+                {
+                    AppendRt(rt, "• " + d.Where + "\n", Theme.UiFont, Theme.Text);
+                    AppendRt(rt, "     " + (d.Chosen == "(added)" ? "added from \"" + d.From + "\"" : "= " + d.Chosen + "  from \"" + d.From + "\"" + (d.Over.Length > 0 ? "   (other: " + d.Over + ")" : "")) + " — " + d.Why + "\n", Theme.UiFont, d.Why.StartsWith("load-order") ? Theme.Sev[2] : Theme.Muted);
+                }
+                if (res.Decisions.Count > 120) AppendRt(rt, "… and " + (res.Decisions.Count - 120) + " more\n", Theme.UiFont, Theme.Muted);
+                AppendRt(rt, "\nThe merged file becomes a small mod of its own (lml\\Sage Merged - " + Path.GetFileNameWithoutExtension(file) + ") at the bottom of the list. Nothing in the original mods changes unless you choose to turn their copy off. Test in game; if something's wrong, delete that folder and restore the excluded entries.", Theme.UiFont, Theme.Muted);
+            }, src.Select(x => x.Mod.Folder), res.Decisions.Count > 0 ? new[] { create } : new KeyValuePair<string, Action>[0]);
+        }
+
+        void ShowMergeCandidates()
+        {
+            if (analysis == null) { MessageBox.Show(this, "Analyze first.", "Merge duplicate XML files"); return; }
+            var cands = analysis.Findings.SelectMany(f => f.Actions).Where(x => x.Kind == "mergeXml").GroupBy(x => x.Other).Select(g => g.First()).ToList();
+            if (cands.Count == 0) { MessageBox.Show(this, "No XML/meta file is replaced by two or more enabled mods with different content.\n\n(Graphics files such as timecycles are tuned as a set and aren't offered for merging.)", "Merge duplicate XML files"); return; }
+            var menu = new ContextMenuStrip { Renderer = Theme.Renderer(), BackColor = Theme.Panel, ForeColor = Theme.Text };
+            foreach (var c in cands) { var key = c.Other; var t = analysis.Targets.FirstOrDefault(x => x.Key == key); menu.Items.Add(Analyzer.Display(key) + (t != null ? "   (" + t.DistinctMods().Count(m => m.Enabled) + " mods)" : ""), null, (s, e) => MergeXml(key)).ForeColor = Theme.Text; }
+            menu.Show(Cursor.Position);
+        }
+
+        // ================================================================== 0.2: shared rules, sorting, updates, sharing, plugins
+        SharedRules.Loaded shared;
+        List<ModUpdate> modUpdates = new List<ModUpdate>();
+        DateTime? updatesChecked;
+        string gameBuild, gameChangedFrom;
+        List<PluginInfo> plugins = new List<PluginInfo>();
+        bool autoChecksDone, updateCheckRunning, pluginsConfirmed;
+        readonly List<Finding> sessionFindings = new List<Finding>();
+        TabPage tpPlugins; ListView lvPlugins; bool fillingPlugins;
+
+        IEnumerable<int> NexusIdsOf(ModEntry m)
+        {
+            var ids = new List<int>();
+            var l = m.Info != null ? Util.NexusModId(m.Info.Link) : null; if (l.HasValue) ids.Add(l.Value);
+            List<string> u;
+            if (memory.Urls.TryGetValue(m.Folder, out u)) foreach (var x in u) { var i = Util.NexusModId(x); if (i.HasValue && !ids.Contains(i.Value)) ids.Add(i.Value); }
+            return ids;
+        }
+        int? NexusIdOf(ModEntry m) { foreach (var i in NexusIdsOf(m)) return i; return null; }
+        string LinkOf(ModEntry m) { return UrlsFor(m).FirstOrDefault() ?? ""; }
+
+        // ---- shared rules
+        void LoadShared(bool online, bool tell)
+        {
+            if (!settings.SharedRules && !tell) return;
+            web.CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(24, settings.CacheHours)));
+            Task.Factory.StartNew(() => SharedRules.Load(Util.AppDataDir(), web, online))
+                .ContinueWith(t =>
+                {
+                    if (t.Exception != null) { Log("Shared rules: " + t.Exception.GetBaseException().Message); return; }
+                    shared = t.Result;
+                    if (shared.Doc == null) { Log("Shared rules: none available" + (shared.Error != null ? " (" + shared.Error + ")" : "")); return; }
+                    Log("Shared rules: " + shared.RuleCount + " rule(s) for " + shared.ModCount + " mod(s), list of " + shared.Updated + " (" + shared.Origin + ")" + (shared.Error != null ? " — couldn't download: " + shared.Error : ""));
+                    int added = MergeShared(true);
+                    if (tell) MessageBox.Show(this, "Shared rule list " + shared.Updated + " (" + shared.Origin + "): " + shared.RuleCount + " rule(s) in total, " + added + " new for the mods you have installed.\n\nThe list lives on GitHub; anyone can propose rules (Advisor → Share rule…).", "Shared rules");
+                }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        int MergeShared(bool refill)
+        {
+            if (shared == null || shared.Doc == null || store == null || !settings.SharedRules) return 0;
+            var sr = SharedRules.Rules(shared.Doc, store.Mods, NexusIdsOf).Where(n => !rules.Any(r => r.Id == n.Id && r.Shared)).ToList();
+            if (sr.Count == 0) return 0;
+            Advisor.GameDir = store.GameDir;
+            rules = Advisor.Consolidate(rules.Concat(sr)); ApplyDecisions();
+            if (refill) FillRules();
+            return sr.Count;
+        }
+
+        void SuggestRule()
+        {
+            var r = lvRules.SelectedItems.Cast<ListViewItem>().Select(i => i.Tag as OrderRule).FirstOrDefault();
+            if (r == null) { MessageBox.Show(this, "Select a rule in the list first.", "Share rule"); return; }
+            if (r.Shared) { MessageBox.Show(this, "This rule is already in the shared list.", "Share rule"); return; }
+            Func<string, string> nm = f => { var m = store.Mods.FirstOrDefault(x => x.Folder == f); return m != null ? m.DisplayName : f; };
+            if (MessageBox.Show(this, "This opens a prefilled GitHub issue (you need a free GitHub account) proposing:\n\n  " + r.Describe(nm) + "\n\nRules are accepted when they quote the mod author's own instructions, so please check that the source link and quote are right before sending.", "Share rule", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK)
+                SettingsDialog.Open(SharedRules.IssueUrl(r, nm));
+        }
+
+        // ---- sort load order
+        void SortLoadOrder()
+        {
+            if (store == null || analysis == null) { MessageBox.Show(this, "Load and analyze a game folder first.", "Sort load order"); return; }
+            MergeShared(false);
+            var used = rules.Where(r => (r.Kind == RuleKind.After || r.Kind == RuleKind.Top || r.Kind == RuleKind.Bottom) && r.Decision != false &&
+                                        (r.Decision == true || r.Shared || r.Builtin || (!r.Community && r.Confidence >= 0.7))).ToList();
+            Func<string, string> nm = f => { var m = store.Mods.FirstOrDefault(x => x.Folder == f); return m != null ? m.DisplayName : f; };
+            if (used.Count == 0)
+            {
+                MessageBox.Show(this, "No load-order rules apply to your mods yet.\n\nSage sorts with: the shared rule list from GitHub, its own rules (patches below the mod they patch…), and authors' instructions the Advisor found. Run the Advisor (\"Ask the web\") to find more, and share good ones so everybody gets them.", "Sort load order");
+                return;
+            }
+            var res = Advisor.Reorder(store.Mods, used);
+            var before = store.Mods.ToList();
+            var moved = res.Order.Where(m => before.IndexOf(m) != res.Order.IndexOf(m) && used.Any(r => r.Mod == m.Folder || r.Other == m.Folder)).ToList();
+            var apply = new KeyValuePair<string, Action>("Apply to the list", () =>
+            {
+                if (moved.Count == 0) return;
+                store.Mods = res.Order; MarkDirty("Sorted the load order (" + moved.Count + " mod(s) moved)");
+                FillMods(); Reselect(moved); FillRules(); QueueAnalyze();
+                foreach (Form f in Application.OpenForms.Cast<Form>().Where(x => x.Text == "Sort load order").ToList()) f.Close();
+            });
+            TextReport("Sort load order", rt =>
+            {
+                AppendRt(rt, (moved.Count == 0 ? "Your order already follows every rule below." : moved.Count + " mod(s) move. Nothing is written until you press Apply in the main window; Undo works.") + "\n\n", Theme.Title, Theme.Accent);
+                foreach (var m in moved)
+                {
+                    var why = used.Where(r => (r.Mod == m.Folder || r.Other == m.Folder) && Advisor.Satisfied(r, before) == false).Select(r => r.Describe(nm)).FirstOrDefault()
+                           ?? used.Where(r => r.Mod == m.Folder || r.Other == m.Folder).Select(r => r.Describe(nm)).FirstOrDefault() ?? "";
+                    AppendRt(rt, "  \"" + m.DisplayName + "\"  #" + (before.IndexOf(m) + 1) + " → #" + (res.Order.IndexOf(m) + 1) + "\n", Theme.UiBold, Theme.Text);
+                    if (why.Length > 0) AppendRt(rt, "      because: " + why + "\n", Theme.UiFont, Theme.Muted);
+                }
+                foreach (var p in res.Problems) AppendRt(rt, "\n⚠ " + p + "\n", Theme.UiFont, Theme.Sev[2]);
+                Action<string, IEnumerable<OrderRule>> group = (h, list) =>
+                {
+                    var l = list.ToList(); if (l.Count == 0) return;
+                    AppendRt(rt, "\n" + h + " (" + l.Count + ")\n", Theme.UiBold, Theme.Accent);
+                    foreach (var r in l.Take(40)) AppendRt(rt, "   " + r.Describe(nm) + "\n", Theme.UiFont, Advisor.Satisfied(r, res.Order) == false ? Theme.Sev[2] : Theme.Text);
+                };
+                group("From the shared rule list", used.Where(r => r.Shared));
+                group("Sage's own rules", used.Where(r => !r.Shared && r.Builtin));
+                group("From authors' pages and readmes", used.Where(r => !r.Shared && !r.Builtin && r.Decision != true));
+                group("Rules you ticked", used.Where(r => !r.Shared && !r.Builtin && r.Decision == true));
+                AppendRt(rt, "\nUntick a rule in the Advisor to leave it out. Rules from user comments are only used when you tick them.", Theme.UiFont, Theme.Muted);
+            }, used.SelectMany(r => new[] { r.Mod, r.Other }).Where(x => x != null).Distinct(), moved.Count > 0 ? new[] { apply } : new KeyValuePair<string, Action>[0]);
+        }
+
+        // ---- updates
+        void AutoChecks()
+        {
+            if (!settings.CheckUpdates) return;
+            Task.Factory.StartNew(() => { string tag, url; bool newer = Updates.CheckSage(web, out tag, out url); return Tuple.Create(newer, tag, url); })
+                .ContinueWith(t =>
+                {
+                    if (t.Exception != null || !t.Result.Item1 || banner.Visible) return;
+                    banner.Msg.Text = "LML Sage " + t.Result.Item2 + " is available (you have " + AppInfo.Version + ").";
+                    banner.Buttons.Controls.Clear();
+                    var url = t.Result.Item3;
+                    var b1 = new RetroButton { Text = "Download", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 6, 0) }; b1.Click += (s, e) => SettingsDialog.Open(url);
+                    var b2 = new RetroButton { Text = "Later", AutoSize = true }; b2.Click += (s, e) => banner.Visible = false;
+                    banner.Buttons.Controls.Add(b1); banner.Buttons.Controls.Add(b2); banner.Visible = true;
+                    Log("LML Sage " + t.Result.Item2 + " is available: " + url);
+                }, TaskScheduler.FromCurrentSynchronizationContext());
+            if (!string.IsNullOrWhiteSpace(settings.NexusKey) && (updatesChecked == null || (DateTime.Now - updatesChecked.Value).TotalHours >= 12)) CheckModUpdates(true);
+        }
+
+        void CheckModUpdates(bool silent)
+        {
+            if (store == null || updateCheckRunning) return;
+            if (string.IsNullOrWhiteSpace(settings.NexusKey))
+            {
+                if (!silent && MessageBox.Show(this, "Checking your mods for updates uses the Nexus API, which needs your free personal API key.\n\nOpen Settings to add it?", "Mod updates", MessageBoxButtons.YesNo) == DialogResult.Yes) OpenSettings();
+                return;
+            }
+            int linked = store.Mods.Count(m => NexusIdOf(m).HasValue);
+            if (linked == 0) { if (!silent) MessageBox.Show(this, "None of your mods has a known Nexus page yet. Run the Advisor's \"Ask the web\" once: it finds most of them by name.", "Mod updates"); return; }
+            updateCheckRunning = true;
+            web.NexusApiKey = settings.NexusKey; web.CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(12, settings.CacheHours)));
+            var mods = store.Mods.ToList();
+            Log("Checking " + linked + " linked mod(s) for updates on Nexus…");
+            int checkedCount = 0; string error = null;
+            Task.Factory.StartNew(() => Updates.CheckMods(mods, NexusIdOf, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
+                .ContinueWith(t =>
+                {
+                    updateCheckRunning = false;
+                    if (t.Exception != null) { Log("Update check failed: " + t.Exception.GetBaseException().Message); return; }
+                    modUpdates = t.Result; updatesChecked = DateTime.Now;
+                    if (backups != null) try { Updates.Save(Path.Combine(backups.Root, "updates.txt"), modUpdates, checkedCount); } catch { }
+                    Log("Update check: " + checkedCount + " checked, " + modUpdates.Count + " with a newer version" + (error != null ? " (some failed: " + error + ")" : ""));
+                    stMid.Text = modUpdates.Count + " mod update(s) on Nexus";
+                    AddSessionFindings(); FillMods(); FillFindings(); UpdateHeaders();
+                    if (!silent) MessageBox.Show(this, checkedCount == 0 ? "Couldn't reach Nexus" + (error != null ? ": " + error : ".") : modUpdates.Count == 0 ? "All " + checkedCount + " linked mod(s) are up to date." : modUpdates.Count + " mod(s) have a newer version on Nexus. They're marked ↑ in the list and listed in the Doctor.", "Mod updates");
+                }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// Findings that come from outside the analysis itself (game updates, mod updates, plugins off); re-added after each analysis.
+        void AddSessionFindings()
+        {
+            if (analysis == null) return;
+            foreach (var f in sessionFindings) analysis.Findings.Remove(f);
+            sessionFindings.Clear();
+            if (gameChangedFrom != null && gameBuild != null)
+                sessionFindings.Add(new Finding
+                {
+                    Sev = Severity.Medium, Area = "Environment", Title = "The game was updated: " + gameChangedFrom + " → " + gameBuild,
+                    Detail = "Since Sage last saw this install, RDR2 changed build. ScriptHookRDR2 and many ASI plugins only work with the builds they were made for; after a game update they are the usual cause of crashes at start-up or in story missions. LML itself normally keeps working (vfs.log says so when it doesn't recognise the build).",
+                    Fix = "Update ScriptHookRDR2 and your ASI plugins first. If the game won't start, turn plugins off in the Plugins tab and back on a few at a time, or use Find the culprit with \"Also suspect ASI plugins\"."
+                });
+            if (modUpdates.Count > 0)
+            {
+                var f = new Finding
+                {
+                    Sev = Severity.Info, Area = "Mod files", Title = modUpdates.Count + " mod(s) have a newer version on Nexus",
+                    Detail = string.Join("\n", modUpdates.Select(u => "  " + u.Name + ":  " + u.Installed + " → " + u.Latest)) + (updatesChecked.HasValue ? "\n\nChecked " + updatesChecked.Value.ToString("g") + "." : ""),
+                    Fix = "Update them with LML's Mod Manager. An update can add or remove files, so look at the Doctor again afterwards."
+                };
+                foreach (var u in modUpdates) f.Mods.Add(u.Folder);
+                sessionFindings.Add(f);
+            }
+            var off = plugins.Where(p => !p.Enabled).ToList();
+            if (off.Count > 0 && bisect == null)
+                sessionFindings.Add(new Finding
+                {
+                    Sev = Severity.Info, Area = "Environment", Title = off.Count + " ASI plugin(s) are turned off by Sage",
+                    Detail = string.Join("\n", off.Select(p => "  " + p.RelPath)) + "\n\nThey are kept in " + Plugins.HoldDir + " inside the game folder.",
+                    Fix = "Plugins tab → tick them to turn them back on."
+                });
+            analysis.Findings.InsertRange(0, sessionFindings);
+        }
+
+        void ShowAbout()
+        {
+            string exe = Application.ExecutablePath, hash = "";
+            try { using (var sha = System.Security.Cryptography.SHA256.Create()) using (var fs = File.OpenRead(exe)) hash = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant(); } catch { }
+            TextReport("About LML Sage", rt =>
+            {
+                AppendRt(rt, "LML Sage " + AppInfo.Version + "\n", Theme.Title, Theme.Accent);
+                AppendRt(rt, "Doctor · Advisor · Troubleshooter — an addon for Lenny's Mod Loader (Red Dead Redemption 2)\n\n", Theme.UiFont, Theme.Text);
+                AppendRt(rt, "Source code, releases, issues:\n", Theme.UiBold, Theme.Text); AppendRt(rt, SharedRules.RepoUrl + "\n\n", Theme.UiFont, Theme.Accent);
+                AppendRt(rt, "Nexus page:\n", Theme.UiBold, Theme.Text); AppendRt(rt, "https://www.nexusmods.com/reddeadredemption2/mods/12032\n\n", Theme.UiFont, Theme.Accent);
+                AppendRt(rt, "This exe's SHA-256 (compare with SHA256SUMS.txt on the release page):\n", Theme.UiBold, Theme.Text); AppendRt(rt, hash + "\n\n", Theme.Mono, Theme.Text);
+                if (shared != null) AppendRt(rt, "Shared rules: list of " + shared.Updated + ", " + shared.RuleCount + " rule(s) (" + shared.Origin + ")\n", Theme.UiFont, Theme.Muted);
+                if (gameBuild != null) AppendRt(rt, "Game build: " + gameBuild + "\n", Theme.UiFont, Theme.Muted);
+                AppendRt(rt, "\nLML Sage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
+            }, new string[0], new KeyValuePair<string, Action>("Check for updates", () =>
+            {
+                string tag, url; bool newer = Updates.CheckSage(web, out tag, out url);
+                MessageBox.Show(this, tag == null ? "Couldn't reach GitHub." : newer ? "LML Sage " + tag + " is available." : "You have the latest version (" + AppInfo.Version + ").", "LML Sage");
+                if (newer) SettingsDialog.Open(url);
+            }));
+        }
+
+        // ---- share a setup
+        SharedSetup BuildShared()
+        {
+            Func<ModEntry, string> cat = m => { Categories.Info ci; return cats.TryGetValue(m, out ci) ? ci.Primary : ""; };
+            return SetupShare.Build(analysis, LinkOf, cat, Plugins.Scan(store.GameDir), gameBuild);
+        }
+
+        void ExportSetup()
+        {
+            if (analysis == null) { MessageBox.Show(this, "Analyze first.", "Share my setup"); return; }
+            using (var d = new SaveFileDialog { Filter = "LML Sage setup (*.lmlsage)|*.lmlsage", FileName = "my-rdr2-setup-" + DateTime.Now.ToString("yyyyMMdd") + SetupShare.Extension })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    SetupShare.Export(d.FileName, BuildShared(), Report.Html(analysis, rules), store.GameDir);
+                    Log("Exported the setup to " + d.FileName);
+                    MessageBox.Show(this, "Saved " + Path.GetFileName(d.FileName) + ".\n\nIt holds your load order (names, versions, links, on/off), your ASI plugin list and the Doctor report — no file paths or account data. Someone with LML Sage can open it with Troubleshoot → Compare with a shared setup; the report opens in any browser.", "Share my setup");
+                }
+                catch (Exception ex) { MessageBox.Show(this, "Couldn't save: " + ex.Message, "Share my setup"); }
+            }
+        }
+
+        void CopySetupText()
+        {
+            if (analysis == null) { MessageBox.Show(this, "Analyze first.", "Copy my setup"); return; }
+            try { Clipboard.SetText(SetupShare.Markdown(BuildShared())); stMid.Text = "Setup copied as text — paste it in a forum post or Discord."; Log("Copied the setup as text."); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Copy my setup"); }
+        }
+
+        void CompareSetup()
+        {
+            if (store == null) return;
+            SharedSetup theirs;
+            using (var d = new OpenFileDialog { Filter = "LML Sage setup (*.lmlsage;*.json)|*.lmlsage;*.json" })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try { theirs = SetupShare.Load(d.FileName); } catch (Exception ex) { MessageBox.Show(this, "Couldn't open it: " + ex.Message, "Compare setups"); return; }
+            }
+            var c = SetupShare.Compare(theirs, store.Mods, LinkOf, Plugins.Scan(store.GameDir), gameBuild);
+            var adopt = new KeyValuePair<string, Action>("Use their order for shared mods", () =>
+            {
+                var order = SetupShare.AdoptOrder(theirs, store.Mods, LinkOf);
+                if (order.SequenceEqual(store.Mods)) { MessageBox.Show(this, "Your shared mods are already in their order.", "Compare setups"); return; }
+                store.Mods = order; MarkDirty("Took the load order of a shared setup"); FillMods(); QueueAnalyze();
+                MessageBox.Show(this, "Done (what-if): the mods you both have now follow their order; your other mods kept their places. Press Apply to write it, or Undo.", "Compare setups");
+            });
+            TextReport("Compare with a shared setup", rt =>
+            {
+                AppendRt(rt, "Their setup: " + theirs.Mods.Count + " mods, exported " + theirs.When + " with LML Sage " + theirs.Sage + "\n", Theme.Title, Theme.Accent);
+                AppendRt(rt, c.Common + " mod(s) in common.\n" + (c.Game.Length > 0 ? c.Game + "\n" : "") + "\n", Theme.UiFont, Theme.Text);
+                Action<string, IEnumerable<string>> sect = (h, l) => { var x = l.ToList(); if (x.Count == 0) return; AppendRt(rt, h + " (" + x.Count + ")\n", Theme.UiBold, Theme.Accent); foreach (var y in x.Take(80)) AppendRt(rt, "   " + y + "\n", Theme.UiFont, Theme.Text); AppendRt(rt, "\n", Theme.UiFont, Theme.Text); };
+                sect("They have, you don't", c.OnlyTheirs.Select(m => m.Name + (m.Version.Length > 0 ? " " + m.Version : "") + (m.Enabled ? "" : " (off)") + (m.Link.Length > 0 ? "   " + m.Link : "")));
+                sect("You have, they don't", c.OnlyMine.Select(m => "\"" + m.DisplayName + "\""));
+                sect("Different versions", c.VersionDiffs);
+                sect("Different on/off", c.EnabledDiffs);
+                sect("Different order", c.OrderDiffs);
+                sect("ASI plugins", c.PluginDiffs);
+            }, c.OnlyMine.Select(m => m.Folder), c.Common > 1 ? new[] { adopt } : new KeyValuePair<string, Action>[0]);
+        }
+
+        // ---- plugins tab
+        void BuildPlugins()
+        {
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, BackColor = Theme.Face, Padding = new Padding(0, 2, 0, 4) };
+            Action<string, string, EventHandler> ab = (t, tip, h) => { var b = MkButton(t, h); b.Margin = new Padding(0, 0, 5, 4); tipMain.SetToolTip(b, tip); bar.Controls.Add(b); };
+            ab("Turn off", "Move the selected plugins to the holding folder (Sage can put them back exactly where they were)", (s, e) => SetPlugins(false));
+            ab("Turn on", "Put the selected plugins back", (s, e) => SetPlugins(true));
+            ab("Rescan", "Look for plugins again", (s, e) => { plugins = Plugins.Scan(store != null ? store.GameDir : null); FillPlugins(); });
+            ab("Open game folder", "", (s, e) => OpenPath(store != null ? store.GameDir : null));
+            var info = new Label { Dock = DockStyle.Top, Height = 40, ForeColor = Theme.Muted, BackColor = Theme.Face, UseMnemonic = false,
+                Text = "ASI plugins are loaded by an ASI loader (dinput8.dll / version.dll), not by LML. Turning one off moves it into " + Plugins.HoldDir + " in the game folder, keeping its sub-folder, so turning it on puts it back exactly. Close the game first." };
+            lvPlugins = new ListView { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, MultiSelect = true, FullRowSelect = true };
+            Theme.DarkList(lvPlugins);
+            lvPlugins.Columns.Add("Plugin", 260); lvPlugins.Columns.Add("Where", 90); lvPlugins.Columns.Add("Version", 110); lvPlugins.Columns.Add("Size", 80, HorizontalAlignment.Right); lvPlugins.Columns.Add("Notes", 300);
+            lvPlugins.ItemCheck += (s, e) =>
+            {
+                if (fillingPlugins) return;
+                var p = lvPlugins.Items[e.Index].Tag as PluginInfo; if (p == null) return;
+                bool want = e.NewValue == CheckState.Checked;
+                if (p.Core) { e.NewValue = CheckState.Checked; return; }
+                if (want == p.Enabled) return;
+                var err = TogglePlugin(p, want);
+                if (err != null) e.NewValue = e.CurrentValue;
+                BeginInvoke(new Action(FillPlugins));
+            };
+            tpPlugins.Controls.Add(Theme.Sunk(lvPlugins)); tpPlugins.Controls.Add(info); tpPlugins.Controls.Add(bar);
+            AddHeader(tpPlugins, "plugins", "Plugins", "ASI plugins next to the game: turn them off and on safely.");
+        }
+
+        string TogglePlugin(PluginInfo p, bool on)
+        {
+            if (store == null) return "no game";
+            if (!pluginsConfirmed && !on)
+            {
+                if (MessageBox.Show(this, "Turning a plugin off moves its .asi file into " + Plugins.HoldDir + " inside the game folder (a README there lists every move). Turning it on moves it back.\n\nContinue?", "Plugins", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return "cancelled";
+                pluginsConfirmed = true;
+            }
+            var err = Plugins.SetEnabled(store.GameDir, p, on);
+            if (err != null) MessageBox.Show(this, p.Name + ": " + err, "Plugins");
+            else Log("Plugin " + p.Name + (on ? " turned on" : " turned off (moved to " + Plugins.HoldDir + ")"));
+            return err;
+        }
+
+        void SetPlugins(bool on)
+        {
+            if (lvPlugins == null) return;
+            foreach (var p in lvPlugins.SelectedItems.Cast<ListViewItem>().Select(i => i.Tag as PluginInfo).Where(p => p != null && !p.Core && p.Enabled != on).ToList())
+                if (TogglePlugin(p, on) == "cancelled") break;
+            plugins = Plugins.Scan(store != null ? store.GameDir : null); FillPlugins(); AddSessionFindings(); FillFindings();
+        }
+
+        void FillPlugins()
+        {
+            if (lvPlugins == null) return;
+            fillingPlugins = true;
+            lvPlugins.BeginUpdate(); lvPlugins.Items.Clear();
+            foreach (var p in plugins)
+            {
+                string where = Path.GetDirectoryName(p.RelPath); if (string.IsNullOrEmpty(where)) where = "game folder";
+                var notes = new List<string>();
+                if (p.Core) notes.Add("Lenny's Mod Loader itself — managed by LML");
+                if (!p.Enabled) notes.Add("off (in " + Plugins.HoldDir + ")");
+                if (p.Graphics) notes.Add("graphics");
+                if (p.Description.Length > 0 && !p.Core) notes.Add(p.Description);
+                var it = new ListViewItem(new[] { p.Name, where, p.Version, Util.HumanSize(p.Size), string.Join(" · ", notes) }) { Tag = p, Checked = p.Enabled, BackColor = Theme.Panel, ForeColor = p.Enabled ? Theme.Text : Theme.Muted };
+                lvPlugins.Items.Add(it);
+            }
+            lvPlugins.EndUpdate();
+            fillingPlugins = false;
+            int off = plugins.Count(p => !p.Enabled);
+            tpPlugins.Text = "Plugins" + (plugins.Count > 0 ? " (" + plugins.Count + ")" : "");
+            SetHeader(tpPlugins, plugins.Count == 0 ? "No ASI plugins found next to the game." : plugins.Count(p => p.Enabled) + " on, " + off + " off. Graphics plugins are marked; vfs.asi is LML itself and stays on.");
+        }
+
         // ================================================================== troubleshooting tools
         InfoBar bisectBar; Bisect bisect;
 
-        Form TextReport(string title, Action<RichTextBox> fill, IEnumerable<string> linkMods)
+        Form TextReport(string title, Action<RichTextBox> fill, IEnumerable<string> linkMods, params KeyValuePair<string, Action>[] actions)
         {
             var f = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 560), BackColor = Theme.Face, Font = Theme.UiFont, ShowIcon = false, MinimizeBox = false };
             var rt = MkRich(); fill(rt); HookLinks(rt); Linkify(rt, linkMods);
-            var hdr = new TabHeader("troubleshoot", title, title.StartsWith("What changed") ? "Everything that differs from the setup you marked as known good." : "Find the culprit");
+            string sub = title.StartsWith("What changed") ? "Everything that differs from the setup you marked as known good." : title.StartsWith("Sort") ? "Shared rules, Sage's own rules and authors' instructions." :
+                         title.StartsWith("Merge") ? "Combine the copies several mods replace, value by value." : title.StartsWith("Compare") ? "Your setup next to someone else's." : title.StartsWith("About") ? "Version, links and checksum." : title.StartsWith("Find") ? "Turn off half the suspects, play, answer, repeat." : "";
+            string theme = title.StartsWith("Sort") || title.StartsWith("About") ? "advisor" : title.StartsWith("Merge") || title.StartsWith("Compare") ? "conflicts" : "troubleshoot";
+            var hdr = new TabHeader(theme, title, sub);
             var close = MkButton("Close", (s, e) => f.Close()); close.Dock = DockStyle.Right;
             var bar = new Panel { Dock = DockStyle.Bottom, Height = 36, BackColor = Theme.Face, Padding = new Padding(0, 6, 0, 0) }; bar.Controls.Add(close);
+            foreach (var a in actions.Reverse())
+            {
+                var act = a.Value;
+                var b = MkButton(a.Key, (s, e) => act()); b.Dock = DockStyle.Right; bar.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 6, BackColor = Theme.Face }); bar.Controls.Add(b);
+            }
             f.Controls.Add(Theme.Sunk(rt)); f.Controls.Add(bar); f.Controls.Add(hdr); f.Padding = new Padding(10);
             Theme.Apply(f); f.FormClosed += (s, e) => rtLinks.Remove(rt);
             f.Show(this); return f;
@@ -1314,7 +1771,7 @@ namespace LmlSage
             }
             var enabled = store.Mods.Where(m => m.Enabled && !m.FolderMissing).ToList();
             var sel = SelectedMods().Where(m => m.Enabled).ToList();
-            List<ModEntry> suspects = null; string scope = null;
+            List<ModEntry> suspects = null; string scope = null; List<string> asiSuspects = new List<string>(), asiPluginsOn = new List<string>();
             using (var d = new Form { Text = "Find the culprit", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(620, 580), BackColor = Theme.Face, Font = Theme.UiFont, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowIcon = false, Padding = new Padding(14) })
             {
                 var hdr = new TabHeader("troubleshoot", "Find the culprit", "Turn off half the suspects, play, answer, repeat.");
@@ -1331,6 +1788,9 @@ namespace LmlSage
                 }
                 var rAll = new RadioButton { Dock = DockStyle.Top, Height = 26, ForeColor = Theme.Text, Text = "All enabled mods (" + enabled.Count + ")", Checked = presetCat == null };
                 var rSel = new RadioButton { Dock = DockStyle.Top, Height = 26, ForeColor = Theme.Text, Text = "The mods selected in the list (" + sel.Count + ")", Enabled = sel.Count >= 2 };
+                plugins = Plugins.Scan(store.GameDir);
+                var asiOn = plugins.Where(p => p.Enabled && !p.Core).ToList();
+                var cbAsi = new CheckBox { Dock = DockStyle.Top, Height = 26, ForeColor = Theme.Text, Text = "Also suspect ASI plugins (" + asiOn.Count + " on) — moved to a holding folder while off", Enabled = asiOn.Count > 0 };
                 var count = new Label { Dock = DockStyle.Top, Height = 24, ForeColor = Theme.Accent, TextAlign = ContentAlignment.MiddleLeft };
                 Func<List<ModEntry>> pick = () =>
                 {
@@ -1339,36 +1799,64 @@ namespace LmlSage
                     var chosen = list.CheckedIndices.Cast<int>().Select(i => Categories.All[i]).ToList();
                     return enabled.Where(m => cats.ContainsKey(m) && cats[m].Member.Any(chosen.Contains)).ToList();
                 };
-                Action upd = () => { var p = pick(); count.Text = p.Count + " suspect(s) → about " + (int)Math.Ceiling(Math.Log(Math.Max(2, p.Count), 2)) + " round(s)"; };
+                Action upd = () => { int n = pick().Count + (cbAsi.Checked ? asiOn.Count : 0); count.Text = n + " suspect(s) → about " + (int)Math.Ceiling(Math.Log(Math.Max(2, n), 2)) + " round(s)"; };
+                cbAsi.CheckedChanged += (s, e2) => upd();
                 list.ItemCheck += (s, e2) => { rCat.Checked = true; BeginInvoke(upd); }; rCat.CheckedChanged += (s, e2) => upd(); rAll.CheckedChanged += (s, e2) => upd(); rSel.CheckedChanged += (s, e2) => upd();
                 list.Enter += (s, e2) => rCat.Checked = true;
                 var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 36, FlowDirection = FlowDirection.RightToLeft, BackColor = Theme.Face };
                 var cancel = MkButton("Cancel", (s, e2) => d.DialogResult = DialogResult.Cancel);
-                var ok = MkButton("Start", (s, e2) => { if (pick().Count < 2) { MessageBox.Show(d, "Pick at least 2 suspects: tick one or more categories, or choose all enabled or selected mods.", "Find the culprit"); return; } d.DialogResult = DialogResult.OK; }); ((RetroButton)ok).Primary = true;
+                var ok = MkButton("Start", (s, e2) => { if (pick().Count + (cbAsi.Checked ? asiOn.Count : 0) < 2) { MessageBox.Show(d, "Pick at least 2 suspects: tick one or more categories, or choose all enabled or selected mods.", "Find the culprit"); return; } d.DialogResult = DialogResult.OK; }); ((RetroButton)ok).Primary = true;
                 bar.Controls.Add(cancel); bar.Controls.Add(ok);
-                foreach (var c in new Control[] { bar, count, rSel, rAll, list, rCat, lbl, hdr }) d.Controls.Add(c);
+                foreach (var c in new Control[] { bar, count, cbAsi, rSel, rAll, list, rCat, lbl, hdr }) d.Controls.Add(c);
                 Theme.Apply(d); upd();
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 suspects = pick();
+                asiSuspects = cbAsi.Checked ? asiOn.Select(p => AsiKey + p.RelPath).ToList() : new List<string>();
+                asiPluginsOn = asiOn.Select(p => p.RelPath).ToList();
                 scope = rAll.Checked ? "all enabled mods" : rSel.Checked ? "selected mods" : string.Join(" + ", list.CheckedIndices.Cast<int>().Select(i => Categories.All[i])) + " mods";
             }
-            bisect = new Bisect { Scope = scope, Suspects = suspects.Select(m => m.Folder).ToList(), OriginallyEnabled = enabled.Select(m => m.Folder).ToList() };
+            bisect = new Bisect { Scope = scope + (asiSuspects.Count > 0 ? " + ASI plugins" : ""), Suspects = suspects.Select(m => m.Folder).Concat(asiSuspects).ToList(), OriginallyEnabled = enabled.Select(m => m.Folder).ToList(), PluginsOn = asiSuspects.Count > 0 ? asiPluginsOn : new List<string>() };
             Log("Find the culprit: started with " + bisect.Suspects.Count + " " + bisect.Scope + ".");
             BisectNextRound();
         }
 
         bool BisectTogether(string a, string b)
         {
+            if (a.StartsWith(AsiKey) || b.StartsWith(AsiKey)) return false;
             var ma = store.Mods.FirstOrDefault(x => x.Folder == a); var mb = store.Mods.FirstOrDefault(x => x.Folder == b);
             if (ma == null || mb == null) return false;
             if (Doctor.IsPatchFor(ma, mb)) return true;
             return rules.Any(r => r.Kind == RuleKind.Requires && r.Decision != false && r.Mod == a && r.Other == b);
         }
 
+        const string AsiKey = "asi:";
+        string BisectName(string key)
+        {
+            if (key.StartsWith(AsiKey)) return "plugin " + Path.GetFileName(key.Substring(AsiKey.Length));
+            var m = store.Mods.FirstOrDefault(x => x.Folder == key); return m != null ? m.DisplayName : key;
+        }
+
+        /// Puts ASI plugins in the state a culprit round needs: originally-on plugins on, except those in `off`.
+        void BisectPlugins(Bisect b, HashSet<string> off)
+        {
+            if (b.PluginsOn.Count == 0) return;
+            plugins = Plugins.Scan(store.GameDir);
+            foreach (var p in plugins.Where(x => !x.Core && b.PluginsOn.Contains(x.RelPath)))
+            {
+                bool want = !off.Contains(AsiKey + p.RelPath);
+                if (p.Enabled == want) continue;
+                var err = Plugins.SetEnabled(store.GameDir, p, want);
+                Log(err == null ? "  plugin " + p.Name + (want ? " on" : " off") : "  plugin " + p.Name + ": " + err);
+                if (err != null) MessageBox.Show(this, "Couldn't " + (want ? "turn on " : "turn off ") + p.Name + ":\n" + err, "Find the culprit");
+            }
+            FillPlugins();
+        }
+
         void BisectApply(IEnumerable<string> disabledFolders, string what)
         {
             var off = new HashSet<string>(disabledFolders);
             var on = new HashSet<string>(bisect.OriginallyEnabled);
+            BisectPlugins(bisect, off);
             foreach (var m in store.Mods) m.Enabled = on.Contains(m.Folder) && !off.Contains(m.Folder);
             MarkDirty(what); FillMods();
             if (!SaveOrder()) Log("Find the culprit: mods.xml was not written; the round is not active until you press Apply.");
@@ -1388,7 +1876,7 @@ namespace LmlSage
         void BisectAnswer(bool stillHappens)
         {
             if (bisect == null) return;
-            string names = string.Join(", ", bisect.Testing.Select(f => { var m = store.Mods.FirstOrDefault(x => x.Folder == f); return m != null ? m.DisplayName : f; }).Take(6));
+            string names = string.Join(", ", bisect.Testing.Select(BisectName).Take(6));
             bisect.History.Add("Round " + bisect.Round + ": " + bisect.Testing.Count + " off (" + names + (bisect.Testing.Count > 6 ? ", …" : "") + ") → bug " + (stillHappens ? "still happened" : "gone"));
             bisect.Suspects = stillHappens ? bisect.Suspects.Except(bisect.Testing).ToList() : bisect.Testing.ToList();
             Log("Find the culprit: " + bisect.History.Last() + "; " + bisect.Suspects.Count + " suspect(s) left.");
@@ -1397,22 +1885,24 @@ namespace LmlSage
 
         void BisectFinish()
         {
-            var culprit = bisect.Suspects.Count == 1 ? store.Mods.FirstOrDefault(x => x.Folder == bisect.Suspects[0]) : null;
+            string ckey = bisect.Suspects.Count == 1 ? bisect.Suspects[0] : null;
+            var culprit = ckey != null && !ckey.StartsWith(AsiKey) ? store.Mods.FirstOrDefault(x => x.Folder == ckey) : null;
             string hist = string.Join("\n", bisect.History);
             DialogResult keep = DialogResult.No;
-            if (culprit != null)
-                keep = MessageBox.Show(this, "Most likely culprit:\n\n    " + culprit.DisplayName + "\n\n" + hist + "\n\nRestore your mods and keep this one DISABLED?\n(Yes = keep it off, No = restore everything as it was)", "Find the culprit — result", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+            if (ckey != null)
+                keep = MessageBox.Show(this, "Most likely culprit:\n\n    " + BisectName(ckey) + "\n\n" + hist + "\n\nRestore everything and keep this one turned OFF?\n(Yes = keep it off, No = restore everything as it was)", "Find the culprit — result", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             else
                 MessageBox.Show(this, "No single mod was left. That usually means the bug isn't caused by one of the suspects alone (it may need two mods together, or it isn't in lml at all: ASIs, ReShade, the game build).\n\n" + hist + "\n\nYour mods are being restored.", "Find the culprit — result");
             var b = bisect; bisect = null;
             try { File.Delete(Bisect.PathFor(backups.Root)); } catch { }
-            BisectRestore(b, keep == DialogResult.Yes && culprit != null ? culprit.Folder : null);
+            BisectRestore(b, keep == DialogResult.Yes && ckey != null ? ckey : null);
             if (culprit != null) { SelectMod(culprit); tbFindMod = culprit.Folder; FillFindings(); }
         }
 
         void BisectRestore(Bisect b, string keepOff)
         {
             var on = new HashSet<string>(b.OriginallyEnabled);
+            BisectPlugins(b, new HashSet<string>(keepOff != null ? new[] { keepOff } : new string[0]));
             foreach (var m in store.Mods) m.Enabled = on.Contains(m.Folder) && m.Folder != keepOff;
             MarkDirty(keepOff == null ? "Find the culprit: restored all mods" : "Find the culprit: restored, culprit kept off"); FillMods();
             SaveOrder(); UpdateBisectBar(); QueueAnalyze();
@@ -1442,11 +1932,11 @@ namespace LmlSage
             add("Which are off?", () => TextReport("Find the culprit — round " + bisect.Round, rt =>
             {
                 AppendRt(rt, "Turned OFF for this round:\n", Theme.UiBold, Theme.Accent);
-                foreach (var f in bisect.Testing) { var m = store.Mods.FirstOrDefault(x => x.Folder == f); AppendRt(rt, "   \"" + (m != null ? m.DisplayName : f) + "\"\n", Theme.UiFont, Theme.Text); }
+                foreach (var f in bisect.Testing) AppendRt(rt, "   " + (f.StartsWith(AsiKey) ? BisectName(f) : "\"" + BisectName(f) + "\"") + "\n", Theme.UiFont, Theme.Text);
                 AppendRt(rt, "\nStill suspected but ON:\n", Theme.UiBold, Theme.Accent);
-                foreach (var f in bisect.Suspects.Except(bisect.Testing)) { var m = store.Mods.FirstOrDefault(x => x.Folder == f); AppendRt(rt, "   \"" + (m != null ? m.DisplayName : f) + "\"\n", Theme.UiFont, Theme.Text); }
+                foreach (var f in bisect.Suspects.Except(bisect.Testing)) AppendRt(rt, "   " + (f.StartsWith(AsiKey) ? BisectName(f) : "\"" + BisectName(f) + "\"") + "\n", Theme.UiFont, Theme.Text);
                 if (bisect.History.Count > 0) { AppendRt(rt, "\nSo far:\n", Theme.UiBold, Theme.Accent); foreach (var h in bisect.History) AppendRt(rt, "   " + h + "\n", Theme.UiFont, Theme.Muted); }
-            }, bisect.Suspects), false);
+            }, bisect.Suspects.Where(x => !x.StartsWith(AsiKey))), false);
             add("Stop and restore", StopBisect, false);
             bisectBar.Visible = true;
         }

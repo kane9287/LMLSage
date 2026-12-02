@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Weather Pack B Patch for Lighting Pack A</Name>
+  <Author>Bob</Author>
+  <Version>1.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/w_rain.xml</GamePath>
+        <FilePath>w_rain.xml</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

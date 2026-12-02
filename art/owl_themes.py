@@ -3,7 +3,7 @@ import math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 INK=(58,40,24,255); PAPER=(233,223,200,255); EDGE=(168,148,112,255)
 ACC={'doctor':(178,52,44,255),'details':(52,96,150,255),'conflicts':(150,110,30,255),'graphics':(40,130,120,255),
-     'advisor':(70,60,140,255),'activity':(90,90,90,255),'troubleshoot':(120,80,40,255),'backups':(60,120,60,255),'settings':(90,90,110,255)}
+     'advisor':(70,60,140,255),'activity':(90,90,90,255),'troubleshoot':(120,80,40,255),'backups':(60,120,60,255),'plugins':(150,70,150,255),'settings':(90,90,110,255)}
 
 def jl(d, pts, w, seed, passes=2, amp=1.4, col=INK):
     rnd=random.Random(seed)
@@ -101,6 +101,13 @@ def owl(theme,S=512,tile=True):
         d.rectangle([84*k,182*k,172*k,234*k],fill=(170,120,70,255),outline=INK,width=max(1,int(4*k)))
         d.rectangle([84*k,182*k,172*k,198*k],fill=(150,100,55,255),outline=INK,width=max(1,int(4*k)))
         d.rectangle([120*k,192*k,136*k,210*k],fill=A,outline=INK,width=max(1,int(3*k)))
+    elif theme=='plugins':
+        # an electrical plug on a cable, resting on the branch
+        Wp=max(1,int(4*k))
+        jl(d,P([(150,236),(168,226),(182,214),(190,204)]),max(1,int(6*k)),110,amp=0.4*k,col=A)
+        d.rounded_rectangle([186*k,184*k,222*k,216*k],radius=int(6*k),fill=A,outline=INK,width=Wp)
+        for y in (191,207):
+            d.rectangle([222*k,(y-3)*k,240*k,(y+3)*k],fill=(200,200,205,255),outline=INK,width=max(1,int(2*k)))
     elif theme=='settings':
         # gear on the branch
         cx,cy,r=196,200,22

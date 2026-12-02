@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModsManager>
+  <Mods>
+    <Mod folder="GunslingerImprovements">
+      <Name>Gunslinger Improvements</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="CatalogueImprovements">
+      <Name>Catalogue Improvements</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="LightingA">
+      <Name>Lighting Pack A</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="WeatherBPatch">
+      <Name>Weather Pack B Patch for Lighting Pack A</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="WeatherB">
+      <Name>Weather Pack B</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="PerfBooster">
+      <Name>Perf Booster</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="BigContent">
+      <Name>Big Content Mod</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="WeaponTweaks">
+      <Name>Weapon Tweaks</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+    <Mod folder="OutfitPack">
+      <Name>Outfit Pack</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>false</Overwrite>
+      <DisabledGroups />
+    </Mod>
+  </Mods>
+  <LoadOrder>
+    <Mod>GunslingerImprovements</Mod>
+    <Mod>CatalogueImprovements</Mod>
+    <Mod>LightingA</Mod>
+    <Mod>WeatherBPatch</Mod>
+    <Mod>WeatherB</Mod>
+    <Mod>PerfBooster</Mod>
+    <Mod>BigContent</Mod>
+    <Mod>WeaponTweaks</Mod>
+    <Mod>OutfitPack</Mod>
+  </LoadOrder>
+</ModsManager>

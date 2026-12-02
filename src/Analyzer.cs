@@ -59,6 +59,7 @@ namespace LmlSage
         public List<string> EmptyStreamDirs = new List<string>();
         public int Declared;
         public long Bytes;
+        public long TextureBytes; public int TextureFiles;   // winning .ytd texture dictionaries this mod puts in the game
     }
 
     public class LogFacts
@@ -219,6 +220,8 @@ namespace LmlSage
             Doctor.ModFiles(a);
             Doctor.Conflicts(a);
             Doctor.Graphics(a);
+            Doctor.Textures(a);
+            Doctor.Quirks(a);
             Doctor.LogFindings(a);
             var areaRank = new List<string> { "Graphics", "Logs", "Load order", "Conflict", "Environment", "Mod files" };
             a.Findings = a.Findings.OrderByDescending(f => f.Sev).ThenBy(f => areaRank.IndexOf(f.Area) < 0 ? 99 : areaRank.IndexOf(f.Area)).ToList();

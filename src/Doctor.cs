@@ -11,7 +11,7 @@ namespace LmlSage
 {
     public static class Doctor
     {
-        static Finding Add(Analysis a, Severity s, string area, string title, string detail, string fix, params string[] mods)
+        internal static Finding Add(Analysis a, Severity s, string area, string title, string detail, string fix, params string[] mods)
         {
             var f = new Finding { Sev = s, Area = area, Title = title, Detail = detail, Fix = fix };
             foreach (var m in mods) if (m != null) f.Mods.Add(m);
@@ -150,6 +150,11 @@ namespace LmlSage
                 else
                     Add(a, Severity.Medium, "Load order", "mods.xml: " + w, "Sage works around this when reading. LML's Mod Manager normally rewrites a clean file the next time it saves; Sage's 'Apply to mods.xml' does the same.", "Open and save in LML's Mod Manager, or Apply from Sage.");
             }
+        }
+
+        static IEnumerable<string> SafeFilesDeep(string dir, string pattern)
+        {
+            try { return Directory.GetFiles(dir, pattern, SearchOption.AllDirectories); } catch { return new string[0]; }
         }
 
         static IEnumerable<string> SafeFiles(string dir, string pattern)
@@ -308,6 +313,9 @@ namespace LmlSage
                     expected ? "" : "Decide which version you want: keep the order if " + N(winner) + " should win, or move " + N(loser) + " below it. For whole-file data (" + string.Join(", ", fams.Where(x => x.First().Class.Monolithic).Select(x => x.Key)) + ") a merged/compatibility file is the only way to keep both.",
                     loser.Folder, winner.Folder);
                 if (!expected) fd.Actions.Add(new FixAction { Kind = "moveAfter", Mod = loser.Folder, Other = winner.Folder, Label = "Let " + loser.DisplayName + " win (move it below)" });
+                if (!expected)
+                    foreach (var t in list.Where(x => x.Key.StartsWith("R|") && !x.Class.Graphics && x.Providers.All(p => p.Source != null && XmlMerge.IsTextXml(p.Source))).Take(2))
+                        fd.Actions.Add(new FixAction { Kind = "mergeXml", Other = t.Key, Label = "Merge " + Path.GetFileName(t.Display) + "…" });
             }
 
             if (a.LegacyCollisions.Count > 0)
@@ -427,6 +435,142 @@ namespace LmlSage
 
         // ------------------------------------------------------------------ graphics
         static readonly string[] CoreFamilies = { "Lighting & colour", "Weather & sky" };
+
+        // ------------------------------------------------------------------ known crash quirks + duplicate XML
+        static bool IsGameconfig(Target t) { return (t.Display ?? t.Key ?? "").EndsWith("gameconfig.xml", StringComparison.OrdinalIgnoreCase); }
+
+        public static void Quirks(Analysis a)
+        {
+            string g = a.Store.GameDir, lml = a.Store.LmlDir;
+            // 1. more than one gameconfig.xml → the classic "Unknown error FFFFFFFF" crash at start-up
+            var gcSources = new List<string>(); var gcMods = new List<ModEntry>(); Target gcTarget = null;
+            foreach (var t in a.Targets.Where(IsGameconfig))
+                foreach (var m in t.DistinctMods().Where(m => m.Enabled)) { gcSources.Add("mod \"" + m.DisplayName + "\"  → " + t.Display); gcMods.Add(m); gcTarget = gcTarget ?? t; }
+            foreach (var sub in new[] { "replace", "stream" })
+            {
+                string d = lml != null ? Path.Combine(lml, sub) : null;
+                if (d != null && Directory.Exists(d)) foreach (var f in SafeFilesDeep(d, "gameconfig.xml")) gcSources.Add("loose file lml\\" + sub + f.Substring(d.Length));
+            }
+            foreach (var loose in new[] { Path.Combine(g, "gameconfig.xml"), Path.Combine(g, "x64", "data", "gameconfig.xml"), Path.Combine(g, "update", "common", "data", "gameconfig.xml") })
+                if (File.Exists(loose)) gcSources.Add("loose file " + loose.Substring(g.Length).TrimStart('\\', '/'));
+            if (gcSources.Count >= 2)
+            {
+                var f = Add(a, Severity.Critical, "Environment", gcSources.Count + " gameconfig.xml files are active — the game crashes with \"Unknown error FFFFFFFF\"",
+                    "Only one gameconfig.xml may be installed. With two or more, RDR2 typically fails at start-up with the \"Unknown error: FFFFFFFF\" message (or freezes on the loading screen).\n\nActive copies:\n  " + string.Join("\n  ", gcSources) +
+                    "\n\nMods that ship a gameconfig.xml (performance packs, big content mods) usually only raise pool sizes, so their changes can be combined.",
+                    "Merge them into one (Sage keeps the larger value of every pool), or keep just one and turn the others' copy off. Delete loose copies outside lml.",
+                    gcMods.Select(m => m.Folder).Distinct().ToArray());
+                if (gcTarget != null && gcMods.Distinct().Count() >= 2)
+                {
+                    f.Actions.Add(new FixAction { Kind = "mergeXml", Other = gcTarget.Key, Label = "Merge into one gameconfig.xml…" });
+                    var keep = gcTarget.Winner.Mod;
+                    f.Actions.Add(new FixAction { Kind = "excludeMany", Label = "Keep only " + keep.DisplayName + "'s gameconfig.xml", Other = string.Join("\n", gcMods.Distinct().Where(m => m != keep).Select(m => m.Folder + "\t" + gcTarget.Key)) });
+                }
+            }
+            // 2. gameconfig.xml made for another game build (also crashes at start-up)
+            var gcWin = a.Targets.Where(IsGameconfig).Select(t => t.Winner).FirstOrDefault(w => w != null && w.Mod.Enabled);
+            string build = Updates.GameBuild(g, a.VfsLog);
+            if (gcWin != null && build != null && gcWin.Source != null && File.Exists(gcWin.Source))
+            {
+                try
+                {
+                    string text = File.ReadAllText(gcWin.Source);
+                    var m = Regex.Match(string.Join(" ", Regex.Matches(text, @"<!--(.*?)-->", RegexOptions.Singleline).Cast<Match>().Select(x => x.Groups[1].Value)), @"(?:build|version|patch|update|game|for)\D{0,15}(?:1\.0\.)?(1[1-9]\d\d)(?:\.(\d+))?", RegexOptions.IgnoreCase);
+                    var gb = Regex.Match(build, @"1\.0\.(\d{4})");
+                    if (m.Success && gb.Success && m.Groups[1].Value != gb.Groups[1].Value)
+                        Add(a, Severity.High, "Environment", "gameconfig.xml looks made for game build " + m.Groups[1].Value + ", you run " + build,
+                            "The gameconfig.xml in use (from \"" + gcWin.Mod.DisplayName + "\") mentions build " + m.Groups[1].Value + ". A gameconfig.xml written for a different game version is a common cause of crashes at start-up after a game update.",
+                            "Get the version of that mod made for your game build, or remove its gameconfig.xml until it's updated.", gcWin.Mod.Folder);
+                }
+                catch { }
+            }
+            // 3. the same ASI plugin in two places → loaded twice
+            // (identical copies are already reported above as "Same ASI plugin installed twice")
+            var asi = Plugins.Scan(g).Where(p => p.Enabled).GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Where(x => x.Count() > 1)
+                       .Where(x => x.Select(p => { try { return Analyzer.Md5(p.FullPath); } catch { return p.FullPath; } }).Distinct().Count() > 1).ToList();
+            if (asi.Count > 0)
+                Add(a, Severity.High, "Environment", asi.Count + " ASI plugin(s) installed twice, in different versions",
+                    "The ASI loader loads the game folder, scripts\\ and plugins\\, so a plugin present in two of them runs twice — double hooks usually crash at start-up or when the script starts:\n  " +
+                    string.Join("\n  ", asi.Select(x => x.Key + ":  " + string.Join("  +  ", x.Select(p => p.RelPath)))),
+                    "Keep one copy of each (Plugins tab).");
+            // 4. paths too long for Windows (260 characters): LML and the game can't open those files
+            if (lml != null && Directory.Exists(lml))
+            {
+                var tooLong = new List<string>(); bool failed = false;
+                try { foreach (var f in Directory.EnumerateFiles(lml, "*", SearchOption.AllDirectories)) if (f.Length >= 260) { tooLong.Add(f.Substring(lml.Length).TrimStart('\\', '/')); if (tooLong.Count > 200) break; } }
+                catch (PathTooLongException) { failed = true; }
+                catch { }
+                if (tooLong.Count > 0 || failed)
+                    Add(a, Severity.Medium, "Mod files", (failed ? "Some" : tooLong.Count.ToString()) + " mod file path(s) are longer than Windows' 260-character limit",
+                        "Files with paths this long can't be opened by LML or the game, so they are silently missing in game.\n" + string.Join("\n", tooLong.Take(10).Select(x => "  …\\" + Util.Clip(x, 150))),
+                        "Shorten the long folder names inside those mods, or move the game to a shorter path (for example D:\\Games\\RDR2).");
+            }
+            // 5. LML can't save its own list
+            string mx = a.Store.ModsXmlPath;
+            if (mx != null && File.Exists(mx))
+            {
+                try
+                {
+                    if ((File.GetAttributes(mx) & FileAttributes.ReadOnly) != 0)
+                        Add(a, Severity.Medium, "Environment", "mods.xml is read-only", "LML's Mod Manager can't save your load order while lml\\mods.xml has the read-only attribute, so changes you make there are lost.", "Right-click lml\\mods.xml → Properties → untick Read-only.");
+                    else using (new FileStream(mx, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)) { }
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    Add(a, Severity.High, "Environment", "The lml folder is write-protected", "Windows refuses changes to lml\\mods.xml (typical when the game is under Program Files, or a folder-protection/antivirus feature blocks it). LML's Mod Manager can't save, and neither can Sage.", "Move the game out of Program Files (Steam → Settings → Storage), or allow LML's Mod Manager in your antivirus' protected-folders list.");
+                }
+                catch { }
+            }
+            // 6. duplicate XML/meta files: only one copy is used, but they can often be merged
+            // (graphics files are tuned as a set — they aren't offered for merging)
+            var dup = a.Conflicts.Where(t => t.Key.StartsWith("R|") && !IsGameconfig(t) && !t.Class.Graphics && Regex.IsMatch(t.Display ?? "", @"\.(xml|meta|ymt)$", RegexOptions.IgnoreCase))
+                        .Where(t => t.DistinctMods().Count(m => m.Enabled) >= 2 && t.Providers.All(p => p.Source != null && File.Exists(p.Source) && XmlMerge.IsTextXml(p.Source)))
+                        .Where(t => t.Providers.Select(p => { try { return new FileInfo(p.Source).Length + ":" + File.ReadAllText(p.Source).GetHashCode(); } catch { return p.Source; } }).Distinct().Count() > 1)
+                        .ToList();
+            foreach (var t in dup.Take(30))
+            {
+                var mods = t.DistinctMods().Where(m => m.Enabled).ToList();
+                var f = Add(a, Severity.Low, "Conflict", "\"" + Path.GetFileName(t.Display) + "\" is replaced by " + mods.Count + " mods — the copies can be merged",
+                    "Only the copy from \"" + t.Winner.Mod.DisplayName + "\" is used; the changes in " + string.Join(", ", mods.Where(m => m != t.Winner.Mod).Select(m => "\"" + m.DisplayName + "\"")) + " are lost.\n" +
+                    "Sage can merge them: entries only one mod has are kept, and where both change the same value the load-order winner's value stays.",
+                    "Merge… shows every decision before anything is written; the result is a small mod of its own at the bottom of the list.", mods.Select(m => m.Folder).ToArray());
+                f.Actions.Add(new FixAction { Kind = "mergeXml", Other = t.Key, Label = "Merge " + Path.GetFileName(t.Display) + "…" });
+            }
+        }
+
+        // ------------------------------------------------------------------ texture memory
+        public static void Textures(Analysis a)
+        {
+            long total = 0; var huge = new List<Tuple<string, ModEntry, long>>();
+            foreach (var t in a.Targets)
+            {
+                string disp = t.Display ?? "";
+                if (!disp.EndsWith(".ytd", StringComparison.OrdinalIgnoreCase)) continue;
+                var w = t.Winner; long sz = 0;
+                try { if (w.Source != null && File.Exists(w.Source)) sz = new FileInfo(w.Source).Length; } catch { }
+                if (sz <= 0) continue;
+                var st = a.StatsOf(w.Mod); st.TextureBytes += sz; st.TextureFiles++;
+                total += sz;
+                if (sz >= 150L * 1024 * 1024) huge.Add(Tuple.Create(disp, w.Mod, sz));
+            }
+            if (total <= 0) return;
+            var top = a.Store.Mods.Where(m => m.Enabled).Select(m => new { m, b = a.StatsOf(m).TextureBytes, n = a.StatsOf(m).TextureFiles }).Where(x => x.b > 0).OrderByDescending(x => x.b).ToList();
+            a.Facts.Add("Replacement textures: " + Util.HumanSize(total) + " in " + top.Sum(x => x.n) + " .ytd file(s) from " + top.Count + " mod(s)");
+            string list = string.Join("\n", top.Take(10).Select(x => "  " + Util.HumanSize(x.b).PadLeft(9) + "  " + x.m.DisplayName + " (" + x.n + " file" + (x.n == 1 ? "" : "s") + ")"));
+            const long GB = 1024L * 1024 * 1024;
+            if (total >= GB * 3 / 2)
+                Add(a, total >= 3 * GB ? Severity.Medium : Severity.Low, "Graphics", "Texture mods put about " + Util.HumanSize(total) + " of textures in the game",
+                    "These .ytd texture dictionaries replace the game's own when they are needed, so the extra video memory is the difference from vanilla. HD texture packs often make that 2–4× the original.\n" +
+                    "Too much texture data shows up as stutter, textures loading late or staying blurry, and crashes after playing a while — usually not right at start-up.\n\nLargest:\n" + list,
+                    "If you see those symptoms: watch VRAM use (the in-game settings meter or an overlay), lower Texture Quality one step, or turn off the largest pack and compare. Troubleshoot → Find the culprit with \"Models and Textures\" ticked narrows it down.",
+                    top.Take(10).Select(x => x.m.Folder).ToArray());
+            if (huge.Count > 0)
+                Add(a, Severity.Low, "Graphics", huge.Count + " very large texture file(s) (150 MB or more each)",
+                    "Single texture dictionaries this big take long to stream in and are a common cause of hitches when they first load:\n" +
+                    string.Join("\n", huge.OrderByDescending(h => h.Item3).Take(12).Select(h => "  " + Util.HumanSize(h.Item3).PadLeft(9) + "  " + h.Item1 + "  (" + h.Item2.DisplayName + ")")),
+                    "Fine on GPUs with plenty of VRAM. If you get hitches in the places that use them, look for a lower-resolution version of the mod.",
+                    huge.Select(h => h.Item2.Folder).Distinct().ToArray());
+        }
 
         public static void Graphics(Analysis a)
         {

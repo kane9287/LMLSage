@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Catalogue Improvements</Name>
+  <Author>Cat</Author>
+  <Version>2.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/shop_items.meta</GamePath>
+        <FilePath>shop_items.meta</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

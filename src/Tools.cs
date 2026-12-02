@@ -125,6 +125,7 @@ namespace LmlSage
         public List<string> Suspects = new List<string>();     // folders still under suspicion
         public List<string> Testing = new List<string>();      // folders disabled in the current round
         public List<string> OriginallyEnabled = new List<string>();
+        public List<string> PluginsOn = new List<string>();     // ASI plugins (relative paths) that were on when the session started
         public int Round; public string Scope = ""; public DateTime Started = DateTime.Now;
         public List<string> History = new List<string>();
 
@@ -137,6 +138,7 @@ namespace LmlSage
             foreach (var s in Suspects) sb.Append("S\t" + s + "\n");
             foreach (var s in Testing) sb.Append("T\t" + s + "\n");
             foreach (var s in OriginallyEnabled) sb.Append("E\t" + s + "\n");
+            foreach (var s in PluginsOn) sb.Append("P\t" + s + "\n");
             foreach (var s in History) sb.Append("H\t" + s.Replace("\n", " ") + "\n");
             BackupManager.SafeWrite(file, Encoding.UTF8.GetBytes(sb.ToString()));
         }
@@ -151,7 +153,7 @@ namespace LmlSage
                 string k = line.Substring(0, t), v = line.Substring(t + 1);
                 if (k == "round") int.TryParse(v, out b.Round); else if (k == "scope") b.Scope = v;
                 else if (k == "started") DateTime.TryParse(v, null, System.Globalization.DateTimeStyles.RoundtripKind, out b.Started);
-                else if (k == "S") b.Suspects.Add(v); else if (k == "T") b.Testing.Add(v); else if (k == "E") b.OriginallyEnabled.Add(v); else if (k == "H") b.History.Add(v);
+                else if (k == "S") b.Suspects.Add(v); else if (k == "T") b.Testing.Add(v); else if (k == "E") b.OriginallyEnabled.Add(v); else if (k == "P") b.PluginsOn.Add(v); else if (k == "H") b.History.Add(v);
             }
             return b;
         }

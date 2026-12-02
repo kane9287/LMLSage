@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Lighting Pack A</Name>
+  <Author>Ann</Author>
+  <Version>1.0</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/visualsettings.dat</GamePath>
+        <FilePath>visualsettings.dat</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/timecycle/timecycle_mods_1.xml</GamePath>
+        <FilePath>timecycle_mods_1.xml</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

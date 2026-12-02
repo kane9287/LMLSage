@@ -3,7 +3,7 @@ LML Sage — Nexus page checklist
 
 Mod name ........ LML Sage - Doctor and Advisor for Lenny's Mod Loader
 Category ........ Utilities (Tools is the alternative)
-Version ......... 0.1
+Version ......... 0.2
 Summary ......... see summary.txt
 Description ..... paste description.bbcode in BBCode mode, then replace PASTE-HEADER-IMAGE-URL-HERE
                   with the URL of lmlsage_nexus_header_1920x550.png after you upload it as an image
@@ -36,12 +36,21 @@ Permissions (your choice; these are suggestions)
   Donation points ................... your choice
 
 Main file
-  Name .......... LML Sage 0.1
-  Category ...... Main file
-  Description ... Single exe (+ README). Extract anywhere and run. Requires Lenny's Mod Loader.
-                  Source code and art included in the zip.
+  Name .......... LML Sage 0.2
+  Version ....... 0.2
+  Category ...... Main file  (move 0.1 to "Old files")
+  Description ... Single exe. Extract anywhere and run. Requires Lenny's Mod Loader.
+                  Source code on GitHub; SHA-256 in SHA256SUMS.txt on the GitHub release.
 
 Changelog (Nexus "Logs" tab)
+  0.2  Crash quirks: critical warning for 2+ gameconfig.xml (the "Unknown error FFFFFFFF" crash),
+         gameconfig for another game build, same ASI plugin in two folders, too-long paths, read-only mods.xml.
+       Merge duplicate XML files (larger pool sizes for gameconfig.xml), as a new mod; decisions previewed.
+       Sort button; shared rule list on GitHub with "Share rule…".
+       Update alerts: mods (Nexus API key), Sage (GitHub), game patch reminder.
+       Share my setup (.lmlsage / forum text) and compare with someone else's.
+       Plugins tab: ASI plugins on/off (moved, never deleted); culprit finder can suspect plugins.
+       Texture memory estimate per mod. GitHub Actions builds, tests, SHA256SUMS, optional signing.
   0.1  Initial public release.
        Doctor: finds which mod wins every game file following LML's rules; lighting/weather mix-ups;
          mods with no effect or only partly applied; crash and log clues; missing vs. trimmed files.

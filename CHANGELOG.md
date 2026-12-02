@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2
+
+- **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
+  - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.
+  - a `gameconfig.xml` written for a different game build
+  - the same ASI plugin in two folders (game folder, `scripts\`, `plugins\`) in different versions
+  - paths too long for Windows
+  - a read-only `mods.xml` or a write-protected `lml` folder
+- **Merge duplicate XML files** (Troubleshoot menu, or from a finding). When several mods replace the same XML/meta file, Sage combines them value by value:
+  - it starts from the copy the game uses now
+  - adds the entries only the other mods have
+  - for `gameconfig.xml`, keeps the larger pool size
+  - shows every decision before anything is written
+
+  The result is a small mod of its own at the bottom of the list. The originals are untouched unless you choose to turn their copy off.
+- **Sort** button. Sorts the load order using the shared rules, Sage's own rules and the authors' instructions. It previews every move with its reason.
+- **Shared rule list** on GitHub (`rules/lml-rules.json`). It is fetched at start-up, with a built-in copy used offline. The Advisor's **Share rule…** button opens a prefilled suggestion.
+- **Update alerts:**
+  - new versions of your mods, using your Nexus API key
+  - new versions of Sage, via GitHub releases
+  - a game update since your last session
+- **Share my setup.** Export a `.lmlsage` file (mod list, order, plugins, report; your folder paths are hidden) or copy the setup as forum text. **Compare** with someone else's file and adopt their order for the mods you share.
+- **Plugins tab.** Lists every ASI plugin and turns plugins off/on safely: files are moved to a holding folder and never deleted. The culprit finder can now include plugins as suspects.
+- **Texture memory estimate.** Shows the size of replacement textures per mod, with a warning for very large packs.
+- **Builds and releases** by GitHub Actions, with a test suite on a synthetic setup, `SHA256SUMS.txt` with every release, and optional code signing. *About* shows the exe's SHA-256.
+
 ## 0.1 — initial public release
 
 - **Doctor:**

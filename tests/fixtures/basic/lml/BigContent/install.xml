@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EasyInstall>
+  <Name>Big Content Mod</Name>
+  <Author>Dan</Author>
+  <Version>1.2</Version>
+  <Link></Link>
+  <Metadata></Metadata>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/common/data/gameconfig.xml</GamePath>
+        <FilePath>gameconfig.xml</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/common/data/weapons.meta</GamePath>
+        <FilePath>weapons.meta</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

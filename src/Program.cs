@@ -8,13 +8,13 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("LML Sage (addon for Lenny's Mod Loader)")]
 [assembly: System.Reflection.AssemblyDescription("Requires Lenny's Mod Loader. Load order doctor, conflict analyser and author-instruction advisor.")]
 [assembly: System.Reflection.AssemblyProduct("LML Sage — Doctor & Advisor addon for Lenny's Mod Loader")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.2")]
 
 namespace LmlSage
 {
-    public static class AppInfo { public const string Version = "0.1"; public const string Name = "LML Sage"; }
+    public static class AppInfo { public const string Version = "0.2"; public const string Name = "LML Sage"; }
 
     static class Program
     {

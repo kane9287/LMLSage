@@ -7,6 +7,7 @@ R=/usr/lib/mono/4.8-api
 mkdir -p build
 RES=""
 for f in assets/owl_*.png; do n=$(basename "$f"); RES="$RES -resource:$f,$n"; done
+RES="$RES -resource:rules/lml-rules.json,lml-rules.json"
 mcs -langversion:6 -nostdlib -target:winexe -platform:anycpu -optimize+ -win32icon:assets/sage.ico $RES -out:build/LMLSage.exe \
   -r:$R/mscorlib.dll -r:$R/System.dll -r:$R/System.Core.dll -r:$R/System.Xml.dll -r:$R/System.Xml.Linq.dll \
   -r:$R/System.Windows.Forms.dll -r:$R/System.Drawing.dll -r:$R/System.Web.Extensions.dll -r:$R/System.Security.dll \

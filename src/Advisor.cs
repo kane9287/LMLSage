@@ -24,6 +24,7 @@ namespace LmlSage
         public bool? Decision;   // null = undecided, true = accepted, false = rejected
         public bool Builtin;
         public bool Community;                      // from user comments rather than the mod's author
+        public bool Shared;                         // from the shared rule list on GitHub
         public int Votes = 1, AgainstVotes;         // independent sources agreeing / contradicting
         public List<string> AllSources = new List<string>();
         public string Id { get { return Kind + "|" + Mod + "|" + (Other ?? ""); } }
@@ -454,7 +455,7 @@ namespace LmlSage
                 foreach (var r in bySource) miss *= 1.0 - (r.Community ? Math.Min(0.35, r.Confidence * 0.6) : r.Confidence);
                 var m = new OrderRule
                 {
-                    Kind = best.Kind, Mod = best.Mod, Other = best.Other, Evidence = best.Evidence, SourceUrl = best.SourceUrl, Builtin = best.Builtin,
+                    Kind = best.Kind, Mod = best.Mod, Other = best.Other, Evidence = best.Evidence, SourceUrl = best.SourceUrl, Builtin = best.Builtin, Shared = list.Any(r => r.Shared),
                     Community = bySource.All(r => r.Community), Votes = bySource.Count, Decision = best.Decision,
                     Confidence = Math.Min(best.Builtin ? 0.9 : 0.95, 1.0 - miss)
                 };

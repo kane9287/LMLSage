@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CWeaponInfoBlob>
+  <Infos>
+    <Item type="CWeaponInfo">
+      <Name>WEAPON_REVOLVER_CATTLEMAN</Name>
+      <Damage value="45"/>
+    </Item>
+    <Item type="CWeaponInfo">
+      <Name>WEAPON_RIFLE_SPRINGFIELD</Name>
+      <Damage value="90"/>
+    </Item>
+  </Infos>
+</CWeaponInfoBlob>

@@ -32,6 +32,8 @@
   <ItemGroup>
     <!-- owl art, loaded by name at runtime (Theme.Owl / Theme.OwlArt) -->
     <EmbeddedResource Include="assets\owl_*.png" LogicalName="%(Filename)%(Extension)" />
+    <!-- built-in copy of the shared load-order rules (used offline) -->
+    <EmbeddedResource Include="rules\lml-rules.json" LogicalName="lml-rules.json" />
   </ItemGroup>
 
   <ItemGroup>

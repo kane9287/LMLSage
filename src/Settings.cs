@@ -21,6 +21,8 @@ namespace LmlSage
         public int CacheHours = 24;
         public bool AutoAnalyze = true;
         public bool ScanReadmes = true;
+        public bool CheckUpdates = true;     // mod updates (with an API key), LML Sage updates, at most twice a day
+        public bool SharedRules = true;      // download the community rule list from GitHub
         public string File;
 
         public static Settings Load(string dataDir)
@@ -41,6 +43,8 @@ namespace LmlSage
                     case "CacheHours": int.TryParse(v, out s.CacheHours); break;
                     case "AutoAnalyze": s.AutoAnalyze = v != "0"; break;
                     case "ScanReadmes": s.ScanReadmes = v != "0"; break;
+                    case "CheckUpdates": s.CheckUpdates = v != "0"; break;
+                    case "SharedRules": s.SharedRules = v != "0"; break;
                 }
             }
             return s;
@@ -57,6 +61,8 @@ namespace LmlSage
             sb.AppendLine("CacheHours=" + CacheHours);
             sb.AppendLine("AutoAnalyze=" + (AutoAnalyze ? 1 : 0));
             sb.AppendLine("ScanReadmes=" + (ScanReadmes ? 1 : 0));
+            sb.AppendLine("CheckUpdates=" + (CheckUpdates ? 1 : 0));
+            sb.AppendLine("SharedRules=" + (SharedRules ? 1 : 0));
             System.IO.File.WriteAllText(File, sb.ToString());
         }
         // API key is encrypted for the current Windows user (DPAPI); falls back to plain base64 elsewhere.
@@ -247,19 +253,21 @@ namespace LmlSage
         public bool SkinChanged;
         CheckBox cbAuto = new CheckBox { Text = "Re-analyze automatically after every change", AutoSize = true };
         CheckBox cbReadme = new CheckBox { Text = "Read bundled readme/txt files when looking for author instructions", AutoSize = true };
+        CheckBox cbUpdates = new CheckBox { Text = "Check for updates (your mods on Nexus with an API key, and LML Sage itself)", AutoSize = true };
+        CheckBox cbShared = new CheckBox { Text = "Use the shared load-order rules from GitHub (downloaded once a day)", AutoSize = true };
         public Settings S;
 
         public SettingsDialog(Settings s)
         {
             S = s; Text = "LML Sage addon — Settings"; Font = Theme.UiFont; StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; ClientSize = new Size(680, 480);
-            var t = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 3, RowCount = 9 };
+            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; ClientSize = new Size(680, 540);
+            var t = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 3, RowCount = 11 };
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
             tbLml.Text = s.LmlManagerExe; tbLml.Dock = DockStyle.Fill;
             var browseLml = new RetroButton { Text = "Browse…", Dock = DockStyle.Fill };
             browseLml.Click += (a, b) => { using (var od = new OpenFileDialog { Filter = "LML Mod Manager|ModManager.UI.exe", Title = "Locate LML's ModManager.UI.exe" }) if (od.ShowDialog(this) == DialogResult.OK) tbLml.Text = od.FileName; };
             tbGame.Text = s.GameDir; tbGame.Dock = DockStyle.Fill; tbKey.Text = s.NexusKey; tbKey.Dock = DockStyle.Fill; tbKey.UseSystemPasswordChar = true;
-            nuCache.Value = Math.Max(0, Math.Min(720, s.CacheHours)); cbAuto.Checked = s.AutoAnalyze; cbReadme.Checked = s.ScanReadmes;
+            nuCache.Value = Math.Max(0, Math.Min(720, s.CacheHours)); cbAuto.Checked = s.AutoAnalyze; cbReadme.Checked = s.ScanReadmes; cbUpdates.Checked = s.CheckUpdates; cbShared.Checked = s.SharedRules;
             var browse = new RetroButton { Text = "Browse…", Dock = DockStyle.Fill };
             browse.Click += (a, b) =>
             {
@@ -282,7 +290,7 @@ namespace LmlSage
             t.Controls.Add(new Label { Text = "Web cache (hours)", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5); t.Controls.Add(nuCache, 1, 5);
             cbSkin.Items.AddRange(Theme.SkinNames); cbSkin.SelectedIndex = Math.Max(0, Array.IndexOf(Theme.SkinNames, Theme.SkinName));
             t.Controls.Add(new Label { Text = "Skin", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 6); t.Controls.Add(cbSkin, 1, 6);
-            t.Controls.Add(cbAuto, 1, 7); t.Controls.Add(cbReadme, 1, 8);
+            t.Controls.Add(cbAuto, 1, 7); t.Controls.Add(cbReadme, 1, 8); t.Controls.Add(cbUpdates, 1, 9); t.Controls.Add(cbShared, 1, 10);
             var ok = new RetroButton { Text = "Save", DialogResult = DialogResult.OK, Width = 90, Primary = true }; var cancel = new RetroButton { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
             var bp = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(10, 6, 10, 6) };
             bp.Controls.Add(cancel); bp.Controls.Add(ok);
@@ -295,7 +303,7 @@ namespace LmlSage
                 if (!GameLocator.IsGameDir(tbGame.Text)) { var g = Lml.ResolveGameDir(tbGame.Text); if (g != null) tbGame.Text = g; }
                 if (!GameLocator.IsGameDir(tbGame.Text)) { MessageBox.Show(this, "No RDR2.exe found in, above or below that folder.", "Game folder"); b.Cancel = true; return; }
                 SkinChanged = (string)cbSkin.SelectedItem != Theme.SkinName; S.Skin = (string)cbSkin.SelectedItem;
-                S.GameDir = tbGame.Text.Trim(); S.LmlManagerExe = tbLml.Text.Trim(); S.NexusKey = tbKey.Text.Trim(); S.CacheHours = (int)nuCache.Value; S.AutoAnalyze = cbAuto.Checked; S.ScanReadmes = cbReadme.Checked;
+                S.GameDir = tbGame.Text.Trim(); S.LmlManagerExe = tbLml.Text.Trim(); S.NexusKey = tbKey.Text.Trim(); S.CacheHours = (int)nuCache.Value; S.AutoAnalyze = cbAuto.Checked; S.ScanReadmes = cbReadme.Checked; S.CheckUpdates = cbUpdates.Checked; S.SharedRules = cbShared.Checked;
             };
         }
         public static void Open(string url) { try { System.Diagnostics.Process.Start(url); } catch { } }

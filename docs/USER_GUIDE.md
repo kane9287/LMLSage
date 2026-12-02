@@ -1,4 +1,4 @@
-# LML Sage 0.1 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
+# LML Sage 0.2 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
 
 **Requires [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/)** (`vfs.asi` + its DLLs next to `RDR2.exe`).
 
@@ -116,6 +116,34 @@ You can select several mods (Ctrl/Shift+click, Ctrl+A). They move as one block a
   - `PoolManager_Crash.log`, checked against the winning `gameconfig.xml`.
 - **One-click fixes:** disable, move below, remove dead entries, **Make X the only lighting source**.
 
+### Quirks that crash the game
+The Doctor also knows a few setups that break RDR2 no matter how the load order is set:
+
+| Finding | Why it matters | One-click fix |
+|---|---|---|
+| **2+ gameconfig.xml files are active** (Critical) | Only one `gameconfig.xml` may be installed. With two, the game usually stops at start-up with *"Unknown error: FFFFFFFF"*. Sage counts every copy: enabled mods, `lml\replace`, `lml\stream`, and loose copies in the game's `x64\data` / `update\common\data`. | **Merge them** or **Keep only the winner's copy** |
+| gameconfig.xml written for another game build | Pool layouts change between builds. An old file can crash after a game update. | — |
+| Same ASI plugin in two folders, different versions | The ASI loader loads the game folder, `scripts\` and `plugins\`, so both copies run. (Identical copies under different names are reported too.) | Plugins tab |
+| Paths longer than 260 characters under `lml` | Windows can't open them, so LML silently skips the file. | Shorten the mod folder name |
+| Read-only `mods.xml` / write-protected `lml` | LML and Sage can't save the load order. | Clear the read-only flag / move the game out of Program Files |
+| The same XML/meta file replaced by 2+ mods with different content | Only the bottom one is used; the others' changes are lost. | **Merge** |
+
+### Texture memory
+Each mod card shows how much replacement texture data (`.ytd`) the mod streams. The Doctor's facts give the total. A Low finding appears above ~1.5 GB, a Medium one above ~3 GB, and any single texture file over 150 MB is called out. Large 4K/8K packs are the usual cause of stutter and of "out of video memory" crashes on 6–8 GB cards.
+
+## Merge duplicate XML files
+When several mods replace the same text XML or `.meta` file, only the bottom one is used. Troubleshoot → **Merge duplicate XML files…** lists those files. A Doctor finding offers the same thing with **Merge**.
+
+How Sage merges:
+1. It starts from the copy the game uses now (the load-order winner).
+2. It adds every entry that only another mod has. Entries are matched by their identity (`PoolName`, `Name`, `Hash`, `modelName`…), not their position.
+3. Where mods disagree on a value, the winner's value stays. In `gameconfig.xml` the **larger** pool size is kept, because pools that are too small crash the game and bigger ones only cost a little memory.
+4. A preview lists every decision before anything is written.
+
+**Create the merged mod** writes `lml\Sage Merged - <file>` with its own `install.xml` and adds it at the bottom of the list. Sage then offers to turn the file off in the original mods. For `gameconfig.xml` this is strongly recommended, since two active copies crash the game. The original entries are commented out (with backups), and right-click → **Restore excluded files** undoes it. Press **Apply** afterwards.
+
+Graphics files (visualsettings, timecycles) aren't offered for merging, because they're tuned as a set. Binary (RSC) files can't be merged.
+
 ## Surgical exclude
 Keep a mod but drop some of its files: use right-click in **Mod details** or a Doctor action. Sage comments the entries out of that mod's `install.xml` with a `SAGE-EXCLUDED` marker and keeps a backup. Single streamed files are moved to `SageData\excluded`. Undo with right-click on the mod → **Restore excluded files**.
 
@@ -170,6 +198,46 @@ If nothing came back, it tells you why. Usually that's because Nexus blocks page
 - With a key, Sage uses the official API: no bot-check blocks, the full description, and per-file notes.
 - Without a key, Sage reads the public page, and Nexus often blocks that.
 - The key doesn't unlock comments; the Nexus API has no comment endpoint.
+
+## Sort and the shared rule list
+**Sort** (toolbar) computes the order that satisfies the most trustworthy rules, using the fewest moves:
+- the shared rule list
+- Sage's own rules (patches below their base mod, etc.)
+- author instructions found with at least 70% confidence
+- any rules you ticked
+
+Rules you rejected are ignored. A preview lists every move and the rule behind it; **Apply to the list** makes the change (then press **Apply** to write `mods.xml`).
+
+The **shared rule list** lives in the GitHub repo as `rules/lml-rules.json`:
+- Sage downloads it at start-up, keeps a copy in `SageData`, and falls back to the copy built into the exe when offline.
+- Each rule quotes its source, usually the author's Nexus page.
+- In the Advisor, **Share rule…** opens a prefilled GitHub issue for the selected rule.
+- More → **Shared rules: update now** re-fetches the list.
+- Settings → *Use the shared rule list* turns it off.
+
+## Updates
+- **Mods:** with a Nexus API key (Settings), Sage checks your mods' Nexus pages for newer versions. It checks at most every 12 hours, or on demand with More → **Check for mod updates**. Mods with a newer version get an ↑ in the Notes column and a **Get update** button on their card.
+- **Sage:** a banner appears when a newer release is on GitHub.
+- **Game:** when RDR2.exe's version differs from your last session, the Doctor reminds you that script mods, ASI plugins and `gameconfig.xml` often need updating after a game patch.
+
+Settings → *Check for updates* turns all of this off.
+
+## Plugins tab
+Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`) with version, size and date. LML's `vfs.asi` is locked.
+- **Turn off** moves the file to `LMLSage_disabled_plugins\` in the game folder. **Turn on** moves it back. Nothing is ever deleted or overwritten, and a journal is kept in that folder.
+- Plugins can't be switched while the game is running.
+- In **Find the culprit**, tick *Also suspect ASI plugins* to bisect plugins along with mods.
+
+## Share and compare setups
+- Troubleshoot → **Share my setup (file)** writes a `.lmlsage` file: a zip with the mod list, order, enabled state, Nexus links, plugins, game/LML version and the HTML report. Your folder paths are replaced by `<game>`.
+- **Copy my setup as text** puts a forum-ready list on the clipboard.
+- **Compare with a shared setup…** opens someone's `.lmlsage` file and shows:
+  - mods only they have and mods only you have
+  - version and enabled-state differences
+  - the order differences among the mods you share
+  - plugin differences
+
+  **Use their order for shared mods** copies their order into your list. Mods only you have keep their place relative to their neighbours.
 
 ## Troubleshoot menu
 
@@ -265,13 +333,22 @@ Nothing in Sage is specific to one mod list. Every check is computed from the in
 `LMLSage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
 
 ## Files Sage creates
-Only in `SageData\` next to the exe: settings, backups, profiles, web cache, `install.xml` backups, excluded files. Nothing is ever created inside `lml\`, because LML scans that folder.
+In `SageData\` next to the exe: settings, backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
+
+Outside it, only when you ask:
+- `lml\Sage Merged - <file>`, a normal LML mod created by **Merge**
+- `LMLSage_disabled_plugins\` in the game folder, holding plugins you turned off
+
+Sage never creates anything else inside `lml\`, because LML scans that folder.
 
 ## Notes
 - Winner prediction follows LML's "lower mod wins". The Overwrite flag is undocumented by LML's author; when a lower mod beats a flagged one, Sage tells you. LML's log notes that data files may load in reversed order, so data-file winners are marked uncertain.
 - Sage shows which whole-file replacement is in use and what the other mod loses. Making two of them work together needs a merged file.
 
+## Verifying a download
+Every GitHub release has `SHA256SUMS.txt`. Compare it with `certutil -hashfile LMLSage.exe SHA256`, or open More → **About LML Sage**, which shows the running exe's SHA-256. Releases are built from the tagged source by GitHub Actions, so anyone can check the build log. When a code-signing certificate is configured, the exe is also Authenticode-signed.
+
 ## Build
-See the repository README: `build.cmd` on Windows (.NET SDK or Visual Studio, `LMLSage.csproj`), `build.sh` with Mono elsewhere.
+See the repository README: `build.cmd` on Windows (.NET SDK or Visual Studio, `LMLSage.csproj`), `build.sh` with Mono elsewhere. `tests/run.sh` (Mono) or `tests/Tests.csproj` runs the test suite on a synthetic setup.
 
 LML Sage is an independent addon and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.
