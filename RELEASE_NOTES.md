@@ -1,7 +1,6 @@
 # Sage 0.2
 
 - **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.
-
 - **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
   - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.
   - a `gameconfig.xml` written for a different game build
