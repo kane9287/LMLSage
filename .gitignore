@@ -1,0 +1,13 @@
+bin/
+obj/
+build/
+*.user
+*.suo
+.vs/
+SageData/
+art/fonts/
+art/brand/
+art/themes/
+*.zip
+publish.cmd
+publish.sh

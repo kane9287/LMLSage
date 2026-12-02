@@ -1,0 +1,1 @@
+An addon for Lenny's Mod Loader that diagnoses your setup: which mod wins every file, lighting/weather mix-ups behind graphical bugs, author and community load-order advice, and a guided culprit finder.

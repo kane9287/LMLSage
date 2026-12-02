@@ -1,0 +1,53 @@
+LML Sage — Nexus page checklist
+================================
+
+Mod name ........ LML Sage - Doctor and Advisor for Lenny's Mod Loader
+Category ........ Utilities (Tools is the alternative)
+Version ......... 0.1
+Summary ......... see summary.txt
+Description ..... paste description.bbcode in BBCode mode, then replace PASTE-HEADER-IMAGE-URL-HERE
+                  with the URL of lmlsage_nexus_header_1920x550.png after you upload it as an image
+Main image ...... lmlsage_nexus_main_1920x1080.png
+Other images .... screenshots/ (1920x1080). Suggested captions:
+                  01 Doctor: findings, plain-language explanation and a mod card (click any mod name)
+                  02 Graphics stack: which mod's copy of every lighting/weather/render file is used
+                  03 Advisor: load-order rules from author notes; the violated ones come first
+                  04 Conflicts: every contested game file, the winner and who it overrides
+                  05 Mod details: every file a mod installs and whether it wins
+                  06 Which mod provides this file? Search any game file
+                  07 What changed since known good: everything that differs from a setup that worked
+                  08 Find the culprit: choose suspects by category, all mods or a selection
+                  09 Find the culprit, round 1: half the suspects are off; play and answer
+                  10 Backups: verified copies; the original mods.xml is pinned
+Tags ............ Utility, Tool, Load order, Mod manager, Graphics, Fixes
+
+Requirements tab
+  Off-site: Lenny's Mod Loader — https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/
+            Note: "Required. Sage is an addon; LML installs and loads the mods."
+  Off-site: .NET Framework 4.8 — https://dotnet.microsoft.com/download/dotnet-framework/net48
+            Note: "Already part of Windows 10 1903+ and Windows 11."
+
+Permissions (your choice; these are suggestions)
+  Upload to other sites ............ ask first
+  Modify / reupload modified ........ ask first
+  Convert to other games ............ no
+  Asset use ......................... owl art: ask first
+  Commercial use .................... no
+  Donation points ................... your choice
+
+Main file
+  Name .......... LML Sage 0.1
+  Category ...... Main file
+  Description ... Single exe (+ README). Extract anywhere and run. Requires Lenny's Mod Loader.
+                  Source code and art included in the zip.
+
+Changelog (Nexus "Logs" tab)
+  0.1  Initial public release.
+       Doctor: finds which mod wins every game file following LML's rules; lighting/weather mix-ups;
+         mods with no effect or only partly applied; crash and log clues; missing vs. trimmed files.
+       Advisor: load-order rules from readmes, Nexus pages, file notes, comments and forum threads,
+         weighted by author vs. community consensus; preview/apply reorder.
+       Troubleshoot: find the culprit (by category, all mods or selection); known good + what changed;
+         which mod provides a file.
+       Load order editing with multi-select, keyboard moves, drag and drop, undo/redo.
+       Verified backups and snapshots; skins; themed owl art.

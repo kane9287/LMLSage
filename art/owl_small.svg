@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LML Sage owl — simplified silhouette for 16–32 px (big eye rings, tufts, beak). 256x256 grid. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect id="tile" x="0" y="0" width="256" height="256" rx="40" fill="#E9DFC8"/>
+  <g id="owl" fill="none" stroke="#3A2818" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path id="body" d="M70,92 L62,22 L104,62 L152,62 L194,22 L186,92 L187.8,140.2 A60,90 0 1,1 68.2,140.2 Z"/>
+    <circle id="eye-left" cx="101" cy="108" r="27"/>
+    <circle id="eye-right" cx="155" cy="108" r="27"/>
+    <g id="pupils" fill="#3A2818" stroke="none">
+      <circle cx="101" cy="110" r="10"/>
+      <circle cx="155" cy="110" r="10"/>
+    </g>
+    <polygon id="beak" fill="#3A2818" stroke="none" points="118,140 138,140 128,160"/>
+    <line id="wing-left" x1="92" y1="170" x2="112" y2="206"/>
+    <line id="wing-right" x1="164" y1="170" x2="144" y2="206"/>
+  </g>
+</svg>

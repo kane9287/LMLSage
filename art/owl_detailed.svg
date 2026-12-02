@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LML Sage owl — original horned-owl mark in a field-journal ink style (detailed: 48 px and up).
+     256x256 grid. Edit freely; ids/groups mirror the parts of the icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect id="tile" x="6" y="6" width="244" height="244" rx="44" fill="#E9DFC8" stroke="#A89470" stroke-width="5"/>
+  <g id="owl" fill="none" stroke="#3A2818" stroke-linecap="round" stroke-linejoin="round">
+    <!-- body: ear tufts across the head, then the belly as one elliptical arc -->
+    <path id="body" stroke-width="7" d="M78,74 L64,38 L102,62 L128,56 L154,62 L192,38 L178,74 L184.0,117.3 A58,80 0 1,1 72.0,117.3 Z"/>
+    <path id="facial-disc" stroke-width="4" d="M79.1,94.3 A52,40 0 0,1 176.9,94.3"/>
+    <g id="eyes" stroke-width="7">
+      <circle cx="100" cy="104" r="22"/>
+      <circle cx="156" cy="104" r="22"/>
+    </g>
+    <g id="pupils" fill="#3A2818" stroke="none">
+      <circle cx="100" cy="106" r="9"/>
+      <circle cx="156" cy="106" r="9"/>
+    </g>
+    <polyline id="beak" stroke-width="7" points="119,126 128,146 137,126"/>
+    <g id="chest-feathers" stroke-width="3">
+      <polyline points="81,168 88,176 95,168"/>
+      <polyline points="101,168 108,176 115,168"/>
+      <polyline points="121,168 128,176 135,168"/>
+      <polyline points="141,168 148,176 155,168"/>
+      <polyline points="161,168 168,176 175,168"/>
+      <polyline points="91,188 98,196 105,188"/>
+      <polyline points="111,188 118,196 125,188"/>
+      <polyline points="131,188 138,196 145,188"/>
+      <polyline points="151,188 158,196 165,188"/>
+      <polyline points="101,208 108,216 115,208"/>
+      <polyline points="121,208 128,216 135,208"/>
+      <polyline points="141,208 148,216 155,208"/>
+    </g>
+    <line id="branch" stroke-width="6" x1="52" y1="226" x2="204" y2="222"/>
+  </g>
+</svg>
