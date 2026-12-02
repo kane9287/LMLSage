@@ -98,7 +98,9 @@ namespace LmlSage
         void BuildUi()
         {
             tools = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Renderer = Theme.Renderer(), Padding = new Padding(6, 4, 6, 4), Font = Theme.UiFont, BackColor = Theme.Panel, ImageScalingSize = new Size(16, 16) };
-            var logo = new ToolStripLabel(Theme.Style == SkinStyle.Classic ? " Sage " : "Sage") { Font = Theme.Style == SkinStyle.Classic ? Theme.UiBold : Theme.Title, ForeColor = Theme.Style == SkinStyle.Classic ? Color.White : Theme.Accent, Margin = new Padding(4, 0, 12, 0), Tag = "caption", ToolTipText = "Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader" };
+            var logo = logoItem = new ToolStripLabel("Sage") { Margin = new Padding(4, 0, 12, 0), Tag = "caption", ToolTipText = "Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader\nClick: next skin · right-click: all skins" };
+            logo.MouseEnter += (s, e) => tools.Cursor = Cursors.Hand; logo.MouseLeave += (s, e) => tools.Cursor = Cursors.Default;
+            logo.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left) SwitchSkin(Theme.Skins[(Theme.SkinIndex + 1) % Theme.Skins.Count].Name, true); else if (e.Button == MouseButtons.Right) SkinMenu(); };
             if (Theme.Owl != null) { logo.Image = Theme.Owl; logo.ImageScaling = ToolStripItemImageScaling.None; logo.TextImageRelation = TextImageRelation.ImageBeforeText; }
             btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => SaveOrder());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
@@ -140,7 +142,7 @@ namespace LmlSage
             tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more });
             ThemeMenu(trouble); ThemeMenu(more);
             foreach (ToolStripItem it in tools.Items) it.ForeColor = Theme.Text;
-            logo.ForeColor = Theme.Style == SkinStyle.Classic ? Color.White : Theme.Accent;
+            UpdateLogo();
 
             status = new StatusStrip { Renderer = Theme.Renderer(), BackColor = Theme.Panel2, SizingGrip = false };
             stLeft = new ToolStripStatusLabel("Ready") { ForeColor = Theme.Text };
@@ -2491,6 +2493,51 @@ namespace LmlSage
             catch { return null; }
         }
 
+        // ================================================================== skins
+        ToolStripLabel logoItem;
+
+        void UpdateLogo()
+        {
+            if (logoItem == null) return;
+            bool box = Theme.CaptionBox;
+            logoItem.Text = Theme.Flavor == "hack" ? " [SAGE] " : box ? " Sage " : "Sage";
+            logoItem.Font = box ? Theme.UiBold : Theme.Title;
+            logoItem.ForeColor = Theme.Flavor == "hack" ? Color.Black : box ? Color.White : Theme.Accent;
+        }
+
+        /// Switches skin in place (no restart): every control is re-coloured from the old palette roles to the new ones.
+        void SwitchSkin(string name, bool hoot)
+        {
+            var before = Theme.Snapshot();
+            Theme.SetSkin(name);
+            var after = Theme.Snapshot();
+            settings.Skin = Theme.SkinName; try { settings.Save(); } catch { }
+            SuspendLayout();
+            foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) Theme.Remap(f, before, after);
+            UpdateLogo();
+            FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); ShowModDetails(); UpdateHeaders();
+            ResumeLayout(true); Invalidate(true);
+            Log("Skin: " + Theme.SkinName);
+            if (hoot && settings.OwlSound) Hoot.Play(Theme.Flavor);
+        }
+
+        void SkinMenu()
+        {
+            var m = new ContextMenuStrip { Renderer = Theme.Renderer(), ShowImageMargin = false, Font = Theme.UiFont, BackColor = Theme.Panel };
+            foreach (var k in Theme.Skins)
+            {
+                string nm = k.Name;
+                var it = new ToolStripMenuItem(nm) { Checked = nm == Theme.SkinName, ForeColor = Theme.Text };
+                it.Click += (s, e) => SwitchSkin(nm, true);
+                m.Items.Add(it);
+            }
+            m.Items.Add(new ToolStripSeparator());
+            var snd = new ToolStripMenuItem("Hoot when switching skins") { Checked = settings.OwlSound, ForeColor = Theme.Text };
+            snd.Click += (s, e) => { settings.OwlSound = !settings.OwlSound; try { settings.Save(); } catch { } if (settings.OwlSound) Hoot.Play(Theme.Flavor); };
+            m.Items.Add(snd);
+            m.Show(Cursor.Position);
+        }
+
         // ================================================================== misc
         void OpenSettings()
         {
@@ -2499,11 +2546,7 @@ namespace LmlSage
                 {
                     bool gameChanged = store == null || !string.Equals(store.GameDir, settings.GameDir, StringComparison.OrdinalIgnoreCase);
                     settings.Save(); web.NexusApiKey = settings.NexusKey; UpdateHeaders();
-                    if (d.SkinChanged)
-                    {
-                        if (dirty && MessageBox.Show(this, "Switching the skin restarts Sage. Apply your pending fixes first?", "Skin", MessageBoxButtons.YesNo) == DialogResult.Yes) SaveOrder();
-                        dirty = false; Application.Restart(); return;
-                    }
+                    if (d.SkinChanged) SwitchSkin(settings.Skin, true);
                     if (gameChanged) LoadGame();
                 }
         }

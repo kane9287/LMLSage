@@ -16,6 +16,7 @@
   - ScriptHookRDR2 made for a different game build, and .NET scripts without ScriptHookRDR2DotNet
 
   Fixes include changing a hotkey or switching a feature off in the script's INI (a backup is kept first), or turning the plugin off.
+- **Skins on a click.** Click the Sage box in the toolbar to switch skins in place, with no restart. The owl hoots: the sound is synthesised on the spot, with no sound files, and is a little different each time (an 8-bit hoot in Underground, a canyon echo in Frontier). Right-click for the list of skins or to turn the hoot off. New skins: **Frontier** (saddle leather), **Underground** (hackscene) and **High Contrast**.
 - **Merge duplicate XML files** (Troubleshoot menu, or from a finding). When several mods replace the same XML/meta file, Sage combines them value by value:
   - it starts from the copy the game uses now
   - adds the entries only the other mods have

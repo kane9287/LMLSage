@@ -51,6 +51,7 @@ Changelog (Nexus "Logs" tab)
        Share my setup (.sage / forum text) and compare with someone else's.
        Script conflicts: scripts controlling the same weather/time/effects/population, same hotkey in two scripts,
          plugins that can't load (32-bit, missing DLLs, old ScriptHookRDR2); fixes edit the INI (backed up) or turn off.
+       Click the Sage box: next skin, live, with a synthesised owl hoot. New skins Frontier, Underground, High Contrast.
        Plugins tab: ASI plugins on/off (moved, never deleted); culprit finder can suspect plugins.
        Texture memory estimate per mod. GitHub Actions builds, tests, SHA256SUMS, optional signing.
   0.1  Initial public release.

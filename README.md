@@ -29,7 +29,8 @@ Sage doesn't include, patch or modify any LML file. It reads your setup, and wri
 | ![Advisor](docs/screenshots/03_advisor.png) **Advisor** — load-order rules from authors and the community | ![Find the culprit](docs/screenshots/09_culprit_round.png) **Find the culprit** — a guided binary search for any bug |
 | ![gameconfig warning](docs/screenshots/11_gameconfig_crash_warning.png) **Crash quirks** — two or more gameconfig.xml files flagged before the FFFFFFFF crash | ![Merge](docs/screenshots/12_merge_gameconfig.png) **Merge** — every value decision shown before writing |
 | ![Script conflicts](docs/screenshots/13_script_conflicts.png) **Script conflicts** — scripts fighting over the clock, with the INI switch to turn one off | ![Plugins](docs/screenshots/14_plugins_tab.png) **Plugins** — what each plugin controls, its hotkeys, and why it won't load |
-| ![What changed](docs/screenshots/07_what_changed_since_known_good.png) **Known good** — everything that changed since the game last worked | ![Backups](docs/screenshots/10_backups.png) **Backups** — verified copies; the original is pinned |
+| ![Underground skin](docs/screenshots/15_underground_skin.png) **Underground** — the hackscene skin; click the Sage box to switch skins (the owl hoots) | ![Backups](docs/screenshots/10_backups.png) **Backups** — verified copies; the original is pinned |
+| ![What changed](docs/screenshots/07_what_changed_since_known_good.png) **Known good** — everything that changed since the game last worked | |
 
 More in [`docs/screenshots`](docs/screenshots).
 
@@ -51,7 +52,7 @@ More in [`docs/screenshots`](docs/screenshots).
 - **Texture memory:** replacement texture size per mod, with a warning for very large packs.
 - **Load-order editing:** multi-select, keyboard moves, drag and drop, undo/redo, change markers.
 - **Backups:** SHA-256 verified copies and snapshots. The original `mods.xml` is pinned, and every restore makes a safety snapshot first.
-- **Skins:** Retro Dark (Windows 7 Classic) by default, plus Aero, Flat, Metro and an LML-style skin, with a themed owl for every part of the app.
+- **Skins:** Retro Dark (Windows 7 Classic) by default, plus Aero, Flat, an LML-style skin, Frontier (saddle leather), Underground (hackscene) and High Contrast, with a themed owl for every part of the app. Click the Sage box to switch skins in place; the owl hoots (synthesised, no sound files).
 
 ## Requirements
 

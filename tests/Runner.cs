@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Drawing;
 
 namespace LmlSage.Tests
 {
@@ -83,6 +84,17 @@ namespace LmlSage.Tests
             Check("switch a feature off, keeping the comment", AsiScan.SetIniValue(wsi, sw.Line, sw.Key, sw.Off, Path.Combine(game, "SageData")) == null && File.ReadAllText(wsi).Contains("SyncTimeWithPC=false ; follow the PC clock"));
             Check("INI backups kept", Directory.GetFiles(Path.Combine(game, "SageData", "ini-backups"), "*.ini", SearchOption.AllDirectories).Length == 2);
             Check("key names", VKeys.Format(0x77, "VK_F5") == "VK_F8" && VKeys.Format(0x77, "116") == "119" && VKeys.Format(0x62, "f5") == "NUMPAD2" && VKeys.Format(0x77, "F5") == "F8");
+
+            Console.WriteLine("Skins and hoot");
+            bool skinsOk = true;
+            foreach (var k in Theme.Skins) { Theme.SetSkin(k.Name); skinsOk &= Theme.SkinName == k.Name && Theme.UiFont != null && Theme.Sev.Length == 5; }
+            var b0 = Theme.Snapshot(); Theme.SetSkin("Underground"); var b1 = Theme.Snapshot(); Theme.SetSkin(Theme.Skins[0].Name);
+            Check("every skin loads; names select by prefix", skinsOk && ((Color)b1["Text"]).ToArgb() != ((Color)b0["Text"]).ToArgb());
+            foreach (var fl in new[] { "", "western", "hack" })
+            {
+                var wav = Hoot.Wav(fl, 3);
+                Check("hoot (" + (fl.Length == 0 ? "plain" : fl) + ") is a 1-3 s 16-bit WAV", System.Text.Encoding.ASCII.GetString(wav, 0, 4) == "RIFF" && wav.Length > 22050 * 2 && wav.Length < 22050 * 2 * 3 + 44);
+            }
 
             Console.WriteLine("Merge");
             var pb = st.Mods.First(m => m.Folder == "PerfBooster"); var bc = st.Mods.First(m => m.Folder == "BigContent");

@@ -21,6 +21,11 @@ namespace LmlSage
         [STAThread]
         static int Main(string[] args)
         {
+            if (args.Length > 1 && args[0] == "--hoot")   // Sage.exe --hoot out.wav [flavor] [seed]: write the owl sound to a file
+            {
+                int seed = 1; if (args.Length > 3) int.TryParse(args[3], out seed);
+                File.WriteAllBytes(args[1], Hoot.Wav(args.Length > 2 ? args[2] : "", seed)); return 0;
+            }
             if (args.Length > 0 && (args[0] == "--analyze" || args[0] == "--mine" || args[0] == "--roundtrip"))
                 return Cli(args);
             if (Environment.OSVersion.Platform == PlatformID.Win32NT) { try { SetProcessDPIAware(); } catch { } }

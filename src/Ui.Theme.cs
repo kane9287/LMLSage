@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 // Skins: Retro Dark (Windows 7 Classic, default) · Aero Dark (Windows 7) · Flat Dark · LML Dark.Blue (matches LML's MahApps.Metro manager)
+//        · Frontier (saddle leather) · Underground (hackscene / cracktro) · High Contrast. Each skin is a drawing style plus a palette.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -10,11 +12,51 @@ namespace LmlSage
 {
     public enum SkinStyle { Classic, Aero, Flat, Metro }
 
+    public class SkinDef { public string Name, Flavor = ""; public SkinStyle Style; public Action Palette; }
+
     public static class Theme
     {
-        public static readonly string[] SkinNames = { "Retro Dark (Windows 7 Classic)", "Aero Dark (Windows 7)", "Flat Dark", "LML Dark.Blue (like Lenny's Mod Manager)" };
+        public static readonly List<SkinDef> Skins = new List<SkinDef>
+        {
+            new SkinDef { Name = "Retro Dark (Windows 7 Classic)", Style = SkinStyle.Classic },
+            new SkinDef { Name = "Aero Dark (Windows 7)", Style = SkinStyle.Aero },
+            new SkinDef { Name = "Flat Dark", Style = SkinStyle.Flat },
+            new SkinDef { Name = "LML Dark.Blue (like Lenny's Mod Manager)", Style = SkinStyle.Metro },
+            new SkinDef { Name = "Frontier (saddle leather)", Style = SkinStyle.Classic, Flavor = "western", Palette = () =>
+            {
+                Face = C(58, 44, 34); Hilite = C(132, 104, 78); Light = C(88, 68, 52); Shadow = C(34, 25, 19); DkShadow = C(14, 10, 8);
+                Bg = Face; Panel = C(33, 26, 21); Panel2 = C(44, 35, 28); RowAlt = C(38, 30, 24); Line = C(92, 72, 54);
+                Text = C(236, 224, 200); Muted = C(176, 156, 126); Accent = C(222, 172, 92); Sel = C(122, 40, 32);
+                CaptionA = C(92, 24, 18); CaptionB = C(170, 112, 52); Good = C(150, 196, 110); Bad = C(240, 110, 90);
+                Title = new Font("Georgia", 12f, FontStyle.Bold); Mono = new Font("Courier New", 9f);
+                Sev = new[] { C(160, 146, 124), C(120, 170, 210), C(226, 186, 80), C(236, 140, 64), C(238, 84, 70) };
+            } },
+            new SkinDef { Name = "Underground (hackscene)", Style = SkinStyle.Flat, Flavor = "hack", Palette = () =>
+            {
+                Bg = C(3, 5, 4); Face = C(5, 9, 6); Panel = C(7, 12, 9); Panel2 = C(12, 22, 15); RowAlt = C(9, 16, 11); Line = C(26, 92, 48);
+                Text = C(160, 255, 178); Muted = C(76, 158, 98); Accent = C(255, 46, 196); Sel = C(0, 86, 52);
+                Hilite = Line; Light = Line; Shadow = Bg; DkShadow = Bg; Good = C(90, 255, 140); Bad = C(255, 70, 120);
+                CaptionA = C(255, 0, 170); CaptionB = C(0, 220, 255);
+                UiFont = new Font("Consolas", 9.5f); UiBold = new Font("Consolas", 9.5f, FontStyle.Bold); Mono = new Font("Consolas", 9f);
+                Title = new Font("Consolas", 12f, FontStyle.Bold); TabFont = UiFont;
+                Sev = new[] { C(90, 150, 110), C(0, 220, 255), C(255, 236, 0), C(255, 140, 0), C(255, 40, 120) };
+            } },
+            new SkinDef { Name = "High Contrast", Style = SkinStyle.Flat, Flavor = "contrast", Palette = () =>
+            {
+                Bg = C(0, 0, 0); Face = C(0, 0, 0); Panel = C(0, 0, 0); Panel2 = C(16, 16, 16); RowAlt = C(10, 10, 10); Line = C(200, 200, 200);
+                Text = C(255, 255, 255); Muted = C(215, 215, 215); Accent = C(255, 255, 0); Sel = C(26, 60, 170);
+                Hilite = Line; Light = Line; Shadow = C(90, 90, 90); DkShadow = Bg; Good = C(60, 255, 60); Bad = C(255, 90, 90);
+                UiFont = new Font("Segoe UI", 10f); UiBold = new Font("Segoe UI", 10f, FontStyle.Bold); Title = new Font("Segoe UI", 13f, FontStyle.Bold); TabFont = UiBold;
+                Sev = new[] { C(220, 220, 220), C(0, 230, 255), C(255, 255, 0), C(255, 160, 0), C(255, 70, 70) };
+            } },
+        };
+        public static string[] SkinNames { get { return Skins.Select(k => k.Name).ToArray(); } }
         public static SkinStyle Style = SkinStyle.Classic;
-        public static string SkinName { get { return SkinNames[(int)Style]; } }
+        public static int SkinIndex;
+        public static string SkinName { get { return Skins[SkinIndex].Name; } }
+        public static string Flavor { get { return Skins[SkinIndex].Flavor; } }
+        /// The "Sage" box in the toolbar is a filled caption (Windows-Classic style) in these skins.
+        public static bool CaptionBox { get { return Style == SkinStyle.Classic || Flavor == "hack"; } }
 
         public static Color Face, Hilite, Light, Shadow, DkShadow, Bg, Panel, Panel2, RowAlt, Line, Text, Muted, Accent, Good, Bad, Sel, CaptionA, CaptionB;
         public static Color[] Sev;
@@ -24,8 +66,9 @@ namespace LmlSage
 
         public static void SetSkin(string name)
         {
-            int i = Array.FindIndex(SkinNames, n => n.Equals(name ?? "", StringComparison.OrdinalIgnoreCase) || n.StartsWith((name ?? "") + " ", StringComparison.OrdinalIgnoreCase));
-            Style = i < 0 ? SkinStyle.Classic : (SkinStyle)i;
+            var names = SkinNames;
+            int i = Array.FindIndex(names, n => n.Equals(name ?? "", StringComparison.OrdinalIgnoreCase) || n.StartsWith((name ?? "") + " ", StringComparison.OrdinalIgnoreCase));
+            SkinIndex = Math.Max(0, i); Style = Skins[SkinIndex].Style;
             UiFont = new Font("Segoe UI", 9f); UiBold = new Font("Segoe UI", 9f, FontStyle.Bold); Mono = new Font("Consolas", 9f); Title = new Font("Segoe UI", 12f); TabFont = UiFont;
             Good = Color.FromArgb(120, 210, 140); Bad = Color.FromArgb(255, 122, 116);
             Sev = new[] { Color.FromArgb(140, 148, 160), Color.FromArgb(100, 165, 250), Color.FromArgb(236, 190, 60), Color.FromArgb(255, 145, 70), Color.FromArgb(255, 86, 94) };
@@ -56,7 +99,102 @@ namespace LmlSage
                     Sev = new[] { Color.FromArgb(157, 157, 157), Color.FromArgb(17, 158, 218), Color.FromArgb(240, 163, 10), Color.FromArgb(250, 104, 0), Color.FromArgb(229, 20, 0) };
                     break;
             }
+            if (Skins[SkinIndex].Palette != null) Skins[SkinIndex].Palette();
         }
+
+        // ---------------------------------------------------------------- live skin switching
+        static readonly string[] BackRoles = { "Panel", "Panel2", "Face", "Bg", "RowAlt", "Sel", "Line", "CaptionA", "CaptionB", "Text", "Muted", "Accent", "Good", "Bad", "Hilite", "Light", "Shadow", "DkShadow" };
+        static readonly string[] ForeRoles = { "Text", "Muted", "Accent", "Good", "Bad", "Line", "Panel", "Panel2", "Face", "Bg", "Sel", "Hilite", "Light", "Shadow", "DkShadow", "RowAlt" };
+        static readonly string[] FontRoles = { "UiFont", "UiBold", "Mono", "Title", "TabFont" };
+
+        /// The current palette and fonts by role, for remapping controls built under another skin.
+        public static Dictionary<string, object> Snapshot()
+        {
+            var d = new Dictionary<string, object>();
+            foreach (var f in typeof(Theme).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+                if (f.FieldType == typeof(Color) || f.FieldType == typeof(Font)) d[f.Name] = f.GetValue(null);
+            var sev = Sev; for (int i = 0; i < sev.Length; i++) d["Sev" + i] = sev[i];
+            return d;
+        }
+
+        static Color Map(Color c, Dictionary<string, object> from, Dictionary<string, object> to, string[] roles)
+        {
+            if (c.IsEmpty || c.A == 0) return c;
+            int argb = c.ToArgb();
+            foreach (var r in roles) { object o; if (from.TryGetValue(r, out o) && ((Color)o).ToArgb() == argb) return (Color)to[r]; }
+            for (int i = 0; i < 5; i++) if (((Color)from["Sev" + i]).ToArgb() == argb) return (Color)to["Sev" + i];
+            return c;
+        }
+
+        static Font MapFont(Font f, Dictionary<string, object> from, Dictionary<string, object> to)
+        {
+            if (f == null) return null;
+            foreach (var r in FontRoles) { var o = from[r] as Font; if (o != null && (ReferenceEquals(o, f) || (o.Name == f.Name && o.Size == f.Size && o.Style == f.Style))) return (Font)to[r]; }
+            return f;
+        }
+
+        /// Re-colours a control tree built under the previous skin: every colour and font that came from a palette role
+        /// takes the new skin's value; owner-drawn parts read the palette when they paint.
+        public static void Remap(Control c, Dictionary<string, object> from, Dictionary<string, object> to)
+        {
+            try
+            {
+                if (c is Form) c.BackColor = Bg;
+                else if (!(c is InfoBar)) c.BackColor = Map(c.BackColor, from, to, BackRoles);
+                c.ForeColor = Map(c.ForeColor, from, to, ForeRoles);
+                if (c.Font != null && c.Parent != null && ReferenceEquals(c.Font, c.Parent.Font)) { } else { var nf = MapFont(c.Font, from, to); if (!ReferenceEquals(nf, c.Font)) c.Font = nf; }
+                var bt = c as Button; if (bt != null && !(c is RetroButton)) bt.FlatAppearance.BorderColor = Line;
+                var rb = c as RetroButton; if (rb != null) rb.Font = Metro ? UiBold : UiFont;
+                var ll = c as LinkLabel; if (ll != null) ll.LinkColor = Accent;
+                var ib = c as InfoBar; if (ib != null) { ib.BackColor = Metro ? Color.FromArgb(240, 163, 10) : Color.FromArgb(74, 66, 36); ib.Msg.ForeColor = Metro ? Color.Black : Color.FromArgb(250, 240, 200); }
+                var tabs = c as DarkTabs; if (tabs != null) tabs.Restyle();
+                var lv = c as ListView;
+                if (lv != null)
+                {
+                    if (lv.OwnerDraw) lv.SmallImageList = new ImageList { ImageSize = new Size(1, Metro ? 26 : 22) };
+                    foreach (ListViewItem it in lv.Items)
+                    {
+                        it.BackColor = Map(it.BackColor, from, to, BackRoles); it.ForeColor = Map(it.ForeColor, from, to, ForeRoles);
+                        if (it.Font != null) it.Font = MapFont(it.Font, from, to);
+                        foreach (ListViewItem.ListViewSubItem si in it.SubItems) { si.BackColor = Map(si.BackColor, from, to, BackRoles); si.ForeColor = Map(si.ForeColor, from, to, ForeRoles); }
+                    }
+                }
+                var rt = c as RichTextBox; if (rt != null) RemapRtf(rt, from, to);
+                var ts = c as ToolStrip; if (ts != null) { ts.Renderer = Renderer(); foreach (ToolStripItem i in ts.Items) RemapItem(i, from, to); }
+                if (c.ContextMenuStrip != null) { c.ContextMenuStrip.Renderer = Renderer(); foreach (ToolStripItem i in c.ContextMenuStrip.Items) RemapItem(i, from, to); }
+                foreach (Control k in c.Controls) Remap(k, from, to);
+                var f = c as Form; if (f != null) TitleBarNow(f);
+                c.Invalidate();
+            }
+            catch { }
+        }
+
+        static void RemapItem(ToolStripItem i, Dictionary<string, object> from, Dictionary<string, object> to)
+        {
+            i.ForeColor = Map(i.ForeColor, from, to, ForeRoles); i.BackColor = Map(i.BackColor, from, to, BackRoles);
+            var nf = MapFont(i.Font, from, to); if (!ReferenceEquals(nf, i.Font)) i.Font = nf;
+            var dd = i as ToolStripDropDownItem;
+            if (dd != null) { dd.DropDown.Renderer = Renderer(); dd.DropDown.BackColor = Map(dd.DropDown.BackColor, from, to, BackRoles); foreach (ToolStripItem k in dd.DropDownItems) RemapItem(k, from, to); }
+        }
+
+        /// Rewrites the colour table of a rich text box, so text coloured by role follows the new skin.
+        static void RemapRtf(RichTextBox rt, Dictionary<string, object> from, Dictionary<string, object> to)
+        {
+            try
+            {
+                string rtf = rt.Rtf; int a = rtf.IndexOf("{\\colortbl"); if (a < 0) return;
+                int b = rtf.IndexOf('}', a); if (b < 0) return;
+                string tbl = rtf.Substring(a, b - a);
+                string nt = System.Text.RegularExpressions.Regex.Replace(tbl, @"\\red(\d+)\\green(\d+)\\blue(\d+)", m =>
+                {
+                    var c = Map(Color.FromArgb(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)), from, to, ForeRoles);
+                    return "\\red" + c.R + "\\green" + c.G + "\\blue" + c.B;
+                });
+                if (nt != tbl) { int ss = rt.SelectionStart; rt.Rtf = rtf.Substring(0, a) + nt + rtf.Substring(b); rt.SelectionStart = ss; }
+            }
+            catch { }
+        }
+
         static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
         public static bool Metro { get { return Style == SkinStyle.Metro; } }
         public static string Caps(string s) { return Metro ? (s ?? "").ToUpperInvariant() : s; }
@@ -69,15 +207,22 @@ namespace LmlSage
         public static void DarkTitleBar(Form f)
         {
             if (!IsWin) return;
-            f.HandleCreated += (s, e) =>
+            f.HandleCreated += (s, e) => TitleBarNow(f);
+        }
+        /// Dark caption; LML and Underground colour it (Windows 11), the other skins reset it to the system default.
+        public static void TitleBarNow(Form f)
+        {
+            if (!IsWin || !f.IsHandleCreated) return;
+            try
             {
-                try
-                {
-                    int on = 1; if (DwmSetWindowAttribute(f.Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(f.Handle, 19, ref on, 4);
-                    if (Metro) { int cap = Accent.R | (Accent.G << 8) | (Accent.B << 16); DwmSetWindowAttribute(f.Handle, 35, ref cap, 4); int txt = 0xFFFFFF; DwmSetWindowAttribute(f.Handle, 36, ref txt, 4); }
-                }
-                catch { }
-            };
+                int on = 1; if (DwmSetWindowAttribute(f.Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(f.Handle, 19, ref on, 4);
+                bool tint = Metro || Flavor == "hack";
+                Color capC = Metro ? Accent : Bg;
+                int cap = tint ? capC.R | (capC.G << 8) | (capC.B << 16) : unchecked((int)0xFFFFFFFF);
+                int txt = tint ? (Metro ? 0xFFFFFF : Text.R | (Text.G << 8) | (Text.B << 16)) : unchecked((int)0xFFFFFFFF);
+                DwmSetWindowAttribute(f.Handle, 35, ref cap, 4); DwmSetWindowAttribute(f.Handle, 36, ref txt, 4);
+            }
+            catch { }
         }
         public static void DarkScroll(Control c)
         {
@@ -388,7 +533,7 @@ namespace LmlSage
             }
             protected override void OnRenderLabelBackground(ToolStripItemRenderEventArgs e)
             {
-                if ("caption".Equals(e.Item.Tag) && Style == SkinStyle.Classic) Caption(e.Graphics, new Rectangle(0, 2, e.Item.Width, e.Item.Height - 4));
+                if ("caption".Equals(e.Item.Tag) && CaptionBox) Caption(e.Graphics, new Rectangle(0, 2, e.Item.Width, e.Item.Height - 4));
             }
             static void Hot(Graphics g, ToolStripItem it)
             {
@@ -547,8 +692,13 @@ namespace LmlSage
         public DarkTabs()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            SizeMode = TabSizeMode.Fixed; Font = Theme.TabFont;
-            ItemSize = Theme.Metro ? new Size(142, 36) : Theme.Style == SkinStyle.Classic ? new Size(116, 26) : new Size(120, 30);
+            SizeMode = TabSizeMode.Fixed; Restyle();
+        }
+        public void Restyle()
+        {
+            Font = Theme.TabFont;
+            ItemSize = Theme.Metro ? new Size(142, 36) : Theme.Style == SkinStyle.Classic ? new Size(116, 26) : new Size(Theme.Flavor == "hack" || Theme.Flavor == "contrast" ? 128 : 120, 30);
+            Invalidate();
         }
         protected override void OnPaint(PaintEventArgs e)
         {

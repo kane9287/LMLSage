@@ -23,6 +23,7 @@ namespace LmlSage
         public bool ScanReadmes = true;
         public bool CheckUpdates = true;     // mod updates (with an API key), Sage updates, at most twice a day
         public bool SharedRules = true;      // download the community rule list from GitHub
+        public bool OwlSound = true;         // hoot when the skin is switched from the Sage box
         public string File;
 
         public static Settings Load(string dataDir)
@@ -45,6 +46,7 @@ namespace LmlSage
                     case "ScanReadmes": s.ScanReadmes = v != "0"; break;
                     case "CheckUpdates": s.CheckUpdates = v != "0"; break;
                     case "SharedRules": s.SharedRules = v != "0"; break;
+                    case "OwlSound": s.OwlSound = v != "0"; break;
                 }
             }
             return s;
@@ -56,7 +58,7 @@ namespace LmlSage
             sb.AppendLine("GameDir=" + GameDir);
             sb.AppendLine("LmlManagerExe=" + LmlManagerExe);
             sb.AppendLine("LmlDir=" + LmlDirOverride);
-            sb.AppendLine("Skin=" + Skin);
+            sb.AppendLine("OwlSound=" + (OwlSound ? "1" : "0")); sb.AppendLine("Skin=" + Skin);
             sb.AppendLine("NexusKey=" + Protect(NexusKey));
             sb.AppendLine("CacheHours=" + CacheHours);
             sb.AppendLine("AutoAnalyze=" + (AutoAnalyze ? 1 : 0));

@@ -330,7 +330,7 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 - **Icon:** an original horned-owl mark in a field-journal ink style. It has a detailed version for large sizes and a simplified silhouette for 16–32 px. The editable sources are in `art\owl_detailed.svg` and `art\owl_small.svg`. The Nexus page art and text are in `nexus\`.
 - **Window:** a lean toolbar: LML Manager · Refresh · Analyze · Apply · Backups · Troubleshoot · More.
 
-## Skins (Settings → Skin)
+## Skins (click the Sage box, or Settings → Skin)
 - **Retro Dark (Windows 7 Classic)** — default:
   - The Win7 "Windows Classic" look in dark tones.
   - Raised 3D buttons, with a black frame on the default button and a pressed state that sinks.
@@ -339,8 +339,15 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 - **Aero Dark (Windows 7):** glossy gradients, blue-glass selection, glossy tabs.
 - **Flat Dark:** minimal flat style with an amber accent.
 - **LML Dark.Blue:** matches Lenny's own Mod Manager (MahApps.Metro "Dark.Blue"): charcoal, #119EDA accent, uppercase Metro buttons and headers, light-weight text tabs, and a blue title bar on Windows 11.
+- **Frontier (saddle leather):** the Classic bevels in leather browns and parchment text, a gold accent, oxblood selection and Georgia titles.
+- **Underground (hackscene):** a cracktro/BBS look: black screen, phosphor-green Consolas text, magenta accents and a magenta-to-cyan `[SAGE]` tag. On Windows 11 the title bar turns black too.
+- **High Contrast:** pure black and white, a yellow accent, bright severity colours and slightly larger text.
 
-All skins use a dark title bar and dark scrollbars on Windows 10/11. Changing the skin restarts the window.
+**Click the blue Sage box** in the toolbar to switch to the next skin. It changes in place, with no restart and no lost work, and the owl hoots. **Right-click** it to pick any skin, or to turn the hoot off.
+
+The hoot is synthesised on the spot, with no sound file: a breathy "hoo hoo-HOOO" with a little vibrato and room echo, slightly different every time. Frontier hoots into a canyon, and Underground hoots in 8-bit.
+
+All skins use a dark title bar and dark scrollbars on Windows 10/11.
 
 ## Works on any setup
 Nothing in Sage is specific to one mod list. Every check is computed from the install it opens, and the fixes adapt to that context:
