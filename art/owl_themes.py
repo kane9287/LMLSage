@@ -1,6 +1,6 @@
 # Themed variants of the LML Sage owl (same base drawing as the app icon) for each part of the app.
 import math, random, sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 INK=(58,40,24,255); PAPER=(233,223,200,255); EDGE=(168,148,112,255)
 ACC={'doctor':(178,52,44,255),'details':(52,96,150,255),'conflicts':(150,110,30,255),'graphics':(40,130,120,255),
      'advisor':(70,60,140,255),'activity':(90,90,90,255),'troubleshoot':(120,80,40,255),'backups':(60,120,60,255),'settings':(90,90,110,255)}
@@ -31,9 +31,34 @@ def base(d,k,P,W, branch=True, tufts=True):
             jl(d,P([(x-7,y),(x,y+8),(x+7,y)]),max(1,int(3*k)),10+row*5+j,passes=1,amp=0.6*k)
     if branch: jl(d,P([(52,226),(204,222)]),max(1,int(6*k)),4,amp=1.2*k)
 
-def owl(theme,S=512):
+def owl(theme,S=512,tile=True):
     k=S/256.0; im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle([int(6*k),int(6*k),S-int(6*k),S-int(6*k)],radius=int(44*k),fill=PAPER,outline=EDGE,width=max(1,int(5*k)))
+    if tile: d.rounded_rectangle([int(6*k),int(6*k),S-int(6*k),S-int(6*k)],radius=int(44*k),fill=PAPER,outline=EDGE,width=max(1,int(5*k)))
+    if theme=='details':
+        # a smaller owl in the lower left, talking: a speech balloon with a few scribbled words
+        inner=owl('plain',S,tile=False).resize((int(S*0.8),int(S*0.8)),Image.LANCZOS)
+        im.alpha_composite(inner,(int(2*k),int(50*k)))
+        W=max(1,int(5*k)); A=ACC['details']
+        d.rounded_rectangle([118*k,14*k,244*k,84*k],radius=int(18*k),fill=(250,246,236,255),outline=INK,width=W)
+        d.polygon([(146*k,80*k),(164*k,82*k),(140*k,104*k)],fill=(250,246,236,255))
+        jl(d,[(146*k,82*k),(140*k,104*k),(164*k,83*k)],W,90,passes=1,amp=0.4*k)
+        try:
+            import os
+            fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"fonts","EBGaramond.ttf")
+            f1=ImageFont.truetype(fp,int(17*k)); f2=ImageFont.truetype(fp,int(15*k))
+            try: f1.set_variation_by_axes([600]); f2.set_variation_by_axes([500])
+            except Exception: pass
+            d.text((132*k,20*k),"hoo, hoo?",font=f1,fill=INK)
+            d.text((132*k,40*k),"load it ",font=f2,fill=INK); w=d.textlength("load it ",font=f2)
+            d.text((132*k+w,40*k),"below",font=f2,fill=A)
+            d.text((132*k,58*k),"x  ok!  ~",font=f2,fill=(120,96,70,255))
+        except Exception:
+            rnd=random.Random(91)
+            for row,y in enumerate((30,48,66)):
+                x=132
+                while x<228:
+                    wl=rnd.randint(8,22); jl(d,[(x*k,y*k),((x+wl)*k,y*k)],max(1,int(4*k)),100+row*7+x,passes=1,amp=0.8*k,col=A if row==1 and x<170 else INK); x+=wl+7
+        return im
     W=max(1,int(7*k)); P=lambda pts:[(x*k,y*k) for x,y in pts]; A=ACC.get(theme,INK)
     def circ(cx,cy,r,fill=None,outline=INK,w=W): d.ellipse([(cx-r)*k,(cy-r)*k,(cx+r)*k,(cy+r)*k],fill=fill,outline=outline,width=w)
     tufts = theme not in ('advisor','troubleshoot')
