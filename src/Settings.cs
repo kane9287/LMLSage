@@ -21,7 +21,7 @@ namespace LmlSage
         public int CacheHours = 24;
         public bool AutoAnalyze = true;
         public bool ScanReadmes = true;
-        public bool CheckUpdates = true;     // mod updates (with an API key), LML Sage updates, at most twice a day
+        public bool CheckUpdates = true;     // mod updates (with an API key), Sage updates, at most twice a day
         public bool SharedRules = true;      // download the community rule list from GitHub
         public string File;
 
@@ -52,7 +52,7 @@ namespace LmlSage
         public void Save()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; LML Sage settings");
+            sb.AppendLine("; Sage settings");
             sb.AppendLine("GameDir=" + GameDir);
             sb.AppendLine("LmlManagerExe=" + LmlManagerExe);
             sb.AppendLine("LmlDir=" + LmlDirOverride);
@@ -84,7 +84,7 @@ namespace LmlSage
         }
     }
 
-    /// LML Sage is an addon: it needs Lenny's Mod Loader in the game folder and works best next to LML's Mod Manager.
+    /// Sage is an addon: it needs Lenny's Mod Loader in the game folder and works best next to LML's Mod Manager.
     public static partial class Lml
     {
         public const string DownloadUrl = "https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/";
@@ -253,13 +253,13 @@ namespace LmlSage
         public bool SkinChanged;
         CheckBox cbAuto = new CheckBox { Text = "Re-analyze automatically after every change", AutoSize = true };
         CheckBox cbReadme = new CheckBox { Text = "Read bundled readme/txt files when looking for author instructions", AutoSize = true };
-        CheckBox cbUpdates = new CheckBox { Text = "Check for updates (your mods on Nexus with an API key, and LML Sage itself)", AutoSize = true };
+        CheckBox cbUpdates = new CheckBox { Text = "Check for updates (your mods on Nexus with an API key, and Sage itself)", AutoSize = true };
         CheckBox cbShared = new CheckBox { Text = "Use the shared load-order rules from GitHub (downloaded once a day)", AutoSize = true };
         public Settings S;
 
         public SettingsDialog(Settings s)
         {
-            S = s; Text = "LML Sage addon — Settings"; Font = Theme.UiFont; StartPosition = FormStartPosition.CenterParent;
+            S = s; Text = "Sage addon — Settings"; Font = Theme.UiFont; StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; ClientSize = new Size(680, 540);
             var t = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 3, RowCount = 11 };
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));

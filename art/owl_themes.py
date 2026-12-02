@@ -1,4 +1,4 @@
-# Themed variants of the LML Sage owl (same base drawing as the app icon) for each part of the app.
+# Themed variants of the Sage owl (same base drawing as the app icon) for each part of the app.
 import math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 INK=(58,40,24,255); PAPER=(233,223,200,255); EDGE=(168,148,112,255)

@@ -1,13 +1,13 @@
-LML Sage — Nexus page checklist
+Sage — Nexus page checklist
 ================================
 
-Mod name ........ LML Sage - Doctor and Advisor for Lenny's Mod Loader
+Mod name ........ Sage - Doctor and Advisor for Lenny's Mod Loader
 Category ........ Utilities (Tools is the alternative)
 Version ......... 0.2
 Summary ......... see summary.txt
 Description ..... paste description.bbcode in BBCode mode, then replace PASTE-HEADER-IMAGE-URL-HERE
-                  with the URL of lmlsage_nexus_header_1920x550.png after you upload it as an image
-Main image ...... lmlsage_nexus_main_1920x1080.png
+                  with the URL of sage_nexus_header_1920x550.png after you upload it as an image
+Main image ...... sage_nexus_main_1920x1080.png
 Other images .... screenshots/ (1920x1080). Suggested captions:
                   01 Doctor: findings, plain-language explanation and a mod card (click any mod name)
                   02 Graphics stack: which mod's copy of every lighting/weather/render file is used
@@ -36,7 +36,7 @@ Permissions (your choice; these are suggestions)
   Donation points ................... your choice
 
 Main file
-  Name .......... LML Sage 0.2
+  Name .......... Sage 0.2
   Version ....... 0.2
   Category ...... Main file  (move 0.1 to "Old files")
   Description ... Single exe. Extract anywhere and run. Requires Lenny's Mod Loader.
@@ -48,7 +48,7 @@ Changelog (Nexus "Logs" tab)
        Merge duplicate XML files (larger pool sizes for gameconfig.xml), as a new mod; decisions previewed.
        Sort button; shared rule list on GitHub with "Share rule…".
        Update alerts: mods (Nexus API key), Sage (GitHub), game patch reminder.
-       Share my setup (.lmlsage / forum text) and compare with someone else's.
+       Share my setup (.sage / forum text) and compare with someone else's.
        Plugins tab: ASI plugins on/off (moved, never deleted); culprit finder can suspect plugins.
        Texture memory estimate per mod. GitHub Actions builds, tests, SHA256SUMS, optional signing.
   0.1  Initial public release.

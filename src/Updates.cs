@@ -78,7 +78,7 @@ namespace LmlSage
             return res;
         }
 
-        // ---------------------------------------------------------------- LML Sage itself (GitHub releases, no key needed)
+        // ---------------------------------------------------------------- Sage itself (GitHub releases, no key needed)
         public static bool CheckSage(WebFetcher web, out string latestTag, out string url)
         {
             latestTag = null; url = SharedRules.RepoUrl + "/releases";

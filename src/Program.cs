@@ -5,16 +5,16 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("LML Sage (addon for Lenny's Mod Loader)")]
+[assembly: System.Reflection.AssemblyTitle("Sage (addon for Lenny's Mod Loader)")]
 [assembly: System.Reflection.AssemblyDescription("Requires Lenny's Mod Loader. Load order doctor, conflict analyser and author-instruction advisor.")]
-[assembly: System.Reflection.AssemblyProduct("LML Sage — Doctor & Advisor addon for Lenny's Mod Loader")]
+[assembly: System.Reflection.AssemblyProduct("Sage — Doctor & Advisor addon for Lenny's Mod Loader")]
 [assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
 [assembly: System.Reflection.AssemblyInformationalVersion("0.2")]
 
 namespace LmlSage
 {
-    public static class AppInfo { public const string Version = "0.2"; public const string Name = "LML Sage"; }
+    public static class AppInfo { public const string Version = "0.2"; public const string Name = "Sage"; }
 
     static class Program
     {
@@ -26,7 +26,7 @@ namespace LmlSage
             if (Environment.OSVersion.Platform == PlatformID.Win32NT) { try { SetProcessDPIAware(); } catch { } }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.ThreadException += (s, e) => MessageBox.Show(e.Exception.ToString(), "LML Sage — unexpected error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Application.ThreadException += (s, e) => MessageBox.Show(e.Exception.ToString(), "Sage — unexpected error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.Run(new MainForm(args.Length > 0 && Directory.Exists(args[0]) ? args[0] : null));
             return 0;
@@ -34,7 +34,7 @@ namespace LmlSage
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
-        // Console mode, e.g.:  LMLSage.exe --analyze "X:\...\Red Dead Redemption 2" --html report.html [--local]
+        // Console mode, e.g.:  Sage.exe --analyze "X:\...\Red Dead Redemption 2" --html report.html [--local]
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         static int Cli(string[] args)
         {

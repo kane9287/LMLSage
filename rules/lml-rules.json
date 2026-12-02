@@ -1,7 +1,7 @@
 {
   "format": 1,
   "updated": "2026-12-02",
-  "about": "Shared load-order rules for LML Sage. Every rule must quote its source (the mod author's page, readme or post). Add rules with a pull request or a 'rule' issue: https://github.com/rams95blue/LMLSage/issues/new?labels=rule",
+  "about": "Shared load-order rules for Sage. Every rule must quote its source (the mod author's page, readme or post). Add rules with a pull request or a 'rule' issue: https://github.com/rams95blue/LMLSage/issues/new?labels=rule",
   "mods": {
     "gunslinger-improvements": { "names": ["Gunslinger Improvements"], "nexus": [7242] },
     "catalogue-improvements":  { "names": ["Catalogue Improvements", "CI"] },

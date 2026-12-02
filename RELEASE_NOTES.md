@@ -1,5 +1,6 @@
-# LML Sage 0.2
+# Sage 0.2
 
+- **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.
 
 - **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
   - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.
@@ -20,21 +21,21 @@
   - new versions of your mods, using your Nexus API key
   - new versions of Sage, via GitHub releases
   - a game update since your last session
-- **Share my setup.** Export a `.lmlsage` file (mod list, order, plugins, report; your folder paths are hidden) or copy the setup as forum text. **Compare** with someone else's file and adopt their order for the mods you share.
+- **Share my setup.** Export a `.sage` file (mod list, order, plugins, report; your folder paths are hidden) or copy the setup as forum text. **Compare** with someone else's file and adopt their order for the mods you share.
 - **Plugins tab.** Lists every ASI plugin and turns plugins off/on safely: files are moved to a holding folder and never deleted. The culprit finder can now include plugins as suspects.
 - **Texture memory estimate.** Shows the size of replacement textures per mod, with a warning for very large packs.
 - **Builds and releases** by GitHub Actions, with a test suite on a synthetic setup, `SHA256SUMS.txt` with every release, and optional code signing. *About* shows the exe's SHA-256.
 
 ### Install
 
-Download `LMLSage-0.2.zip` and extract `LMLSage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
+Download `Sage-0.2.zip` and extract `Sage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
 
 ### Verify the download
 
 Compare the SHA-256 shown in `SHA256SUMS.txt` with yours:
 
 ```
-certutil -hashfile LMLSage.exe SHA256
+certutil -hashfile Sage.exe SHA256
 ```
 
-or open **More → About LML Sage**.
+or open **More → About Sage**.

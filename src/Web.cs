@@ -28,7 +28,7 @@ namespace LmlSage
         public string CacheDir;
         public TimeSpan CacheTtl = TimeSpan.FromHours(24);
         public string NexusApiKey = "";
-        public string UserAgent = "LMLSage/" + AppInfo.Version + " (RDR2 LML companion mod manager)";
+        public string UserAgent = "Sage/" + AppInfo.Version + " (RDR2 LML companion mod manager)";
         readonly Dictionary<string, DateTime> lastHit = new Dictionary<string, DateTime>();
         public const string NexusGame = "reddeadredemption2";
 
@@ -99,7 +99,7 @@ namespace LmlSage
                 {
                     bool c;
                     var json = Get("https://api.nexusmods.com/v1/games/" + NexusGame + "/mods/" + modId + ".json",
-                        new Dictionary<string, string> { { "apikey", NexusApiKey.Trim() }, { "Application-Name", "LMLSage" }, { "Application-Version", AppInfo.Version } }, useCache, out c);
+                        new Dictionary<string, string> { { "apikey", NexusApiKey.Trim() }, { "Application-Name", "Sage" }, { "Application-Version", AppInfo.Version } }, useCache, out c);
                     fr.FromCache = c;
                     var d = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json);
                     fr.Name = S(d, "name"); fr.Version = S(d, "version"); fr.Author = S(d, "author");
@@ -112,7 +112,7 @@ namespace LmlSage
                     {
                         bool c2;
                         var fj = Get("https://api.nexusmods.com/v1/games/" + NexusGame + "/mods/" + modId + "/files.json",
-                            new Dictionary<string, string> { { "apikey", NexusApiKey.Trim() }, { "Application-Name", "LMLSage" }, { "Application-Version", AppInfo.Version } }, useCache, out c2);
+                            new Dictionary<string, string> { { "apikey", NexusApiKey.Trim() }, { "Application-Name", "Sage" }, { "Application-Version", AppInfo.Version } }, useCache, out c2);
                         var fd = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(fj);
                         object files; var sb = new StringBuilder();
                         if (fd.TryGetValue("files", out files) && files is System.Collections.ArrayList)
@@ -222,7 +222,7 @@ namespace LmlSage
             if (string.IsNullOrWhiteSpace(name)) return res;
             var ser = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
             string q = "query($filter: ModsFilter, $count: Int){ mods(filter: $filter, count: $count){ nodes { modId name author version } } }";
-            var headers = new Dictionary<string, string> { { "Application-Name", "LMLSage" }, { "Application-Version", AppInfo.Version } };
+            var headers = new Dictionary<string, string> { { "Application-Name", "Sage" }, { "Application-Version", AppInfo.Version } };
             if (!string.IsNullOrWhiteSpace(NexusApiKey)) headers["apikey"] = NexusApiKey.Trim();
             Exception last = null;
             foreach (var mode in new[] { "nameStemmed|MATCHES|{0}", "name|WILDCARD|*{0}*" })

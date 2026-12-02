@@ -19,16 +19,16 @@ jobs:
           "{0} mods, {1} rules" -f $j.mods.Count, $j.rules.Count
 
       - name: Build
-        run: dotnet build LMLSage.csproj -c Release
+        run: dotnet build Sage.csproj -c Release
 
       - name: Test
         shell: pwsh
         run: |
           dotnet build tests/Tests.csproj -c Release
-          tests/bin/Release/net48/LMLSage.Tests.exe tests/fixtures/basic
+          tests/bin/Release/net48/Sage.Tests.exe tests/fixtures/basic
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LMLSage-${{ github.sha }}
-          path: bin/Release/net48/LMLSage.exe
+          name: Sage-${{ github.sha }}
+          path: bin/Release/net48/Sage.exe

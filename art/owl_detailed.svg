@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- LML Sage owl — original horned-owl mark in a field-journal ink style (detailed: 48 px and up).
+<!-- Sage owl — original horned-owl mark in a field-journal ink style (detailed: 48 px and up).
      256x256 grid. Edit freely; ids/groups mirror the parts of the icon. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <rect id="tile" x="6" y="6" width="244" height="244" rx="44" fill="#E9DFC8" stroke="#A89470" stroke-width="5"/>

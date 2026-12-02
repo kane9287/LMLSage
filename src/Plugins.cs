@@ -22,7 +22,7 @@ namespace LmlSage
     /// game folder, mirroring its original location, so enabling puts it back exactly where it was.
     public static class Plugins
     {
-        public const string HoldDir = "LMLSage_disabled_plugins";
+        public const string HoldDir = "Sage_disabled_plugins";
         static readonly string[] Places = { "", "scripts", "plugins" };
 
         public static List<PluginInfo> Scan(string gameDir)
@@ -97,8 +97,8 @@ namespace LmlSage
             try
             {
                 string dir = Path.Combine(gameDir, HoldDir); Directory.CreateDirectory(dir);
-                string f = Path.Combine(dir, "README_LMLSage.txt");
-                if (!File.Exists(f)) File.WriteAllText(f, "ASI plugins that LML Sage turned off are kept here, in the same sub-folders they came from.\r\nTo turn one back on by hand, move it back to the same place under the game folder.\r\n\r\n", Encoding.UTF8);
+                string f = Path.Combine(dir, "README_Sage.txt");
+                if (!File.Exists(f)) File.WriteAllText(f, "ASI plugins that Sage turned off are kept here, in the same sub-folders they came from.\r\nTo turn one back on by hand, move it back to the same place under the game folder.\r\n\r\n", Encoding.UTF8);
                 File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + line + "\r\n", Encoding.UTF8);
             }
             catch { }

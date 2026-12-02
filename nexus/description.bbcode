@@ -1,6 +1,6 @@
 [center][img]https://staticdelivery.nexusmods.com/mods/3024/images/12032/12032-1796173607-33249691.png[/img]
 
-[size=6][b][color=#e9dfc8]LML Sage[/color] [color=#c8a96a]0.2[/color][/b][/size]
+[size=6][b][color=#e9dfc8]Sage[/color] [color=#c8a96a]0.2[/color][/b][/size]
 [size=4][i][color=#c8a96a]Doctor · Advisor · Troubleshooter — a wise companion for Lenny's Mod Loader[/color][/i][/size]
 
 [size=3][url=https://github.com/rams95blue/LMLSage][b][color=#7fb2ff]» Source code on GitHub «[/color][/b][/url]   [color=#555555]|[/color]   [url=https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/][b][color=#7fb2ff]» Requires Lenny's Mod Loader «[/color][/b][/url][/size][/center]
@@ -9,7 +9,7 @@
 
 [center][size=5][b][color=#e9dfc8]✦ What is it? ✦[/color][/b][/size][/center]
 
-[quote]LML's own Mod Manager installs and orders your mods. [b]LML Sage[/b] reads the same setup and tells you [b]what is actually going on[/b].[/quote]
+[quote]LML's own Mod Manager installs and orders your mods. [b]Sage[/b] reads the same setup and tells you [b]what is actually going on[/b].[/quote]
 [list]
 [*]which mod's copy of every game file the game [b]really[/b] uses[/*]
 [*]which mods silently cancel each other out[/*]
@@ -68,7 +68,7 @@ It works with any LML setup, from a handful of mods to hundreds. When something 
 [*][b]Find the culprit:[/b] a guided binary search for any kind of bug. Sage turns off half the suspects, you play, you say whether the bug is still there, and it halves them again. About 6 rounds narrow 60 mods down to one. Patches stay with their base mod. You choose the suspects: all enabled mods, the mods you select, or whole [b]categories[/b] (Visuals for lighting glitches, Weapons for weapon bugs, Player for outfit problems, Audio, Maps…).[/*]
 [*][b]Known good:[/b] mark the setup when the game runs well. Later Sage lists everything that changed since then, graphics first.[/*]
 [*][b]Which mod provides this file?[/b] Search any game file and see who wins it.[/*]
-[*][color=#c8a96a][b]NEW[/b][/color] [b]Share my setup:[/b] export a .lmlsage file (your folder paths hidden) or forum-ready text, and [b]compare[/b] with someone else's setup — missing mods, version and order differences, and "use their order".[/*]
+[*][color=#c8a96a][b]NEW[/b][/color] [b]Share my setup:[/b] export a .sage file (your folder paths hidden) or forum-ready text, and [b]compare[/b] with someone else's setup — missing mods, version and order differences, and "use their order".[/*]
 [/list]
 [center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/09_culprit_round.png[/img]
 [size=2][i]Find the culprit, round 1: half the suspects are off — play, then answer[/i][/size][/center]
@@ -110,7 +110,7 @@ Retro Windows 7 Classic dark by default, plus Aero, Flat, Metro and an LML-style
 
 [center][size=5][b][color=#e9dfc8]✦ Installation ✦[/color][/b][/size][/center]
 [list=1]
-[*]Extract [b]LMLSage.exe[/b] anywhere you like. It doesn't need to be in the game folder, but it's recommended to put it next to LML's own mod manager ([i]ModManager.UI.exe[/i]).[/*]
+[*]Extract [b]Sage.exe[/b] anywhere you like. It doesn't need to be in the game folder, but it's recommended to put it next to LML's own mod manager ([i]ModManager.UI.exe[/i]).[/*]
 [*]Run it. It finds your game (Steam, Epic, the Windows registry, or LML's own settings). If it can't, point it to any folder inside the game folder.[/*]
 [*]Close LML's Mod Manager before pressing [b]Apply[/b] in Sage. Both programs write the same mods.xml.[/*]
 [/list]
@@ -133,7 +133,7 @@ Only lml\mods.xml, and only when you press Apply or run "Find the culprit". Ever
 The most common cause is two or more gameconfig.xml files installed at once (usually by different mods). Sage flags it as critical. Use [b]Merge[/b] to combine them (keeping the larger pool sizes), or keep only one.
 
 [b][color=#c8a96a]Is the download safe?[/color][/b]
-Every release is built from the public source by GitHub Actions after the tests pass, and comes with SHA256SUMS.txt. [b]More → About[/b] shows the SHA-256 of the exe you're running; compare it with [i]certutil -hashfile LMLSage.exe SHA256[/i].
+Every release is built from the public source by GitHub Actions after the tests pass, and comes with SHA256SUMS.txt. [b]More → About[/b] shows the SHA-256 of the exe you're running; compare it with [i]certutil -hashfile Sage.exe SHA256[/i].
 
 [b][color=#c8a96a]Some mods show "trimmed"?[/color][/b]
 Their install.xml lists options you deleted, which many mods tell you to do. LML skips them; that's harmless.
@@ -153,7 +153,7 @@ Yes — the full source, build scripts and art are on [url=https://github.com/ra
 
 [center][size=5][b][color=#e9dfc8]✦ Credits ✦[/color][/b][/size][/center]
 [list]
-[*]The author of [b]Lenny's Mod Loader[/b]. LML Sage is an independent addon and isn't affiliated with or endorsed by LML's author.[/*]
+[*]The author of [b]Lenny's Mod Loader[/b]. Sage is an independent addon and isn't affiliated with or endorsed by LML's author.[/*]
 [*]Every mod author whose readme told us where their mod belongs.[/*]
 [/list]
 [center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_mark.png[/img]

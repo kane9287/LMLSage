@@ -165,7 +165,7 @@ namespace LmlSage
                        ",\n  \"evidence\": \"" + (r.Evidence ?? "").Replace("\"", "'").Replace("\n", " ") + "\",\n  \"source\": \"" + (r.SourceUrl ?? "") + "\"\n}";
             string body = "**Rule**\n" + r.Describe(name) + "\n\n**Mod names as installed**\n- " + name(r.Mod) + (r.Other != null && r.Kind != RuleKind.RequiresTool && r.Kind != RuleKind.RequiresMissing ? "\n- " + name(r.Other) : "") +
                           "\n\n**Source** (author's page/readme/post)\n" + (string.IsNullOrEmpty(r.SourceUrl) ? "(please add a link)" : r.SourceUrl) + "\n\n**Quote**\n> " + (r.Evidence ?? "") +
-                          "\n\n**JSON for rules/lml-rules.json**\n```json\n" + json + "\n```\n\n_Sent from LML Sage " + AppInfo.Version + "_";
+                          "\n\n**JSON for rules/lml-rules.json**\n```json\n" + json + "\n```\n\n_Sent from Sage " + AppInfo.Version + "_";
             string title = "Rule: " + r.Describe(name);
             return RepoUrl + "/issues/new?labels=rule&title=" + Uri.EscapeDataString(Util.Clip(title, 120)) + "&body=" + Uri.EscapeDataString(body);
         }

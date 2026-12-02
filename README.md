@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/lmlsage_nexus_header_1920x550.png" alt="LML Sage" width="100%"></p>
+<p align="center"><img src="docs/sage_nexus_header_1920x550.png" alt="Sage" width="100%"></p>
 
 <h3 align="center">Doctor · Advisor · Troubleshooter — a wise companion for Lenny's Mod Loader (Red Dead Redemption 2)</h3>
 
@@ -11,7 +11,7 @@
 
 ---
 
-**LML Sage** is an addon for [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/). LML's own Mod Manager keeps installing and ordering your mods. Sage reads the same setup and tells you what is actually going on:
+**Sage** is an addon for [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/). LML's own Mod Manager keeps installing and ordering your mods. Sage reads the same setup and tells you what is actually going on:
 
 - which mod's copy of every game file the game really uses
 - which mods silently cancel each other out
@@ -45,7 +45,7 @@ More in [`docs/screenshots`](docs/screenshots).
 - **Sort:** one click to order your mods by the [shared rule list](rules/lml-rules.json), Sage's own rules and the authors' instructions, with a preview of every move.
 - **Updates:** newer versions of your mods (Nexus API key), of Sage, and a reminder after a game update.
 - **Plugins tab:** every ASI plugin, safely turned off/on (files are moved, never deleted). The culprit finder can include plugins.
-- **Share & compare setups:** export a `.lmlsage` file (paths hidden) or forum text, and compare with someone else's setup.
+- **Share & compare setups:** export a `.sage` file (paths hidden) or forum text, and compare with someone else's setup.
 - **Texture memory:** replacement texture size per mod, with a warning for very large packs.
 - **Load-order editing:** multi-select, keyboard moves, drag and drop, undo/redo, change markers.
 - **Backups:** SHA-256 verified copies and snapshots. The original `mods.xml` is pinned, and every restore makes a safety snapshot first.
@@ -66,7 +66,7 @@ The app is a single WinForms exe with no dependencies beyond .NET Framework 4.8.
 build.cmd
 ```
 
-or open `LMLSage.csproj` in Visual Studio. The output is `bin\Release\net48\LMLSage.exe`.
+or open `Sage.csproj` in Visual Studio. The output is `bin\Release\net48\Sage.exe`.
 
 **Linux/macOS (Mono):**
 
@@ -74,7 +74,7 @@ or open `LMLSage.csproj` in Visual Studio. The output is `bin\Release\net48\LMLS
 ./build.sh
 ```
 
-The output is `build/LMLSage.exe`. The script compiles against Mono's .NET 4.8 *reference* assemblies, so it can't use APIs that Windows doesn't have.
+The output is `build/Sage.exe`. The script compiles against Mono's .NET 4.8 *reference* assemblies, so it can't use APIs that Windows doesn't have.
 
 ## Contributing load-order rules
 
@@ -94,10 +94,10 @@ To suggest a rule, select it in Sage's Advisor and press **Share rule…**, whic
 Releases are built from the tagged source by GitHub Actions ([`release.yml`](.github/workflows/release.yml)), after the tests pass. Each release has `SHA256SUMS.txt`:
 
 ```
-certutil -hashfile LMLSage.exe SHA256
+certutil -hashfile Sage.exe SHA256
 ```
 
-**More → About LML Sage** shows the SHA-256 of the exe you're running. When the repository has a code-signing certificate (secrets `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD`), the release exe is also Authenticode-signed.
+**More → About Sage** shows the SHA-256 of the exe you're running. When the repository has a code-signing certificate (secrets `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD`), the release exe is also Authenticode-signed.
 
 To publish a release, push a tag such as `v0.2`.
 
@@ -107,7 +107,7 @@ To publish a release, push a tag such as `v0.2`.
 
 ```
 tests/run.sh                                    # Mono
-dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Release\net48\LMLSage.Tests.exe tests\fixtures\basic
+dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Release\net48\Sage.Tests.exe tests\fixtures\basic
 ```
 
 ## Repository layout
@@ -126,6 +126,6 @@ dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Re
 ## Notes
 
 - LML's license forbids reverse engineering or redistributing it, so Sage works only through LML's own files (`lml\mods.xml`, each mod's `install.xml`, the logs) and ships nothing from LML.
-- LML Sage is an independent project. It isn't affiliated with or endorsed by the author of Lenny's Mod Loader.
+- Sage is an independent project. It isn't affiliated with or endorsed by the author of Lenny's Mod Loader.
 
 Made by **rams95**.

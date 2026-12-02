@@ -43,7 +43,7 @@ namespace LmlSage
             {
                 var alt = SafeFiles(g, "vfs.asi*").FirstOrDefault();
                 if (alt != null) Add(a, Severity.High, "Environment", "LML is disabled (vfs.asi renamed to " + Path.GetFileName(alt) + ")", "Without vfs.asi none of the mods in the lml folder are loaded.", "Rename it back to vfs.asi to enable LML.");
-                else Add(a, Severity.Critical, "Environment", "Lenny's Mod Loader is not installed in this game folder", "Missing: vfs.asi" + (File.Exists(Path.Combine(g, "ModManager.Core.dll")) ? "" : ", ModManager.Core.dll, ModManager.NativeInterop.dll, NLog.dll") + ".\nLML Sage is an addon for LML; nothing in the lml folder is loaded without it.", "Download LML (" + Lml.DownloadUrl + ") and copy its ModLoader folder next to RDR2.exe.");
+                else Add(a, Severity.Critical, "Environment", "Lenny's Mod Loader is not installed in this game folder", "Missing: vfs.asi" + (File.Exists(Path.Combine(g, "ModManager.Core.dll")) ? "" : ", ModManager.Core.dll, ModManager.NativeInterop.dll, NLog.dll") + ".\nSage is an addon for LML; nothing in the lml folder is loaded without it.", "Download LML (" + Lml.DownloadUrl + ") and copy its ModLoader folder next to RDR2.exe.");
             }
             var missingDlls = new[] { "ModManager.Core.dll", "ModManager.NativeInterop.dll", "NLog.dll" }.Where(dll => !File.Exists(Path.Combine(g, dll))).ToList();
             bool lmlAbsent = !File.Exists(vfs) && !SafeFiles(g, "vfs.asi*").Any();

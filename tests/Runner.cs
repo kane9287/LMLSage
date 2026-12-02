@@ -6,7 +6,7 @@ using System.Linq;
 namespace LmlSage.Tests
 {
     /// Self-contained checks against tests/fixtures/basic (a tiny fake RDR2 + LML install made by make_fixture.py).
-    /// Usage: LMLSage.Tests.exe [path to tests/fixtures/basic]. Exit code 0 = all passed.
+    /// Usage: Sage.Tests.exe [path to tests/fixtures/basic]. Exit code 0 = all passed.
     public static class Runner
     {
         static int pass, fail;
@@ -18,7 +18,7 @@ namespace LmlSage.Tests
 
         static string Copy(string from)
         {
-            string to = Path.Combine(Path.GetTempPath(), "lmlsage-test-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            string to = Path.Combine(Path.GetTempPath(), "sage-test-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             foreach (var d in Directory.GetDirectories(from, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(d.Replace(from, to));
             Directory.CreateDirectory(to);
             foreach (var f in Directory.GetFiles(from, "*", SearchOption.AllDirectories)) File.Copy(f, f.Replace(from, to));

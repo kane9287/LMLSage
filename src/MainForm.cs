@@ -59,7 +59,7 @@ namespace LmlSage
             Theme.SetSkin(settings.Skin);
             memory = SageMemory.Load(Path.Combine(dataDir, "memory.xml"));
             web = new WebFetcher(Path.Combine(dataDir, "cache")) { NexusApiKey = settings.NexusKey, CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)) };
-            Text = "LML Sage"; Font = Theme.UiFont; Theme.DarkTitleBar(this); BackColor = Theme.Bg; ForeColor = Theme.Text;
+            Text = "Sage"; Font = Theme.UiFont; Theme.DarkTitleBar(this); BackColor = Theme.Bg; ForeColor = Theme.Text;
             Size = new Size(1480, 900); MinimumSize = new Size(1000, 620); StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             KeyPreview = true;
@@ -98,7 +98,7 @@ namespace LmlSage
         void BuildUi()
         {
             tools = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Renderer = Theme.Renderer(), Padding = new Padding(6, 4, 6, 4), Font = Theme.UiFont, BackColor = Theme.Panel, ImageScalingSize = new Size(16, 16) };
-            var logo = new ToolStripLabel(Theme.Style == SkinStyle.Classic ? " LML Sage " : "LML Sage") { Font = Theme.Style == SkinStyle.Classic ? Theme.UiBold : Theme.Title, ForeColor = Theme.Style == SkinStyle.Classic ? Color.White : Theme.Accent, Margin = new Padding(4, 0, 12, 0), Tag = "caption", ToolTipText = "LML Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader" };
+            var logo = new ToolStripLabel(Theme.Style == SkinStyle.Classic ? " Sage " : "Sage") { Font = Theme.Style == SkinStyle.Classic ? Theme.UiBold : Theme.Title, ForeColor = Theme.Style == SkinStyle.Classic ? Color.White : Theme.Accent, Margin = new Padding(4, 0, 12, 0), Tag = "caption", ToolTipText = "Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader" };
             if (Theme.Owl != null) { logo.Image = Theme.Owl; logo.ImageScaling = ToolStripItemImageScaling.None; logo.TextImageRelation = TextImageRelation.ImageBeforeText; }
             btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => SaveOrder());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
@@ -135,7 +135,7 @@ namespace LmlSage
             more.DropDownItems.Add("Launch Red Dead Redemption 2", null, (s, e) => LaunchGame());
             more.DropDownItems.Add(new ToolStripSeparator());
             more.DropDownItems.Add("Settings…", null, (s, e) => OpenSettings());
-            more.DropDownItems.Add("About LML Sage…", null, (s, e) => ShowAbout());
+            more.DropDownItems.Add("About Sage…", null, (s, e) => ShowAbout());
             foreach (ToolStripItem i in more.DropDownItems) i.ForeColor = Theme.Text;
             tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more });
             ThemeMenu(trouble); ThemeMenu(more);
@@ -367,7 +367,7 @@ namespace LmlSage
             lmlMissing = missing.Count > 0;
             if (lmlMissing)
             {
-                var r = MessageBox.Show(this, "LML Sage is an addon for Lenny's Mod Loader, and LML isn't installed in\n" + settings.GameDir + "\n\nMissing: " + string.Join(", ", missing) +
+                var r = MessageBox.Show(this, "Sage is an addon for Lenny's Mod Loader, and LML isn't installed in\n" + settings.GameDir + "\n\nMissing: " + string.Join(", ", missing) +
                     "\n\nInstall LML (copy its ModLoader folder next to RDR2.exe), then reopen Sage.\n\nYes = open the LML download page\nNo = choose another game folder\nCancel = continue in read-only mode",
                     "Lenny's Mod Loader required", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
                 if (r == DialogResult.Yes) SettingsDialog.Open(Lml.DownloadUrl);
@@ -379,7 +379,7 @@ namespace LmlSage
             foreach (var c in lmlCands) Log("lml candidate: " + c.Dir + " — " + c.Why + ", " + c.Mods + " mod folder(s), score " + c.Score + (c.IsLoadedByLml ? " (the one LML loads)" : ""));
             store = new LmlStore(settings.GameDir, pick != null ? pick.Dir : null);
             try { store.Load(); }
-            catch (Exception ex) { MessageBox.Show(this, "Could not read the lml folder:\n" + ex.Message, "LML Sage"); return; }
+            catch (Exception ex) { MessageBox.Show(this, "Could not read the lml folder:\n" + ex.Message, "Sage"); return; }
             dirty = false; pendingChanges.Clear(); ResetHistory(); UpdateTitle();
             bisect = backups != null ? Bisect.Load(Bisect.PathFor(backups.Root)) : null; UpdateBisectBar();
             plugins = Plugins.Scan(store.GameDir); FillPlugins();
@@ -1403,13 +1403,13 @@ namespace LmlSage
                 .ContinueWith(t =>
                 {
                     if (t.Exception != null || !t.Result.Item1 || banner.Visible) return;
-                    banner.Msg.Text = "LML Sage " + t.Result.Item2 + " is available (you have " + AppInfo.Version + ").";
+                    banner.Msg.Text = "Sage " + t.Result.Item2 + " is available (you have " + AppInfo.Version + ").";
                     banner.Buttons.Controls.Clear();
                     var url = t.Result.Item3;
                     var b1 = new RetroButton { Text = "Download", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 6, 0) }; b1.Click += (s, e) => SettingsDialog.Open(url);
                     var b2 = new RetroButton { Text = "Later", AutoSize = true }; b2.Click += (s, e) => banner.Visible = false;
                     banner.Buttons.Controls.Add(b1); banner.Buttons.Controls.Add(b2); banner.Visible = true;
-                    Log("LML Sage " + t.Result.Item2 + " is available: " + url);
+                    Log("Sage " + t.Result.Item2 + " is available: " + url);
                 }, TaskScheduler.FromCurrentSynchronizationContext());
             if (!string.IsNullOrWhiteSpace(settings.NexusKey) && (updatesChecked == null || (DateTime.Now - updatesChecked.Value).TotalHours >= 12)) CheckModUpdates(true);
         }
@@ -1482,20 +1482,20 @@ namespace LmlSage
         {
             string exe = Application.ExecutablePath, hash = "";
             try { using (var sha = System.Security.Cryptography.SHA256.Create()) using (var fs = File.OpenRead(exe)) hash = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant(); } catch { }
-            TextReport("About LML Sage", rt =>
+            TextReport("About Sage", rt =>
             {
-                AppendRt(rt, "LML Sage " + AppInfo.Version + "\n", Theme.Title, Theme.Accent);
+                AppendRt(rt, "Sage " + AppInfo.Version + "\n", Theme.Title, Theme.Accent);
                 AppendRt(rt, "Doctor · Advisor · Troubleshooter — an addon for Lenny's Mod Loader (Red Dead Redemption 2)\n\n", Theme.UiFont, Theme.Text);
                 AppendRt(rt, "Source code, releases, issues:\n", Theme.UiBold, Theme.Text); AppendRt(rt, SharedRules.RepoUrl + "\n\n", Theme.UiFont, Theme.Accent);
                 AppendRt(rt, "Nexus page:\n", Theme.UiBold, Theme.Text); AppendRt(rt, "https://www.nexusmods.com/reddeadredemption2/mods/12032\n\n", Theme.UiFont, Theme.Accent);
                 AppendRt(rt, "This exe's SHA-256 (compare with SHA256SUMS.txt on the release page):\n", Theme.UiBold, Theme.Text); AppendRt(rt, hash + "\n\n", Theme.Mono, Theme.Text);
                 if (shared != null) AppendRt(rt, "Shared rules: list of " + shared.Updated + ", " + shared.RuleCount + " rule(s) (" + shared.Origin + ")\n", Theme.UiFont, Theme.Muted);
                 if (gameBuild != null) AppendRt(rt, "Game build: " + gameBuild + "\n", Theme.UiFont, Theme.Muted);
-                AppendRt(rt, "\nLML Sage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
+                AppendRt(rt, "\nSage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
             }, new string[0], new KeyValuePair<string, Action>("Check for updates", () =>
             {
                 string tag, url; bool newer = Updates.CheckSage(web, out tag, out url);
-                MessageBox.Show(this, tag == null ? "Couldn't reach GitHub." : newer ? "LML Sage " + tag + " is available." : "You have the latest version (" + AppInfo.Version + ").", "LML Sage");
+                MessageBox.Show(this, tag == null ? "Couldn't reach GitHub." : newer ? "Sage " + tag + " is available." : "You have the latest version (" + AppInfo.Version + ").", "Sage");
                 if (newer) SettingsDialog.Open(url);
             }));
         }
@@ -1510,14 +1510,14 @@ namespace LmlSage
         void ExportSetup()
         {
             if (analysis == null) { MessageBox.Show(this, "Analyze first.", "Share my setup"); return; }
-            using (var d = new SaveFileDialog { Filter = "LML Sage setup (*.lmlsage)|*.lmlsage", FileName = "my-rdr2-setup-" + DateTime.Now.ToString("yyyyMMdd") + SetupShare.Extension })
+            using (var d = new SaveFileDialog { Filter = "Sage setup (*.sage)|*.sage", FileName = "my-rdr2-setup-" + DateTime.Now.ToString("yyyyMMdd") + SetupShare.Extension })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     SetupShare.Export(d.FileName, BuildShared(), Report.Html(analysis, rules), store.GameDir);
                     Log("Exported the setup to " + d.FileName);
-                    MessageBox.Show(this, "Saved " + Path.GetFileName(d.FileName) + ".\n\nIt holds your load order (names, versions, links, on/off), your ASI plugin list and the Doctor report — no file paths or account data. Someone with LML Sage can open it with Troubleshoot → Compare with a shared setup; the report opens in any browser.", "Share my setup");
+                    MessageBox.Show(this, "Saved " + Path.GetFileName(d.FileName) + ".\n\nIt holds your load order (names, versions, links, on/off), your ASI plugin list and the Doctor report — no file paths or account data. Someone with Sage can open it with Troubleshoot → Compare with a shared setup; the report opens in any browser.", "Share my setup");
                 }
                 catch (Exception ex) { MessageBox.Show(this, "Couldn't save: " + ex.Message, "Share my setup"); }
             }
@@ -1534,7 +1534,7 @@ namespace LmlSage
         {
             if (store == null) return;
             SharedSetup theirs;
-            using (var d = new OpenFileDialog { Filter = "LML Sage setup (*.lmlsage;*.json)|*.lmlsage;*.json" })
+            using (var d = new OpenFileDialog { Filter = "Sage setup (*.sage;*.json)|*.sage;*.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try { theirs = SetupShare.Load(d.FileName); } catch (Exception ex) { MessageBox.Show(this, "Couldn't open it: " + ex.Message, "Compare setups"); return; }
@@ -1549,7 +1549,7 @@ namespace LmlSage
             });
             TextReport("Compare with a shared setup", rt =>
             {
-                AppendRt(rt, "Their setup: " + theirs.Mods.Count + " mods, exported " + theirs.When + " with LML Sage " + theirs.Sage + "\n", Theme.Title, Theme.Accent);
+                AppendRt(rt, "Their setup: " + theirs.Mods.Count + " mods, exported " + theirs.When + " with Sage " + theirs.Sage + "\n", Theme.Title, Theme.Accent);
                 AppendRt(rt, c.Common + " mod(s) in common.\n" + (c.Game.Length > 0 ? c.Game + "\n" : "") + "\n", Theme.UiFont, Theme.Text);
                 Action<string, IEnumerable<string>> sect = (h, l) => { var x = l.ToList(); if (x.Count == 0) return; AppendRt(rt, h + " (" + x.Count + ")\n", Theme.UiBold, Theme.Accent); foreach (var y in x.Take(80)) AppendRt(rt, "   " + y + "\n", Theme.UiFont, Theme.Text); AppendRt(rt, "\n", Theme.UiFont, Theme.Text); };
                 sect("They have, you don't", c.OnlyTheirs.Select(m => m.Name + (m.Version.Length > 0 ? " " + m.Version : "") + (m.Enabled ? "" : " (off)") + (m.Link.Length > 0 ? "   " + m.Link : "")));
@@ -2255,7 +2255,7 @@ namespace LmlSage
             }
             return false;
         }
-        void UpdateTitle() { Text = "LML Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader" + (store != null ? " — " + store.GameDir : "") + (dirty ? "  ● unapplied fixes" : ""); btSave.Font = dirty ? Theme.UiBold : Theme.UiFont; btSave.ForeColor = dirty ? Theme.Accent : Theme.Text; UpdateUndoButtons(); }
+        void UpdateTitle() { Text = "Sage " + AppInfo.Version + " — addon for Lenny's Mod Loader" + (store != null ? " — " + store.GameDir : "") + (dirty ? "  ● unapplied fixes" : ""); btSave.Font = dirty ? Theme.UiBold : Theme.UiFont; btSave.ForeColor = dirty ? Theme.Accent : Theme.Text; UpdateUndoButtons(); }
 
         bool SaveOrder()
         {
@@ -2442,7 +2442,7 @@ namespace LmlSage
         void ExportReport()
         {
             if (analysis == null) return;
-            using (var sfd = new SaveFileDialog { Filter = "HTML report|*.html", FileName = "LMLSage_report_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".html" })
+            using (var sfd = new SaveFileDialog { Filter = "HTML report|*.html", FileName = "Sage_report_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".html" })
                 if (sfd.ShowDialog(this) == DialogResult.OK) { File.WriteAllText(sfd.FileName, Report.Html(analysis, rules), Encoding.UTF8); OpenPath(sfd.FileName); }
         }
 

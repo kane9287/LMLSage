@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Self-contained test runner: the app sources + Runner.cs, run against tests/fixtures/basic.
-       dotnet build tests/Tests.csproj -c Release && tests/bin/Release/net48/LMLSage.Tests.exe tests/fixtures/basic -->
+       dotnet build tests/Tests.csproj -c Release && tests/bin/Release/net48/Sage.Tests.exe tests/fixtures/basic -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>LMLSage.Tests</AssemblyName>
+    <AssemblyName>Sage.Tests</AssemblyName>
     <RootNamespace>LmlSage.Tests</RootNamespace>
     <LangVersion>7.3</LangVersion>
     <StartupObject>LmlSage.Tests.Runner</StartupObject>

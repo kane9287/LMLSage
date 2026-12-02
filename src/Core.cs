@@ -1,4 +1,4 @@
-// LML Sage - companion mod manager for Lenny's Mod Loader (RDR2)
+// Sage - companion mod manager for Lenny's Mod Loader (RDR2)
 // Core model: install.xml parsing, mods.xml round-trip, discovery, backups, profiles.
 using System;
 using System.Collections.Generic;
@@ -133,7 +133,10 @@ namespace LmlSage
             try { Directory.CreateDirectory(d); string t = Path.Combine(d, ".w"); File.WriteAllText(t, "x"); File.Delete(t); return d; }
             catch
             {
-                d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LMLSage");
+                string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                d = Path.Combine(la, "Sage");
+                string old = Path.Combine(la, "LMLSage");   // used before the rename to "Sage"
+                if (!Directory.Exists(d) && Directory.Exists(old)) try { Directory.Move(old, d); } catch { return old; }
                 Directory.CreateDirectory(d); return d;
             }
         }

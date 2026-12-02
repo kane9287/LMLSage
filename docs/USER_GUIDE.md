@@ -1,4 +1,4 @@
-# LML Sage 0.2 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
+# Sage 0.2 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
 
 **Requires [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/)** (`vfs.asi` + its DLLs next to `RDR2.exe`).
 
@@ -7,9 +7,9 @@ LML installs and loads your mods. Sage tells you what your load order actually d
 ## Install
 
 1. Install LML as usual (ModLoader files next to `RDR2.exe`).
-2. Copy `LMLSage.exe` into **LML's `ModManager` folder**, next to `ModManager.UI.exe`. Sage then reads the game folder from LML's `modmanager.ini` and finds the Mod Manager on its own.
+2. Copy `Sage.exe` into **LML's `ModManager` folder**, next to `ModManager.UI.exe`. Sage then reads the game folder from LML's `modmanager.ini` and finds the Mod Manager on its own.
    - Anywhere else works too; set the paths in **Settings**.
-3. Run `LMLSage.exe`. It needs .NET Framework 4.8, which Windows 10/11 already includes, and no extra DLLs.
+3. Run `Sage.exe`. It needs .NET Framework 4.8, which Windows 10/11 already includes, and no extra DLLs.
 
 If LML is missing from the game folder, Sage says what's missing, links the LML download, and stays read-only.
 
@@ -224,14 +224,14 @@ Settings → *Check for updates* turns all of this off.
 
 ## Plugins tab
 Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`) with version, size and date. LML's `vfs.asi` is locked.
-- **Turn off** moves the file to `LMLSage_disabled_plugins\` in the game folder. **Turn on** moves it back. Nothing is ever deleted or overwritten, and a journal is kept in that folder.
+- **Turn off** moves the file to `Sage_disabled_plugins\` in the game folder. **Turn on** moves it back. Nothing is ever deleted or overwritten, and a journal is kept in that folder.
 - Plugins can't be switched while the game is running.
 - In **Find the culprit**, tick *Also suspect ASI plugins* to bisect plugins along with mods.
 
 ## Share and compare setups
-- Troubleshoot → **Share my setup (file)** writes a `.lmlsage` file: a zip with the mod list, order, enabled state, Nexus links, plugins, game/LML version and the HTML report. Your folder paths are replaced by `<game>`.
+- Troubleshoot → **Share my setup (file)** writes a `.sage` file: a zip with the mod list, order, enabled state, Nexus links, plugins, game/LML version and the HTML report. Your folder paths are replaced by `<game>`.
 - **Copy my setup as text** puts a forum-ready list on the clipboard.
-- **Compare with a shared setup…** opens someone's `.lmlsage` file and shows:
+- **Compare with a shared setup…** opens someone's `.sage` file and shows:
   - mods only they have and mods only you have
   - version and enabled-state differences
   - the order differences among the mods you share
@@ -330,14 +330,14 @@ Nothing in Sage is specific to one mod list. Every check is computed from the in
 - **Mute:** silences a finding you've decided is intended. It's remembered per setup, and the "Muted findings" filter brings them back.
 
 ## Command line
-`LMLSage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
+`Sage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
 
 ## Files Sage creates
 In `SageData\` next to the exe: settings, backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
 
 Outside it, only when you ask:
 - `lml\Sage Merged - <file>`, a normal LML mod created by **Merge**
-- `LMLSage_disabled_plugins\` in the game folder, holding plugins you turned off
+- `Sage_disabled_plugins\` in the game folder, holding plugins you turned off
 
 Sage never creates anything else inside `lml\`, because LML scans that folder.
 
@@ -346,9 +346,9 @@ Sage never creates anything else inside `lml\`, because LML scans that folder.
 - Sage shows which whole-file replacement is in use and what the other mod loses. Making two of them work together needs a merged file.
 
 ## Verifying a download
-Every GitHub release has `SHA256SUMS.txt`. Compare it with `certutil -hashfile LMLSage.exe SHA256`, or open More → **About LML Sage**, which shows the running exe's SHA-256. Releases are built from the tagged source by GitHub Actions, so anyone can check the build log. When a code-signing certificate is configured, the exe is also Authenticode-signed.
+Every GitHub release has `SHA256SUMS.txt`. Compare it with `certutil -hashfile Sage.exe SHA256`, or open More → **About Sage**, which shows the running exe's SHA-256. Releases are built from the tagged source by GitHub Actions, so anyone can check the build log. When a code-signing certificate is configured, the exe is also Authenticode-signed.
 
 ## Build
-See the repository README: `build.cmd` on Windows (.NET SDK or Visual Studio, `LMLSage.csproj`), `build.sh` with Mono elsewhere. `tests/run.sh` (Mono) or `tests/Tests.csproj` runs the test suite on a synthetic setup.
+See the repository README: `build.cmd` on Windows (.NET SDK or Visual Studio, `Sage.csproj`), `build.sh` with Mono elsewhere. `tests/run.sh` (Mono) or `tests/Tests.csproj` runs the test suite on a synthetic setup.
 
-LML Sage is an independent addon and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.
+Sage is an independent addon and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.

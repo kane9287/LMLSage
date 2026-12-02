@@ -29,7 +29,7 @@ namespace LmlSage
 
     public static class SetupShare
     {
-        public const string Extension = ".lmlsage";
+        public const string Extension = ".sage";
 
         public static SharedSetup Build(Analysis a, Func<ModEntry, string> link, Func<ModEntry, string> category, List<PluginInfo> plugins, string gameBuild)
         {
@@ -44,7 +44,7 @@ namespace LmlSage
             return s;
         }
 
-        /// Writes a .lmlsage file: a zip with setup.json, the Doctor report (paths removed) and a short readme.
+        /// Writes a .sage file: a zip with setup.json, the Doctor report (paths removed) and a short readme.
         public static void Export(string file, SharedSetup s, string reportHtml, string gameDir)
         {
             string json = new JavaScriptSerializer().Serialize(s);
@@ -59,7 +59,7 @@ namespace LmlSage
             {
                 Put(z, "setup.json", json);
                 if (reportHtml != null) Put(z, "report.html", reportHtml);
-                Put(z, "README.txt", "LML Sage setup export (" + s.When + ")\r\nOpen it in LML Sage: Troubleshoot → Compare with a shared setup…\r\nreport.html opens in any browser. No file paths or account data are included.\r\n");
+                Put(z, "README.txt", "Sage setup export (" + s.When + ")\r\nOpen it in Sage: Troubleshoot → Compare with a shared setup…\r\nreport.html opens in any browser. No file paths or account data are included.\r\n");
             }
             if (File.Exists(file)) File.Delete(file);
             File.Move(tmp, file);
@@ -79,7 +79,7 @@ namespace LmlSage
                 using (var z = ZipFile.OpenRead(file))
                 {
                     var e = z.GetEntry("setup.json");
-                    if (e == null) throw new InvalidDataException("This file has no setup.json inside; it isn't an LML Sage setup export.");
+                    if (e == null) throw new InvalidDataException("This file has no setup.json inside; it isn't an Sage setup export.");
                     using (var r = new StreamReader(e.Open(), Encoding.UTF8)) json = r.ReadToEnd();
                 }
             var s = new JavaScriptSerializer().Deserialize<SharedSetup>(json);
@@ -145,7 +145,7 @@ namespace LmlSage
         public static string Markdown(SharedSetup s)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("**My LML setup** (LML Sage " + s.Sage + (s.Game.Length > 0 ? ", game " + s.Game : "") + (s.Lml.Length > 0 ? ", " + s.Lml : "") + ")");
+            sb.AppendLine("**My LML setup** (Sage " + s.Sage + (s.Game.Length > 0 ? ", game " + s.Game : "") + (s.Lml.Length > 0 ? ", " + s.Lml : "") + ")");
             sb.AppendLine("Load order, top to bottom (bottom wins):");
             int i = 0;
             foreach (var m in s.Mods)

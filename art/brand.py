@@ -1,4 +1,4 @@
-# Nexus-page brand art for LML Sage: square logo, 16:9 main image, and a wide header.
+# Nexus-page brand art for Sage: square logo, 16:9 main image, and a wide header.
 import math, random, sys
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -31,14 +31,14 @@ def rule(d,x0,x1,y,col=INKC,w=3):
 
 # 1) square logo
 logo=owl("base_none" if False else "x",1024)   # base owl with branch (theme with no accessory)
-logo.save(f"{OUT}/lmlsage_logo_1024.png"); logo.resize((512,512),Image.LANCZOS).save(f"{OUT}/lmlsage_logo_512.png")
+logo.save(f"{OUT}/sage_logo_1024.png"); logo.resize((512,512),Image.LANCZOS).save(f"{OUT}/sage_logo_512.png")
 
 # 2) main image 1920x1080 — journal page
 W,H=1920,1080; im=paper(W,H); d=ImageDraw.Draw(im)
 d.rectangle([28,28,W-29,H-29],outline=INKC,width=4); d.rectangle([42,42,W-43,H-43],outline=INKC,width=1)
 o=owl("plain",620); im.paste(o,(110,230),o)
 cx=1260
-center(d,cx,150,"LML SAGE",ImageFont.truetype(RYE,170),INKC)
+center(d,cx,150,"SAGE",ImageFont.truetype(RYE,170),INKC)
 rule(d,860,1660,360)
 center(d,cx,390,"Doctor · Advisor · Troubleshooter",gar(64,600),INKC)
 center(d,cx,470,"a wise companion for Lenny's Mod Loader",gar(50,400),(110,80,50))
@@ -47,18 +47,18 @@ f=gar(42,500); y=580
 for t in feats:
     d.ellipse([880,y+16,894,y+30],fill=RED); d.text((914,y),t,font=f,fill=INKC); y+=64
 center(d,cx,H-120,"Red Dead Redemption 2  ·  addon for LML  ·  doesn't modify LML",gar(34,500),(110,80,50))
-im.save(f"{OUT}/lmlsage_nexus_main_1920x1080.png")
+im.save(f"{OUT}/sage_nexus_main_1920x1080.png")
 
 # 3) header 1920x550 — Nexus crops headers to ~3.49:1; everything sits well inside the edges
 W2,H2=1920,550; hd=paper(W2,H2,9); d=ImageDraw.Draw(hd)
 d.rectangle([14,14,W2-15,H2-15],outline=INKC,width=3); d.rectangle([24,24,W2-25,H2-25],outline=INKC,width=1)
-center(d,W2/2,52,"LML SAGE",ImageFont.truetype(RYE,116),INKC)
+center(d,W2/2,52,"SAGE",ImageFont.truetype(RYE,116),INKC)
 rule(d,620,1300,200,w=2)
 cast=[("doctor","Doctor"),("details","Details"),("conflicts","Conflicts"),("graphics","Graphics"),("advisor","Advisor"),("troubleshoot","Troubleshoot"),("backups","Backups")]
 sz=200; margin=150; gap=(W2-2*margin-sz*len(cast))/(len(cast)-1); x=margin
 for t,label in cast:
     o=owl(t,sz); hd.paste(o,(int(x),236),o); center(d,x+sz/2,446,label,gar(36,600),INKC); x+=sz+gap
-hd.save(f"{OUT}/lmlsage_nexus_header_1920x550.png")
+hd.save(f"{OUT}/sage_nexus_header_1920x550.png")
 
 # preview sheet
 pv=Image.new("RGB",(1920,1080+550+40),BG); pv.paste(im,(0,0)); pv.paste(hd,(0,1120)); pv.resize((960,835)).save(f"{OUT}/preview.png")

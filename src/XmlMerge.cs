@@ -59,7 +59,7 @@ namespace LmlSage
             foreach (var e in baseDoc.Root.DescendantsAndSelf()) owner[e] = docs[0].Item1.Mod.DisplayName;
             for (int i = 1; i < docs.Count; i++)
                 MergeElem(baseDoc.Root, docs[i].Item2.Root, docs[i].Item1.Mod.DisplayName, "/" + baseDoc.Root.Name.LocalName, preferMax, res, owner);
-            baseDoc.Root.AddFirst(new XComment(" Merged by LML Sage " + AppInfo.Version + " from: " + string.Join(", ", sources.Select(s => s.Mod.DisplayName)) + " "));
+            baseDoc.Root.AddFirst(new XComment(" Merged by Sage " + AppInfo.Version + " from: " + string.Join(", ", sources.Select(s => s.Mod.DisplayName)) + " "));
             res.Doc = baseDoc;
             return res;
         }
@@ -155,7 +155,7 @@ namespace LmlSage
             var ix = new XDocument(new XDeclaration("1.0", "utf-8", null),
                 new XElement("EasyInstall",
                     new XElement("Name", "Sage merged: " + file),
-                    new XElement("Author", "LML Sage (merged from " + string.Join(", ", fromMods) + ")"),
+                    new XElement("Author", "Sage (merged from " + string.Join(", ", fromMods) + ")"),
                     new XElement("Version", "1.0"),
                     new XElement("Link", ""),
                     new XElement("Metadata", ""),
@@ -163,8 +163,8 @@ namespace LmlSage
                         new XElement("Resource",
                             new XElement("FileReplacement", new XElement("GamePath", gamePath), new XElement("FilePath", file))))));
             ix.Save(Path.Combine(dir, "install.xml"));
-            File.WriteAllText(Path.Combine(dir, "readme_sage.txt"), "Made by LML Sage on " + DateTime.Now.ToString("g") + " by merging " + file + " from:\r\n  " + string.Join("\r\n  ", fromMods) +
-                "\r\n\r\nIt must stay at the bottom of the load order. To undo: delete this folder and restore the original mods' entries (LML Sage → Mod details → Restore excluded).\r\n", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(dir, "readme_sage.txt"), "Made by Sage on " + DateTime.Now.ToString("g") + " by merging " + file + " from:\r\n  " + string.Join("\r\n  ", fromMods) +
+                "\r\n\r\nIt must stay at the bottom of the load order. To undo: delete this folder and restore the original mods' entries (Sage → Mod details → Restore excluded).\r\n", Encoding.UTF8);
             return folder;
         }
     }
