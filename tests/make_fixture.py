@@ -17,9 +17,21 @@ def weapons(items):
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<CWeaponInfoBlob>\n  <Infos>\n{body}  </Infos>\n</CWeaponInfoBlob>\n'
 
 # game folder
-for f in ["RDR2.exe", "vfs.asi", "dinput8.dll", "ScriptHookRDR2.dll", "ModManager.Core.dll", "ModManager.NativeInterop.dll", "NLog.dll"]: w(f, "")
-w("PlayerTweaks.asi", "PlayerTweaks v1"); w("scripts/PlayerTweaks.asi", "PlayerTweaks v2")   # same plugin twice, different versions
-w("ReShadeLightingHelper.asi", "graphics helper")
+for f in ["RDR2.exe", "vfs.asi", "dinput8.dll", "ModManager.Core.dll", "ModManager.NativeInterop.dll", "NLog.dll"]: w(f, "")
+# real (tiny) Windows plugins built by tests/asi_src/build.sh
+PB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "asi_src", "prebuilt")
+def pb(name, dest): w(dest, binary=open(os.path.join(PB, name), "rb").read())
+pb("ScriptHookRDR2.dll", "ScriptHookRDR2.dll")
+pb("PlayerTweaks_v1.asi", "PlayerTweaks.asi"); pb("PlayerTweaks_v2.asi", "scripts/PlayerTweaks.asi")   # same plugin twice, different versions
+pb("ReShadeLightingHelper.asi", "ReShadeLightingHelper.asi")
+pb("WeatherSync.asi", "scripts/WeatherSync.asi")       # weather + time natives
+pb("TimeTweaks.asi", "TimeTweaks.asi")                 # time natives; needs a newer ScriptHookRDR2 (createTexture)
+pb("OldMenu.asi", "OldMenu.asi")                       # 32-bit
+pb("NeedsLib.asi", "NeedsLib.asi")                     # needs FancyLib.dll
+pb("CoolScript.dll", "scripts/CoolScript.dll")         # .NET script without ScriptHookRDR2DotNet installed; time native
+w("scripts/WeatherSync.ini", "[Settings]\nDynamicWeather=1\nSyncTimeWithPC=true ; follow the PC clock\n\n[Keys]\nMenuKey=F5\n")
+w("TimeTweaks.ini", "[General]\nFreezeTime=0\nTimeScale=1.0\nToggleKey=VK_F8\n")
+w("PlayerTweaks.ini", "[Keys]\nToggleKey=0x74\nFovKey=Ctrl+F5\n")   # 0x74 = F5, same as WeatherSync's menu
 
 # mods
 install("LightingA", "Lighting Pack A", "Ann", "1.0", rep("update:/common/data/visualsettings.dat", "visualsettings.dat") + rep(TC + "timecycle_mods_1.xml", "timecycle_mods_1.xml"))

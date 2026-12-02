@@ -7,6 +7,13 @@
   - the same ASI plugin in two folders (game folder, `scripts\`, `plugins\`) in different versions
   - paths too long for Windows
   - a read-only `mods.xml` or a write-protected `lml` folder
+- **Script conflicts.** Sage reads every ASI plugin and .NET script without running it, and reports:
+  - two or more scripts that control the same thing: weather, time of day, screen effects, population, wanted level, HUD, camera, player model, cores, slow motion. One script's setting overwrites the other's.
+  - the same hotkey used by two scripts, found in their INI files
+  - plugins that can never load: 32-bit builds, damaged files, missing DLLs (including the Visual C++ runtime), or ScriptHookRDR2 functions your ScriptHookRDR2.dll doesn't have
+  - ScriptHookRDR2 made for a different game build, and .NET scripts without ScriptHookRDR2DotNet
+
+  Fixes include changing a hotkey or switching a feature off in the script's INI (a backup is kept first), or turning the plugin off.
 - **Merge duplicate XML files** (Troubleshoot menu, or from a finding). When several mods replace the same XML/meta file, Sage combines them value by value:
   - it starts from the copy the game uses now
   - adds the entries only the other mods have

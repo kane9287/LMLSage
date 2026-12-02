@@ -1,0 +1,340 @@
+{
+ "format": 1,
+ "source": "https://github.com/alloc8or/rdr3-nativedb-data",
+ "categories": [
+  {
+   "key": "weather",
+   "label": "Weather",
+   "verb": "sets or freezes the weather",
+   "natives": [
+    {
+     "name": "SET_WEATHER_TYPE",
+     "hash": "0x59174F1AFE095B5A"
+    },
+    {
+     "name": "_SET_WEATHER_TYPE_2",
+     "hash": "0x2C6A07AF9AEDABD8"
+    },
+    {
+     "name": "SET_RANDOM_WEATHER_TYPE",
+     "hash": "0x6E5A7FBEECAB3C72"
+    },
+    {
+     "name": "CLEAR_WEATHER_TYPE_PERSIST",
+     "hash": "0xD85DFE5C131E4AE9"
+    },
+    {
+     "name": "_CLEAR_WEATHER_TYPE_PERSIST_OVERTIME",
+     "hash": "0xCE7690C0A0D1C36D"
+    },
+    {
+     "name": "SET_CURR_WEATHER_STATE",
+     "hash": "0xFA3E3CA8A1DE6D5D"
+    },
+    {
+     "name": "_SET_WEATHER_TYPE_FROZEN",
+     "hash": "0xD74ACDF7DB8114AF"
+    },
+    {
+     "name": "_SET_OVERRIDE_WEATHER",
+     "hash": "0xBE83CAE8ED77A94F"
+    },
+    {
+     "name": "CLEAR_OVERRIDE_WEATHER",
+     "hash": "0x80A398F16FFE3CC3"
+    },
+    {
+     "name": "_SET_WEATHER_VARIATION",
+     "hash": "0x3373779BAF7CAF48"
+    },
+    {
+     "name": "_SET_SNOW_COVERAGE_TYPE",
+     "hash": "0xF02A9C330BBFC5C7"
+    },
+    {
+     "name": "_SET_SNOW_LEVEL",
+     "hash": "0xF6BEE7E80EC5CA40"
+    },
+    {
+     "name": "SET_WIND_SPEED",
+     "hash": "0xD00C2D82DC04A99F"
+    },
+    {
+     "name": "SET_WIND_DIRECTION",
+     "hash": "0xB56C4F5F57A45600"
+    },
+    {
+     "name": "SET_RAIN",
+     "hash": "0x193DFC0526830FD6"
+    }
+   ]
+  },
+  {
+   "key": "time",
+   "label": "Time of day",
+   "verb": "sets, pauses or advances the clock",
+   "natives": [
+    {
+     "name": "SET_CLOCK_TIME",
+     "hash": "0x3A52C59FFB2DEED8"
+    },
+    {
+     "name": "PAUSE_CLOCK",
+     "hash": "0x4D1A590C92BF377E"
+    },
+    {
+     "name": "_PAUSE_CLOCK_THIS_FRAME",
+     "hash": "0x568D998A9FF96774"
+    },
+    {
+     "name": "ADVANCE_CLOCK_TIME_TO",
+     "hash": "0x0184750AE88D0B1D"
+    },
+    {
+     "name": "SET_CLOCK_DATE",
+     "hash": "0x02AD3092562941E2"
+    }
+   ]
+  },
+  {
+   "key": "screenfx",
+   "label": "Screen effects",
+   "verb": "applies timecycle modifiers or post effects",
+   "natives": [
+    {
+     "name": "SET_TIMECYCLE_MODIFIER",
+     "hash": "0xFA08722A5EA82DA7"
+    },
+    {
+     "name": "SET_TIMECYCLE_MODIFIER_STRENGTH",
+     "hash": "0xFDB74C9CC54C3F37"
+    },
+    {
+     "name": "SET_TRANSITION_TIMECYCLE_MODIFIER",
+     "hash": "0xFF927A09F481D80C"
+    },
+    {
+     "name": "SET_TRANSITION_OUT_OF_TIMECYCLE_MODIFIER",
+     "hash": "0xBB6C707F20D955D4"
+    },
+    {
+     "name": "CLEAR_TIMECYCLE_MODIFIER",
+     "hash": "0x0E3F4AF2D63491FB"
+    },
+    {
+     "name": "ANIMPOSTFX_PLAY",
+     "hash": "0x4102732DF6B4005F"
+    },
+    {
+     "name": "_ANIMPOSTFX_PLAY_TIMED",
+     "hash": "0x3A9A281FF71249E9"
+    },
+    {
+     "name": "ANIMPOSTFX_STOP",
+     "hash": "0xB4FD7446BAB2F394"
+    },
+    {
+     "name": "ANIMPOSTFX_STOP_ALL",
+     "hash": "0x66560A0D4C64FD21"
+    }
+   ]
+  },
+  {
+   "key": "population",
+   "label": "Population density",
+   "verb": "changes how many people, animals or wagons spawn",
+   "natives": [
+    {
+     "name": "_SET_AMBIENT_PED_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0xAB0D553FE20A6E25"
+    },
+    {
+     "name": "SET_SCENARIO_PED_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0x7A556143A1C03898"
+    },
+    {
+     "name": "_SET_AMBIENT_ANIMAL_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0xC0258742B034DFAF"
+    },
+    {
+     "name": "_SET_AMBIENT_HUMAN_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0xBA0980B5C0A11924"
+    },
+    {
+     "name": "_SET_SCENARIO_ANIMAL_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0xDB48E99F8E064E56"
+    },
+    {
+     "name": "_SET_SCENARIO_HUMAN_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0x28CB6391ACEDD9DB"
+    },
+    {
+     "name": "_SET_SCENARIO_PED_DENSITY_THIS_FRAME",
+     "hash": "0x95423627A9CA598E"
+    },
+    {
+     "name": "SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0x606374EBFC27B133"
+    },
+    {
+     "name": "SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0x1F91D44490E1EA0C"
+    },
+    {
+     "name": "SET_PARKED_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME",
+     "hash": "0xFEDFA97638D61D4A"
+    }
+   ]
+  },
+  {
+   "key": "law",
+   "label": "Wanted level & bounty",
+   "verb": "changes the wanted level, bounty or law response",
+   "natives": [
+    {
+     "name": "SET_WANTED_SCORE",
+     "hash": "0xA80FF73F772ACF6A"
+    },
+    {
+     "name": "CLEAR_WANTED_SCORE",
+     "hash": "0x062B4A4A3396351D"
+    },
+    {
+     "name": "SET_PLAYER_WANTED_LEVEL",
+     "hash": "0x384D4765395E006C"
+    },
+    {
+     "name": "CLEAR_PLAYER_WANTED_LEVEL",
+     "hash": "0x4E4B996C928C7AA6"
+    },
+    {
+     "name": "SET_MAX_WANTED_LEVEL",
+     "hash": "0x28A4BD2CEE236E19"
+    },
+    {
+     "name": "_SET_MAX_WANTED_LEVEL_2",
+     "hash": "0xEA6DE0CD15AECBE2"
+    },
+    {
+     "name": "_SET_DISABLE_PLAYER_WANTED_LEVEL",
+     "hash": "0x8674D138391FFB1B"
+    },
+    {
+     "name": "SET_WANTED_LEVEL_MULTIPLIER",
+     "hash": "0xD7FA719CB54866C2"
+    },
+    {
+     "name": "_SET_WANTED_COOLDOWN",
+     "hash": "0x39D8D7082BC34B72"
+    },
+    {
+     "name": "SET_BOUNTY",
+     "hash": "0x093A9D1F72DF0D19"
+    },
+    {
+     "name": "CLEAR_BOUNTY",
+     "hash": "0xC76F252371150D9A"
+    }
+   ]
+  },
+  {
+   "key": "hud",
+   "label": "HUD & minimap",
+   "verb": "shows or hides the HUD or radar",
+   "natives": [
+    {
+     "name": "DISPLAY_HUD",
+     "hash": "0xD63FE3AF9FB3D53F"
+    },
+    {
+     "name": "DISPLAY_RADAR",
+     "hash": "0x1B3DA717B9AFF828"
+    },
+    {
+     "name": "SET_RADAR_ZOOM",
+     "hash": "0xCAF6489DA2C8DD9E"
+    },
+    {
+     "name": "_SET_RADAR_CONFIG_TYPE",
+     "hash": "0x9C113883487FD53C"
+    },
+    {
+     "name": "SET_MINIMAP_HIDE_FOW",
+     "hash": "0x4B8F743A4A6D2FF8"
+    }
+   ]
+  },
+  {
+   "key": "camera",
+   "label": "Camera",
+   "verb": "changes the gameplay camera, field of view or camera shake",
+   "natives": [
+    {
+     "name": "SET_CAM_FOV",
+     "hash": "0x27666E5988D9D429"
+    },
+    {
+     "name": "_SET_GAMEPLAY_CAM_PARAMS_THIS_UPDATE",
+     "hash": "0x066167C63111D8CF"
+    },
+    {
+     "name": "SET_GAMEPLAY_CAM_MAX_MOTION_BLUR_STRENGTH_THIS_UPDATE",
+     "hash": "0x8459B3E64257B21D"
+    },
+    {
+     "name": "SET_GAMEPLAY_CAM_SHAKE_AMPLITUDE",
+     "hash": "0x570E35F5C4A44838"
+    },
+    {
+     "name": "_SET_GAMEPLAY_CAM_INITIAL_ZOOM",
+     "hash": "0xBCDA0BA8762FACB9"
+    }
+   ]
+  },
+  {
+   "key": "playermodel",
+   "label": "Player model",
+   "verb": "swaps the player's character model",
+   "natives": [
+    {
+     "name": "SET_PLAYER_MODEL",
+     "hash": "0xED40380076A31506"
+    }
+   ]
+  },
+  {
+   "key": "cores",
+   "label": "Health/stamina/Dead Eye cores",
+   "verb": "sets core or Dead Eye values",
+   "natives": [
+    {
+     "name": "_SET_ATTRIBUTE_CORE_VALUE",
+     "hash": "0xC6258F41D86676E0"
+    },
+    {
+     "name": "_ENABLE_ATTRIBUTE_CORE_OVERPOWER",
+     "hash": "0x4AF5A4C7B9157D14"
+    },
+    {
+     "name": "_SET_DEADEYE_ABILITY_LEVEL",
+     "hash": "0xF0FE8E790BFEB5BB"
+    },
+    {
+     "name": "_SET_DEADEYE_ABILITY_DEPLETION_DELAY",
+     "hash": "0x870634493CB4372C"
+    }
+   ]
+  },
+  {
+   "key": "timescale",
+   "label": "Slow motion",
+   "verb": "changes the game speed",
+   "natives": [
+    {
+     "name": "SET_TIME_SCALE",
+     "hash": "0x9682AF6050854856"
+    }
+   ]
+  }
+ ]
+}

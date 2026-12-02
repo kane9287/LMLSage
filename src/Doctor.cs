@@ -439,6 +439,136 @@ namespace LmlSage
         // ------------------------------------------------------------------ known crash quirks + duplicate XML
         static bool IsGameconfig(Target t) { return (t.Display ?? t.Key ?? "").EndsWith("gameconfig.xml", StringComparison.OrdinalIgnoreCase); }
 
+        // ------------------------------------------------------------------ script plugins (ASI / .NET scripts)
+        static readonly HashSet<string> StrongCats = new HashSet<string> { "weather", "time", "screenfx", "population", "playermodel", "timescale" };
+        static readonly Dictionary<string, string> CatPhrase = new Dictionary<string, string>
+        {
+            { "weather", "the weather" }, { "time", "the time of day" }, { "screenfx", "screen effects (timecycle modifiers)" }, { "population", "population density" },
+            { "law", "the wanted level and bounties" }, { "hud", "the HUD and minimap" }, { "camera", "the camera" }, { "playermodel", "the player model" },
+            { "cores", "the health/stamina/Dead Eye cores" }, { "timescale", "the game speed (slow motion)" },
+        };
+        const string ShUrl = "https://www.dev-c.com/rdr2/scripthookrdr2/";
+        const string VcUrl = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
+
+        static FixAction PluginOff(ScriptFile f) { return new FixAction { Kind = "pluginOff", Other = f.RelPath, Label = "Turn off " + f.Name }; }
+
+        public static void Scripts(Analysis a)
+        {
+            string g = a.Store.GameDir;
+            if (string.IsNullOrEmpty(g) || !Directory.Exists(g)) return;
+            var files = AsiScan.ScanGame(g);
+            a.Scripts = files;
+            if (files.Count == 0) return;
+            var ok = files.Where(f => f.Valid).ToList();
+            int dotnet = files.Count(f => f.Managed);
+            a.Facts.Add(files.Count + " script plugins read" + (dotnet > 0 ? " (" + dotnet + " .NET)" : "") + "; " + ok.Count(f => f.Natives.Count > 0) + " control shared game state");
+
+            // damaged or 32-bit files never load
+            foreach (var f in files.Where(f => !f.Valid && !f.Managed))
+                Add(a, Severity.Medium, "Plugins", f.Name + " isn't a working plugin file",
+                    f.RelPath + ": " + f.Error + ".\n\nThe ASI loader skips (or crashes on) files like this. It is usually an incomplete download, a file renamed to .asi, or a readme saved with the wrong extension.",
+                    "Reinstall the plugin from its download, or turn it off.").Actions.Add(PluginOff(f));
+            foreach (var f in ok.Where(f => !f.Is64 && !f.Managed))
+                Add(a, Severity.High, "Plugins", f.Name + " is a 32-bit plugin — RDR2 is 64-bit, so it never loads",
+                    f.RelPath + " is built for 32-bit Windows. A 64-bit game can't load it; some ASI loaders show an error box at start-up instead of skipping it.",
+                    "Get the 64-bit build of the plugin, or turn it off.").Actions.Add(PluginOff(f));
+
+            // ScriptHookRDR2: installed? new enough? made for this game build?
+            string shPath = Path.Combine(g, "ScriptHookRDR2.dll");
+            ScriptFile sh = File.Exists(shPath) ? AsiScan.Get(shPath, "ScriptHookRDR2.dll") : null;
+            Func<ScriptFile, PeImport> shImport = f => f.Imports.FirstOrDefault(i => !i.Delay && i.Dll.Equals("ScriptHookRDR2.dll", StringComparison.OrdinalIgnoreCase));
+            var needSh = ok.Where(f => shImport(f) != null).ToList();
+            if (needSh.Count > 0 && sh == null)
+                Add(a, Severity.High, "Plugins", needSh.Count + " plugin(s) need ScriptHookRDR2, which isn't installed",
+                    "These plugins link to ScriptHookRDR2.dll, which isn't in the game folder, so Windows refuses to load them:\n  " + string.Join("\n  ", needSh.Select(f => f.RelPath)),
+                    "Install ScriptHookRDR2 (" + ShUrl + "): copy ScriptHookRDR2.dll and dinput8.dll into the game folder.");
+            if (sh != null && sh.Valid && sh.Exports.Count > 0)
+                foreach (var f in needSh)
+                {
+                    var missing = shImport(f).Names.Where(n => !n.StartsWith("#") && !sh.Exports.Contains(n)).ToList();
+                    if (missing.Count == 0) continue;
+                    Add(a, Severity.High, "Plugins", f.Name + " needs a newer ScriptHookRDR2",
+                        f.RelPath + " uses ScriptHookRDR2 functions that your ScriptHookRDR2.dll doesn't have:\n  " + string.Join("\n  ", missing.Take(8).Select(Demangle)) +
+                        "\n\nWindows refuses to load a plugin when a function it links to is missing, so it silently does nothing (or the loader reports an error).",
+                        "Update ScriptHookRDR2 (" + ShUrl + "), or turn the plugin off.").Actions.Add(PluginOff(f));
+                }
+            if (sh != null)
+            {
+                string build = Updates.GameBuild(g, a.VfsLog), shv = "";
+                try { var fv = FileVersionInfo.GetVersionInfo(shPath); shv = (fv.ProductVersion ?? "") + " " + (fv.FileVersion ?? ""); } catch { }
+                var mg = Regex.Match(build ?? "", @"1\.0\.(\d{3,4})\.(\d+)"); var ms = Regex.Match(shv, @"1\.0\.(\d{3,4})\.(\d+)");
+                if (mg.Success && ms.Success && mg.Groups[1].Value != ms.Groups[1].Value)
+                    Add(a, Severity.High, "Plugins", "ScriptHookRDR2 is for game build " + ms.Value + ", but the game is " + mg.Value,
+                        "ScriptHookRDR2 is tied to the game build it was made for. With a different build it refuses to start scripts (\"unknown game version\") or crashes the game.",
+                        "Download the ScriptHookRDR2 release for your game build (" + ShUrl + ").");
+            }
+            var dn = ok.Where(f => f.Managed && f.UsesDotNetHook).ToList();
+            if (dn.Count > 0 && !Plugins.Scan(g).Any(p => p.Enabled && p.Name.StartsWith("ScriptHookRDR2DotNet", StringComparison.OrdinalIgnoreCase)))
+                Add(a, Severity.High, "Plugins", dn.Count + " .NET script(s) need ScriptHookRDR2DotNet, which isn't installed",
+                    "These scripts are written for ScriptHookRDR2DotNet, but ScriptHookRDR2DotNet.asi isn't in the game folder, so nothing runs them:\n  " + string.Join("\n  ", dn.Select(f => f.RelPath)),
+                    "Install ScriptHookRDR2 .NET (ScriptHookRDR2DotNet.asi and its DLLs in the game folder).");
+
+            // other DLLs a plugin can't start without
+            foreach (var f in ok.Where(f => !f.Managed))
+            {
+                var miss = AsiScan.MissingDlls(f, g).Where(d => !d.Equals("ScriptHookRDR2.dll", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (miss.Count == 0) continue;
+                bool vc = miss.All(AsiScan.VcRuntime.Contains);
+                Add(a, Severity.High, "Plugins", f.Name + " can't load: it needs " + string.Join(", ", miss),
+                    f.RelPath + " links to " + string.Join(", ", miss) + ", which " + (miss.Count == 1 ? "isn't" : "aren't") + " next to it, in the game folder or in Windows. Windows refuses to load the plugin, so it silently does nothing." +
+                    (vc ? "\n\nThese are part of the Microsoft Visual C++ Redistributable." : "\n\nUsually the plugin's download includes " + (miss.Count == 1 ? "that file" : "those files") + " and it wasn't copied along."),
+                    vc ? "Install the Microsoft Visual C++ Redistributable (x64): " + VcUrl : "Copy the missing file(s) from the plugin's download into the game folder, or turn the plugin off.").Actions.Add(PluginOff(f));
+            }
+
+            // two scripts controlling the same thing
+            foreach (var cat in AsiScan.Categories)
+            {
+                var users = ok.Where(f => f.Natives.ContainsKey(cat.Key)).ToList();
+                // a plugin installed twice is reported on its own, so count each name once here
+                var light = users.Where(f => !f.Heavy).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(x => x.First()).ToList();
+                var heavy = users.Where(f => f.Heavy).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(x => x.First()).ToList();
+                if (light.Count < 2) continue;
+                string what = CatPhrase.ContainsKey(cat.Key) ? CatPhrase[cat.Key] : cat.Label.ToLowerInvariant();
+                string title = light.Count == 2 ? light[0].Name + " and " + light[1].Name + " both control " + what : light.Count + " scripts all control " + what + ": " + string.Join(", ", light.Take(4).Select(f => f.Name)) + (light.Count > 4 ? ", …" : "");
+                var sb = new StringBuilder();
+                sb.AppendLine("Each of these scripts " + cat.Verb + ":");
+                foreach (var f in light) sb.AppendLine("  " + f.RelPath + "  — " + string.Join(", ", f.Natives[cat.Key].Take(4)) + (f.Natives[cat.Key].Count > 4 ? ", …" : ""));
+                sb.AppendLine();
+                sb.AppendLine("Scripts run side by side and keep re-applying what they want, so they overwrite each other: " + what + " flickers, jumps back, or only one script's setting sticks, depending on which runs last. This is a frequent cause of 'my weather/time/filter mod stopped working'.");
+                if (cat.Key == "screenfx" || cat.Key == "weather" || cat.Key == "time") sb.AppendLine("Visual mods (timecycles, visualsettings) can also look wrong while a script forces its own " + (cat.Key == "screenfx" ? "timecycle modifier" : cat.Key == "weather" ? "weather" : "time") + ".");
+                if (heavy.Count > 0) sb.AppendLine("\nMenus/trainers that can also do this, but usually only when you use that option: " + string.Join(", ", heavy.Select(f => f.Name)) + ".");
+                var switches = light.SelectMany(f => AsiScan.FeatureSwitches(f, cat.Key).Select(o => new { f, o })).ToList();
+                if (switches.Count > 0)
+                {
+                    sb.AppendLine("\nSettings that look like the switch for this feature:");
+                    foreach (var s in switches.Take(8)) sb.AppendLine("  " + Path.GetFileName(s.o.Ini) + ":  " + s.o.Key + "=" + s.o.Value);
+                }
+                var fd = Add(a, StrongCats.Contains(cat.Key) ? Severity.Medium : Severity.Low, "Plugins", title, sb.ToString().TrimEnd(),
+                    "Keep one script in charge of " + what + ": turn the feature off in the other script's settings" + (switches.Count > 0 ? " (Sage can switch the options listed above)" : "") + ", or turn that script off.");
+                foreach (var s in switches.Take(3))
+                    fd.Actions.Add(new FixAction { Kind = "iniSet", Other = s.o.Ini + "\t" + s.o.Line + "\t" + s.o.Key + "\t" + s.o.Off, Label = "Set " + s.o.Key + "=" + s.o.Off + " (" + Path.GetFileName(s.o.Ini) + ")" });
+                foreach (var f in light.Where(f => !f.Managed).Take(3)) fd.Actions.Add(PluginOff(f));
+            }
+
+            // the same hotkey in two scripts
+            var binds = ok.SelectMany(AsiScan.Bindings).ToList();
+            if (binds.Count > 0) a.Facts.Add(binds.Count + " script hotkeys found in INI files");
+            foreach (var grp in binds.GroupBy(b => b.Vk * 8 + b.Mods).Where(x => x.Select(b => Path.GetFileName(b.Plugin)).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
+            {
+                var list = grp.GroupBy(b => Path.GetFileName(b.Plugin), StringComparer.OrdinalIgnoreCase).Select(x => x.First()).ToList();
+                string key = list[0].Display;
+                var fd = Add(a, Severity.Medium, "Plugins", key + " is the hotkey of " + list.Count + " scripts: " + string.Join(", ", list.Select(b => Path.GetFileName(b.Plugin))),
+                    "Pressing " + key + " triggers all of them at once:\n  " + string.Join("\n  ", list.Select(b => Path.GetFileName(b.Plugin) + "  — " + Path.GetFileName(b.Ini) + (b.Section.Length > 0 ? " [" + b.Section + "]" : "") + "  " + b.Key + "=" + b.Value)) +
+                    "\n\nA menu opening together with another script's toggle is the typical symptom.",
+                    "Give each script its own key. Sage can change the key in a script's INI (a backup is kept).");
+                foreach (var b in list.Skip(1).Concat(list.Take(1)).Take(3))
+                    fd.Actions.Add(new FixAction { Kind = "iniKey", Other = b.Ini + "\t" + b.Line + "\t" + b.Key + "\t" + b.Value, Label = "Change " + Path.GetFileNameWithoutExtension(b.Plugin) + "'s " + b.Key + "…" });
+            }
+        }
+
+        /// "?nativeInit@@YAX_K@Z" → "nativeInit"
+        static string Demangle(string n) { var m = Regex.Match(n, @"^\?([A-Za-z_][A-Za-z0-9_]*)@@"); return m.Success ? m.Groups[1].Value : n; }
+
         public static void Quirks(Analysis a)
         {
             string g = a.Store.GameDir, lml = a.Store.LmlDir;

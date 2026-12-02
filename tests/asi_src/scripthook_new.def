@@ -1,0 +1,7 @@
+LIBRARY ScriptHookRDR2.dll
+EXPORTS
+  scriptRegister
+  nativeInit
+  nativePush64
+  nativeCall
+  createTexture

@@ -17,6 +17,8 @@ jobs:
           $j = Get-Content rules/lml-rules.json -Raw | ConvertFrom-Json
           if ($j.format -ne 1) { throw "rules/lml-rules.json: unknown format" }
           "{0} mods, {1} rules" -f $j.mods.Count, $j.rules.Count
+          $n = Get-Content rules/asi-natives.json -Raw | ConvertFrom-Json
+          if ($n.format -ne 1 -or $n.categories.Count -lt 1) { throw "rules/asi-natives.json: bad file" }
 
       - name: Build
         run: dotnet build Sage.csproj -c Release

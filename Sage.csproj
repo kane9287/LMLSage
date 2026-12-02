@@ -34,6 +34,7 @@
     <EmbeddedResource Include="assets\owl_*.png" LogicalName="%(Filename)%(Extension)" />
     <!-- built-in copy of the shared load-order rules (used offline) -->
     <EmbeddedResource Include="rules\lml-rules.json" LogicalName="lml-rules.json" />
+    <EmbeddedResource Include="rules\asi-natives.json" LogicalName="asi-natives.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -78,6 +78,10 @@ It works with any LML setup, from a handful of mods to hundreds. When something 
 [list]
 [*]Every .asi the loader will load (game folder, scripts, plugins) with version and date. LML's vfs.asi is locked.[/*]
 [*]Turn plugins off and on safely: files are moved to a holding folder, never deleted. The culprit finder can suspect plugins too.[/*]
+[*][b]Script conflicts:[/b] Sage reads each .asi and .NET script (without running it) to see which game functions it calls. Two scripts that both control the [b]weather, time of day, screen filters, population[/b], wanted level, HUD, camera or player model are flagged, because they keep overwriting each other.[/*]
+[*][b]Hotkey clashes:[/b] the same key in two scripts' INI files, even when written differently (F5 vs 0x74). One click picks a free key.[/*]
+[*][b]Plugins that can never load:[/b] 32-bit builds, missing DLLs or Visual C++ runtime, a ScriptHookRDR2 that's too old or made for another game build.[/*]
+[*]Fixes switch the feature off in the script's INI, or change its hotkey. A backup is kept first.[/*]
 [/list]
 
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_details.png[/img]
@@ -132,6 +136,9 @@ Only lml\mods.xml, and only when you press Apply or run "Find the culprit". Ever
 [b][color=#c8a96a]My game says "Unknown error: FFFFFFFF" at start-up?[/color][/b]
 The most common cause is two or more gameconfig.xml files installed at once (usually by different mods). Sage flags it as critical. Use [b]Merge[/b] to combine them (keeping the larger pool sizes), or keep only one.
 
+[b][color=#c8a96a]My weather/time mod stopped working after installing another script?[/color][/b]
+Two scripts are probably fighting over it. Look for a Plugins finding saying both control the weather or the time; Sage offers to switch the feature off in one of them.
+
 [b][color=#c8a96a]Is the download safe?[/color][/b]
 Every release is built from the public source by GitHub Actions after the tests pass, and comes with SHA256SUMS.txt. [b]More → About[/b] shows the SHA-256 of the exe you're running; compare it with [i]certutil -hashfile Sage.exe SHA256[/i].
 
@@ -155,6 +162,7 @@ Yes — the full source, build scripts and art are on [url=https://github.com/ra
 [list]
 [*]The author of [b]Lenny's Mod Loader[/b]. Sage is an independent addon and isn't affiliated with or endorsed by LML's author.[/*]
 [*]Every mod author whose readme told us where their mod belongs.[/*]
+[*]alloc8or's [url=https://github.com/alloc8or/rdr3-nativedb-data]RDR3 native database[/url], for native names.[/*]
 [/list]
 [center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_mark.png[/img]
 [i]Made by rams95[/i]  ·  [url=https://github.com/rams95blue/LMLSage]GitHub[/url][/center]

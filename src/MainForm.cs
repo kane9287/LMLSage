@@ -441,7 +441,7 @@ namespace LmlSage
                     if (gameBuild == null && analysis.VfsLog != null && !string.IsNullOrEmpty(analysis.VfsLog.GameVersion) && backups != null) { gameBuild = analysis.VfsLog.GameVersion; DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen); }
                     AddSessionFindings(); MergeShared(false);
                     cats = Categories.Compute(analysis); FillCatCombo();
-                    FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); ShowModDetails();
+                    FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); ShowModDetails();
                     stLeft.Text = string.Format("{0} critical · {1} high · {2} medium   │", analysis.Count(Severity.Critical), analysis.Count(Severity.High), analysis.Count(Severity.Medium));
                     UpdateHeaders();
                     stMid.Text = analysis.Store.Mods.Count(m => m.Enabled) + " of " + analysis.Store.Mods.Count + " mods enabled · " + analysis.Targets.Count + " game files touched · " + analysis.Conflicts.Count() + " contested";
@@ -874,6 +874,9 @@ namespace LmlSage
                     }
                     break;
                 case "mergeXml": MergeXml(a.Other); return;
+                case "pluginOff": PluginOffAction(a.Other); return;
+                case "iniSet": IniSetAction(a.Other); return;
+                case "iniKey": IniKeyAction(a.Other); return;
                 case "excludeMany":
                     {
                         var byMod = (a.Other ?? "").Split('\n').Where(l => l.Contains("\t")).Select(l => l.Split('\t')).GroupBy(p => p[0]).ToList();
@@ -1561,6 +1564,60 @@ namespace LmlSage
             }, c.OnlyMine.Select(m => m.Folder), c.Common > 1 ? new[] { adopt } : new KeyValuePair<string, Action>[0]);
         }
 
+        // ---- script plugin fixes
+        void PluginOffAction(string rel)
+        {
+            var p = plugins.FirstOrDefault(x => x.Enabled && x.RelPath.Equals(rel, StringComparison.OrdinalIgnoreCase));
+            if (p == null) { MessageBox.Show(this, rel + " isn't turned on any more.", "Plugins"); return; }
+            if (TogglePlugin(p, false) != null) return;
+            plugins = Plugins.Scan(store.GameDir); FillPlugins(); Analyze();
+        }
+
+        void IniSetAction(string spec)
+        {
+            var p = spec.Split('\t'); if (p.Length < 4) return;
+            int line; int.TryParse(p[1], out line);
+            if (MessageBox.Show(this, "Set " + p[2] + "=" + p[3] + " in\n" + p[0] + "?\n\nOnly that value changes; a copy of the file is kept in " + Path.Combine(dataDir, "ini-backups") + ". It takes effect the next time the game starts.",
+                "Change a script setting", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            var err = AsiScan.SetIniValue(p[0], line, p[2], p[3], dataDir);
+            if (err != null) { MessageBox.Show(this, "Not changed: " + err + ".", "Change a script setting"); return; }
+            Log("Set " + p[2] + "=" + p[3] + " in " + p[0]);
+            Analyze();
+        }
+
+        void IniKeyAction(string spec)
+        {
+            var p = spec.Split('\t'); if (p.Length < 4) return;
+            int line; int.TryParse(p[1], out line);
+            string old = p[3]; int ovk, omods; VKeys.Parse(old, true, out ovk, out omods);
+            var used = new HashSet<int>();
+            if (analysis != null) foreach (var b in analysis.Scripts.Where(s => s.Valid).SelectMany(AsiScan.Bindings)) used.Add(b.Vk * 8 + b.Mods);
+            var free = VKeys.Spare.Where(k => !used.Contains(k * 8 + omods)).ToList();
+            if (free.Count == 0) { MessageBox.Show(this, "No spare key left to offer — edit the INI by hand.", "Change hotkey"); return; }
+            using (var f = new Form { Text = "Change hotkey", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(460, 170), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowIcon = false, BackColor = Theme.Face, Font = Theme.UiFont })
+            {
+                var lbl = new Label { Left = 12, Top = 12, Width = 436, Height = 52, ForeColor = Theme.Text, UseMnemonic = false,
+                    Text = Path.GetFileName(p[0]) + ":  " + p[2] + " = " + old + "  (" + VKeys.Describe(ovk, omods) + ")\nPick a key no other script uses:" };
+                var cb = new ComboBox { Left = 12, Top = 70, Width = 220, DropDownStyle = ComboBoxStyle.DropDownList };
+                foreach (var k in free) cb.Items.Add(VKeys.Describe(k, omods));
+                cb.SelectedIndex = 0;
+                var note = new Label { Left = 12, Top = 100, Width = 436, Height = 20, ForeColor = Theme.Muted, Text = "A copy of the file is kept first. Takes effect next time the game starts." };
+                var okb = MkButton("Change", (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); }); okb.SetBounds(270, 130, 90, 28);
+                var cancel = MkButton("Cancel", (s, e) => f.Close()); cancel.SetBounds(366, 130, 82, 28);
+                f.Controls.AddRange(new Control[] { lbl, cb, note, okb, cancel });
+                Theme.Apply(f);
+                if (f.ShowDialog(this) != DialogResult.OK) return;
+                int vk = free[cb.SelectedIndex];
+                string prefix = old.Contains("+") ? old.Substring(0, old.LastIndexOf('+') + 1) : "";
+                string last = old.Contains("+") ? old.Substring(old.LastIndexOf('+') + 1).Trim() : old;
+                string nv = prefix + VKeys.Format(vk, last);
+                var err = AsiScan.SetIniValue(p[0], line, p[2], nv, dataDir);
+                if (err != null) { MessageBox.Show(this, "Not changed: " + err + ".", "Change hotkey"); return; }
+                Log("Changed " + p[2] + " in " + p[0] + ": " + old + " → " + nv);
+                Analyze();
+            }
+        }
+
         // ---- plugins tab
         void BuildPlugins()
         {
@@ -1624,6 +1681,18 @@ namespace LmlSage
                 if (p.Core) notes.Add("Lenny's Mod Loader itself — managed by LML");
                 if (!p.Enabled) notes.Add("off (in " + Plugins.HoldDir + ")");
                 if (p.Graphics) notes.Add("graphics");
+                var sf = analysis != null ? analysis.Scripts.FirstOrDefault(x => x.RelPath.Equals(p.RelPath, StringComparison.OrdinalIgnoreCase)) : null;
+                if (sf != null)
+                {
+                    if (!sf.Valid) notes.Add("⚠ not a valid plugin file");
+                    else if (!sf.Is64 && !sf.Managed) notes.Add("⚠ 32-bit — never loads");
+                    else
+                    {
+                        var miss = AsiScan.MissingDlls(sf, store.GameDir); if (miss.Count > 0) notes.Add("⚠ needs " + string.Join(", ", miss));
+                        if (sf.Natives.Count > 0) notes.Add((sf.Heavy ? "menu/trainer: " : "controls ") + string.Join(", ", AsiScan.Categories.Where(c => sf.Natives.ContainsKey(c.Key)).Select(c => c.Label.ToLowerInvariant())));
+                        var keys = AsiScan.Bindings(sf); if (keys.Count > 0) notes.Add("keys " + string.Join(", ", keys.Select(k => k.Display).Distinct().Take(4)));
+                    }
+                }
                 if (p.Description.Length > 0 && !p.Core) notes.Add(p.Description);
                 var it = new ListViewItem(new[] { p.Name, where, p.Version, Util.HumanSize(p.Size), string.Join(" · ", notes) }) { Tag = p, Checked = p.Enabled, BackColor = Theme.Panel, ForeColor = p.Enabled ? Theme.Text : Theme.Muted };
                 lvPlugins.Items.Add(it);

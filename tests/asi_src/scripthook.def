@@ -1,0 +1,10 @@
+LIBRARY ScriptHookRDR2.dll
+EXPORTS
+  scriptRegister
+  scriptUnregister
+  nativeInit
+  nativePush64
+  nativeCall
+  keyboardHandlerRegister
+  keyboardHandlerUnregister
+  getGameVersion

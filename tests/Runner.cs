@@ -59,6 +59,31 @@ namespace LmlSage.Tests
             Check("removed option folder counts as harmless", opt != null && Doctor.MissingRisk(st.LmlDir, outfit, a.StatsOf(outfit), opt, out why) == 0);
             Check("texture bytes counted", a.StatsOf(outfit).TextureBytes == 300000, a.StatsOf(outfit).TextureBytes.ToString());
 
+            Console.WriteLine("Script plugins");
+            Check("32-bit plugin flagged", find("OldMenu.asi is a 32-bit plugin") != null);
+            Check("missing ScriptHook export flagged", find("TimeTweaks.asi needs a newer ScriptHookRDR2") != null);
+            Check("missing DLL flagged", find("NeedsLib.asi can't load: it needs FancyLib.dll") != null);
+            Check(".NET script without ScriptHookRDR2DotNet flagged", find("need ScriptHookRDR2DotNet") != null);
+            var tod = find("control the time of day");
+            Check("three scripts controlling the clock found", tod != null && tod.Title.StartsWith("3 scripts"), tod != null ? tod.Title : null);
+            Check("…with the INI switch offered", tod != null && tod.Actions.Any(x => x.Kind == "iniSet" && x.Other.Contains("SyncTimeWithPC") && x.Other.EndsWith("\tfalse")));
+            Check("a plugin installed twice isn't counted against itself", find("both control the camera") == null);
+            var f5 = find("F5 is the hotkey of 2 scripts");
+            Check("same hotkey in two scripts (F5 and 0x74)", f5 != null && f5.Actions.Count(x => x.Kind == "iniKey") == 2);
+            var ws = a.Scripts.First(x => x.Name == "WeatherSync.asi");
+            Check("natives read from the binary", ws.Natives.ContainsKey("weather") && ws.Natives["weather"].Contains("SET_WEATHER_TYPE") && ws.Is64);
+            var kb = AsiScan.Bindings(a.Scripts.First(x => x.RelPath == "PlayerTweaks.asi"));
+            Check("Ctrl+F5 isn't F5", kb.Any(b => b.Key == "FovKey" && b.Mods == 1 && b.Vk == 0x74));
+            string ini = Path.Combine(game, "PlayerTweaks.ini");
+            var tk = kb.First(b => b.Key == "ToggleKey");
+            Check("change a hotkey keeps the INI's format", AsiScan.SetIniValue(ini, tk.Line, "ToggleKey", VKeys.Format(0x77, tk.Value), Path.Combine(game, "SageData")) == null && File.ReadAllText(ini).Contains("ToggleKey=0x77"));
+            Check("…and refuses a stale line", AsiScan.SetIniValue(ini, 0, "ToggleKey", "F9", Path.Combine(game, "SageData")) != null);
+            string wsi = Path.Combine(game, "scripts", "WeatherSync.ini");
+            var sw = AsiScan.FeatureSwitches(ws, "time").First();
+            Check("switch a feature off, keeping the comment", AsiScan.SetIniValue(wsi, sw.Line, sw.Key, sw.Off, Path.Combine(game, "SageData")) == null && File.ReadAllText(wsi).Contains("SyncTimeWithPC=false ; follow the PC clock"));
+            Check("INI backups kept", Directory.GetFiles(Path.Combine(game, "SageData", "ini-backups"), "*.ini", SearchOption.AllDirectories).Length == 2);
+            Check("key names", VKeys.Format(0x77, "VK_F5") == "VK_F8" && VKeys.Format(0x77, "116") == "119" && VKeys.Format(0x62, "f5") == "NUMPAD2" && VKeys.Format(0x77, "F5") == "F8");
+
             Console.WriteLine("Merge");
             var pb = st.Mods.First(m => m.Folder == "PerfBooster"); var bc = st.Mods.First(m => m.Folder == "BigContent");
             var r = XmlMerge.Merge(new List<MergeSource> { new MergeSource { Mod = bc, File = Path.Combine(st.LmlDir, "BigContent", "gameconfig.xml") }, new MergeSource { Mod = pb, File = Path.Combine(st.LmlDir, "PerfBooster", "gameconfig.xml") } }, true);
@@ -99,7 +124,7 @@ namespace LmlSage.Tests
 
             Console.WriteLine("Plugins");
             var pl = Plugins.Scan(game);
-            Check("finds 4 plugins (vfs.asi locked)", pl.Count == 4 && pl.Count(p => p.Core) == 1, pl.Count.ToString());
+            Check("finds 8 plugins (vfs.asi locked)", pl.Count == 8 && pl.Count(p => p.Core) == 1, pl.Count.ToString());
             var pt = pl.First(p => p.RelPath == "PlayerTweaks.asi");
             Check("turn off moves to holding folder", Plugins.SetEnabled(game, pt, false) == null && File.Exists(Path.Combine(game, Plugins.HoldDir, "PlayerTweaks.asi")) && !File.Exists(Path.Combine(game, "PlayerTweaks.asi")));
             Check("scan shows it off", Plugins.Scan(game).Any(p => p.RelPath == "PlayerTweaks.asi" && !p.Enabled));

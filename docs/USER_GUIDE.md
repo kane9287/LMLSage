@@ -128,6 +128,27 @@ The Doctor also knows a few setups that break RDR2 no matter how the load order 
 | Read-only `mods.xml` / write-protected `lml` | LML and Sage can't save the load order. | Clear the read-only flag / move the game out of Program Files |
 | The same XML/meta file replaced by 2+ mods with different content | Only the bottom one is used; the others' changes are lost. | **Merge** |
 
+### Script conflicts (ASI and .NET scripts)
+Sage reads each enabled `.asi` plugin and each .NET script in `scripts\` as a file. It never runs, patches or disassembles them. Each file tells it:
+- whether the plugin is 64-bit and undamaged
+- which DLLs and ScriptHookRDR2 functions it needs
+- which game functions ("natives") it calls. Scripts call natives by a 64-bit number, which appears in the file as-is. Sage checks for about 70 natives that two scripts shouldn't both control (`rules/asi-natives.json`, from alloc8or's RDR3 native database).
+- its hotkeys, read from its INI file (`Name.ini`, `Name*.ini`, or INIs in a folder named after it)
+
+| Finding | Why it matters | One-click fix |
+|---|---|---|
+| **Two or more scripts control the same thing**: weather, time of day, screen effects, population density, wanted level & bounty, HUD, camera, player model, cores, slow motion | Scripts keep re-applying their own setting, so they overwrite each other: the weather or time jumps back, a filter flickers, or only one script's setting sticks. Menus and trainers that call almost everything (5+ of these areas) only act when you use them, so they're listed separately and don't count as a clash. | **Set Option=0** in the other script's INI, when Sage finds a matching on/off setting; or **Turn off** the plugin |
+| **The same hotkey in two scripts** (`MenuKey=F5` and `ToggleKey=0x74` are the same key) | One key press triggers both. | **Change the key…**: pick a free key; Sage writes it in the INI's own format (F8, VK_F8, 0x77 or 119) |
+| 32-bit plugin, damaged file | RDR2 is 64-bit; these never load. | Turn off |
+| Needs a DLL that isn't installed (e.g. FancyLib.dll, or the Visual C++ runtime) | Windows refuses to load the plugin, so it silently does nothing. | Link to the VC++ redistributable / turn off |
+| Needs ScriptHookRDR2 functions your ScriptHookRDR2.dll doesn't have, or ScriptHookRDR2 isn't installed | Same: the plugin can't load. | Link to ScriptHookRDR2 |
+| ScriptHookRDR2 made for another game build | It refuses to start scripts, or crashes. | — |
+| .NET scripts without ScriptHookRDR2DotNet | Nothing runs them. | — |
+
+Before changing an INI, Sage copies it to `SageData\ini-backups\<date>`. It changes only that value, keeping comments and spacing. Changes take effect the next time the game starts.
+
+The Plugins tab's Notes column shows the same information for each plugin: what it controls, its keys, and why it won't load.
+
 ### Texture memory
 Each mod card shows how much replacement texture data (`.ytd`) the mod streams. The Doctor's facts give the total. A Low finding appears above ~1.5 GB, a Medium one above ~3 GB, and any single texture file over 150 MB is called out. Large 4K/8K packs are the usual cause of stutter and of "out of video memory" crashes on 6–8 GB cards.
 
@@ -333,7 +354,7 @@ Nothing in Sage is specific to one mod list. Every check is computed from the in
 `Sage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
 
 ## Files Sage creates
-In `SageData\` next to the exe: settings, backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
+In `SageData\` next to the exe: settings, backups, INI backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
 
 Outside it, only when you ask:
 - `lml\Sage Merged - <file>`, a normal LML mod created by **Merge**

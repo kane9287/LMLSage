@@ -85,6 +85,7 @@ namespace LmlSage
         public List<Finding> Findings = new List<Finding>();
         public LogFacts Logs = new LogFacts();
         public List<string> AsiFiles = new List<string>();
+        public List<ScriptFile> Scripts = new List<ScriptFile>();
         public List<string> Facts = new List<string>();
         public LmlInfo Lml;
         public VfsLogFacts VfsLog;
@@ -222,6 +223,7 @@ namespace LmlSage
             Doctor.Graphics(a);
             Doctor.Textures(a);
             Doctor.Quirks(a);
+            try { Doctor.Scripts(a); } catch (Exception ex) { a.Facts.Add("Script check failed: " + ex.Message); }
             Doctor.LogFindings(a);
             var areaRank = new List<string> { "Graphics", "Logs", "Load order", "Conflict", "Environment", "Mod files" };
             a.Findings = a.Findings.OrderByDescending(f => f.Sev).ThenBy(f => areaRank.IndexOf(f.Area) < 0 ? 99 : areaRank.IndexOf(f.Area)).ToList();
