@@ -34,31 +34,6 @@ def base(d,k,P,W, branch=True, tufts=True):
 def owl(theme,S=512,tile=True):
     k=S/256.0; im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
     if tile: d.rounded_rectangle([int(6*k),int(6*k),S-int(6*k),S-int(6*k)],radius=int(44*k),fill=PAPER,outline=EDGE,width=max(1,int(5*k)))
-    if theme=='details':
-        # a smaller owl in the lower left, talking: a speech balloon with a few scribbled words
-        inner=owl('plain',S,tile=False).resize((int(S*0.8),int(S*0.8)),Image.LANCZOS)
-        im.alpha_composite(inner,(int(2*k),int(50*k)))
-        W=max(1,int(5*k)); A=ACC['details']
-        d.rounded_rectangle([118*k,14*k,244*k,84*k],radius=int(18*k),fill=(250,246,236,255),outline=INK,width=W)
-        d.polygon([(146*k,80*k),(164*k,82*k),(140*k,104*k)],fill=(250,246,236,255))
-        jl(d,[(146*k,82*k),(140*k,104*k),(164*k,83*k)],W,90,passes=1,amp=0.4*k)
-        try:
-            import os
-            fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"fonts","EBGaramond.ttf")
-            f1=ImageFont.truetype(fp,int(17*k)); f2=ImageFont.truetype(fp,int(15*k))
-            try: f1.set_variation_by_axes([600]); f2.set_variation_by_axes([500])
-            except Exception: pass
-            d.text((132*k,20*k),"hoo, hoo?",font=f1,fill=INK)
-            d.text((132*k,40*k),"load it ",font=f2,fill=INK); w=d.textlength("load it ",font=f2)
-            d.text((132*k+w,40*k),"below",font=f2,fill=A)
-            d.text((132*k,58*k),"x  ok!  ~",font=f2,fill=(120,96,70,255))
-        except Exception:
-            rnd=random.Random(91)
-            for row,y in enumerate((30,48,66)):
-                x=132
-                while x<228:
-                    wl=rnd.randint(8,22); jl(d,[(x*k,y*k),((x+wl)*k,y*k)],max(1,int(4*k)),100+row*7+x,passes=1,amp=0.8*k,col=A if row==1 and x<170 else INK); x+=wl+7
-        return im
     W=max(1,int(7*k)); P=lambda pts:[(x*k,y*k) for x,y in pts]; A=ACC.get(theme,INK)
     def circ(cx,cy,r,fill=None,outline=INK,w=W): d.ellipse([(cx-r)*k,(cy-r)*k,(cx+r)*k,(cy+r)*k],fill=fill,outline=outline,width=w)
     tufts = theme not in ('advisor','troubleshoot')
@@ -74,9 +49,21 @@ def owl(theme,S=512,tile=True):
         jl(d,P([(128,176),(122,196),(132,206)]),w5,22,amp=0.4*k,col=A)
         circ(134,212,9,fill=(200,206,212,255),outline=A,w=max(1,int(4*k)))
     elif theme=='details':
-        # magnifying glass over the right eye
-        circ(162,108,34,outline=A,w=max(1,int(8*k)))
-        jl(d,P([(186,134),(222,176)]),max(1,int(12*k)),30,amp=0.4*k,col=A)
+        # speech balloon to the owl's right, full of "hoo hoo"
+        Wb=max(1,int(5*k)); A=ACC['details']; BAL=(250,246,236,255)
+        d.rounded_rectangle([190*k,82*k,248*k,158*k],radius=int(14*k),fill=BAL,outline=INK,width=Wb)
+        d.polygon([(192*k,104*k),(192*k,122*k),(172*k,104*k)],fill=BAL)
+        jl(d,P([(192,104),(172,104),(192,122)]),Wb,90,passes=1,amp=0.3*k)
+        try:
+            import os
+            fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"fonts","EBGaramond.ttf")
+            for (x,y,size,txt,col,wt) in ((197,86,15,"hoo",INK,700),(214,102,13,"hoo",A,600),(197,118,12,"hoo hoo",INK,500),(203,134,14,"hoo?",(120,96,70,255),600)):
+                f=ImageFont.truetype(fp,int(size*k))
+                try: f.set_variation_by_axes([wt])
+                except Exception: pass
+                d.text((x*k,y*k),txt,font=f,fill=col)
+        except Exception:
+            pass
     elif theme=='conflicts':
         # balance scales in front of the body
         jl(d,P([(128,160),(128,232)]),W,31,amp=0.4*k,col=A); jl(d,P([(70,176),(186,176)]),W,32,amp=0.4*k,col=A)
