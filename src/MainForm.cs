@@ -1237,7 +1237,7 @@ namespace LmlSage
                 if (dirty && !SaveOrder()) return;
                 bool gc = Path.GetFileName(gamePath).Equals("gameconfig.xml", StringComparison.OrdinalIgnoreCase);
                 var turnOff = MessageBox.Show(this, "Also turn off " + file + " in the original mods (" + string.Join(", ", src.Select(x => x.Mod.DisplayName)) + ")?\n\n" +
-                    (gc ? "Strongly recommended: two active gameconfig.xml files crash the game." : "Recommended: then only the merged copy is active, whatever the order.") +
+                    (gc ? "Strongly recommended: two or more active gameconfig.xml files crash the game." : "Recommended: then only the merged copy is active, whatever the order.") +
                     "\nThe entries are commented out in their install.xml (backups kept; right-click a mod → Restore excluded files).", "Merge", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                 if (turnOff == DialogResult.Cancel) return;
                 if (backups != null) try { backups.Snapshot("pre-exclude", "Before merging " + file); } catch (Exception ex) { MessageBox.Show(this, "Snapshot failed, nothing was changed:\n" + ex.Message, "Merge"); return; }

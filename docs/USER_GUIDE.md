@@ -121,7 +121,7 @@ The Doctor also knows a few setups that break RDR2 no matter how the load order 
 
 | Finding | Why it matters | One-click fix |
 |---|---|---|
-| **2+ gameconfig.xml files are active** (Critical) | Only one `gameconfig.xml` may be installed. With two, the game usually stops at start-up with *"Unknown error: FFFFFFFF"*. Sage counts every copy: enabled mods, `lml\replace`, `lml\stream`, and loose copies in the game's `x64\data` / `update\common\data`. | **Merge them** or **Keep only the winner's copy** |
+| **Two or more gameconfig.xml files are active** (Critical) | Only one `gameconfig.xml` may be installed. With two or more, the game usually stops at start-up with *"Unknown error: FFFFFFFF"*. Sage counts every copy: enabled mods, `lml\replace`, `lml\stream`, and loose copies in the game's `x64\data` / `update\common\data`. | **Merge them** or **Keep only the winner's copy** |
 | gameconfig.xml written for another game build | Pool layouts change between builds. An old file can crash after a game update. | — |
 | Same ASI plugin in two folders, different versions | The ASI loader loads the game folder, `scripts\` and `plugins\`, so both copies run. (Identical copies under different names are reported too.) | Plugins tab |
 | Paths longer than 260 characters under `lml` | Windows can't open them, so LML silently skips the file. | Shorten the mod folder name |
@@ -140,7 +140,7 @@ How Sage merges:
 3. Where mods disagree on a value, the winner's value stays. In `gameconfig.xml` the **larger** pool size is kept, because pools that are too small crash the game and bigger ones only cost a little memory.
 4. A preview lists every decision before anything is written.
 
-**Create the merged mod** writes `lml\Sage Merged - <file>` with its own `install.xml` and adds it at the bottom of the list. Sage then offers to turn the file off in the original mods. For `gameconfig.xml` this is strongly recommended, since two active copies crash the game. The original entries are commented out (with backups), and right-click → **Restore excluded files** undoes it. Press **Apply** afterwards.
+**Create the merged mod** writes `lml\Sage Merged - <file>` with its own `install.xml` and adds it at the bottom of the list. Sage then offers to turn the file off in the original mods. For `gameconfig.xml` this is strongly recommended, since two or more active copies crash the game. The original entries are commented out (with backups), and right-click → **Restore excluded files** undoes it. Press **Apply** afterwards.
 
 Graphics files (visualsettings, timecycles) aren't offered for merging, because they're tuned as a set. Binary (RSC) files can't be merged.
 

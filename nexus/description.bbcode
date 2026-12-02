@@ -45,10 +45,10 @@ It works with any LML setup, from a handful of mods to hundreds. When something 
 [list]
 [*]When several mods replace the same XML/meta file, only the bottom one counts. Sage combines them [b]entry by entry[/b]: it starts from the copy the game uses, adds what only the others have and, for gameconfig.xml, keeps the [b]larger pool sizes[/b].[/*]
 [*]Every decision is shown before anything is written. The result is a small mod of its own at the bottom of the list; your original mods stay untouched unless you choose to turn their copy off.[/*]
-[*]Two gameconfigs? [b]One click[/b] from the critical warning to a single merged file.[/*]
+[*]Two or more gameconfigs? [b]One click[/b] from the critical warning to a single merged file.[/*]
 [/list]
 [center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/12_merge_gameconfig.png[/img]
-[size=2][i]Merging two gameconfig.xml files: larger pools kept, every decision listed[/i][/size][/center]
+[size=2][i]Merging gameconfig.xml files: larger pools kept, every decision listed[/i][/size][/center]
 
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_advisor.png[/img]
 [size=4][b][color=#8a80d8]Advisor[/color][/b][/size] — [i]load-order advice that knows your mod list[/i]
@@ -130,7 +130,7 @@ No. Install, update and remove mods with LML's manager. Sage notices when it sav
 Only lml\mods.xml, and only when you press Apply or run "Find the culprit". Everything else happens only when you click it: the optional "exclude file" fix comments out one entry in a mod's install.xml and keeps a backup, Merge creates a new mod folder, and turning a plugin off moves it to a holding folder. Your original mods.xml is always kept.
 
 [b][color=#c8a96a]My game says "Unknown error: FFFFFFFF" at start-up?[/color][/b]
-The most common cause is two mods each installing a gameconfig.xml. Sage flags it as critical. Use [b]Merge[/b] to combine them (keeping the larger pool sizes), or keep only one.
+The most common cause is two or more gameconfig.xml files installed at once (usually by different mods). Sage flags it as critical. Use [b]Merge[/b] to combine them (keeping the larger pool sizes), or keep only one.
 
 [b][color=#c8a96a]Is the download safe?[/color][/b]
 Every release is built from the public source by GitHub Actions after the tests pass, and comes with SHA256SUMS.txt. [b]More → About[/b] shows the SHA-256 of the exe you're running; compare it with [i]certutil -hashfile LMLSage.exe SHA256[/i].

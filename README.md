@@ -27,7 +27,7 @@ Sage doesn't include, patch or modify any LML file. It reads your setup, and wri
 |---|---|
 | ![Doctor](docs/screenshots/01_doctor_modcard.png) **Doctor** — findings with plain-language fixes; click any mod name for its card | ![Graphics stack](docs/screenshots/02_graphics_stack.png) **Graphics stack** — whose lighting, weather and render files are really used |
 | ![Advisor](docs/screenshots/03_advisor.png) **Advisor** — load-order rules from authors and the community | ![Find the culprit](docs/screenshots/09_culprit_round.png) **Find the culprit** — a guided binary search for any bug |
-| ![gameconfig warning](docs/screenshots/11_gameconfig_crash_warning.png) **Crash quirks** — two gameconfig.xml files flagged before the FFFFFFFF crash | ![Merge](docs/screenshots/12_merge_gameconfig.png) **Merge** — every value decision shown before writing |
+| ![gameconfig warning](docs/screenshots/11_gameconfig_crash_warning.png) **Crash quirks** — two or more gameconfig.xml files flagged before the FFFFFFFF crash | ![Merge](docs/screenshots/12_merge_gameconfig.png) **Merge** — every value decision shown before writing |
 | ![What changed](docs/screenshots/07_what_changed_since_known_good.png) **Known good** — everything that changed since the game last worked | ![Backups](docs/screenshots/10_backups.png) **Backups** — verified copies; the original is pinned |
 
 More in [`docs/screenshots`](docs/screenshots).

@@ -43,7 +43,7 @@ Main file
                   Source code on GitHub; SHA-256 in SHA256SUMS.txt on the GitHub release.
 
 Changelog (Nexus "Logs" tab)
-  0.2  Crash quirks: critical warning for 2+ gameconfig.xml (the "Unknown error FFFFFFFF" crash),
+  0.2  Crash quirks: critical warning for two or more gameconfig.xml (the "Unknown error FFFFFFFF" crash),
          gameconfig for another game build, same ASI plugin in two folders, too-long paths, read-only mods.xml.
        Merge duplicate XML files (larger pool sizes for gameconfig.xml), as a new mod; decisions previewed.
        Sort button; shared rule list on GitHub with "Share rule…".

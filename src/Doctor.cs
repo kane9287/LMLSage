@@ -455,7 +455,7 @@ namespace LmlSage
                 if (File.Exists(loose)) gcSources.Add("loose file " + loose.Substring(g.Length).TrimStart('\\', '/'));
             if (gcSources.Count >= 2)
             {
-                var f = Add(a, Severity.Critical, "Environment", gcSources.Count + " gameconfig.xml files are active — the game crashes with \"Unknown error FFFFFFFF\"",
+                var f = Add(a, Severity.Critical, "Environment", "Two or more gameconfig.xml files are active (" + gcSources.Count + ") — the game crashes with \"Unknown error FFFFFFFF\"",
                     "Only one gameconfig.xml may be installed. With two or more, RDR2 typically fails at start-up with the \"Unknown error: FFFFFFFF\" message (or freezes on the loading screen).\n\nActive copies:\n  " + string.Join("\n  ", gcSources) +
                     "\n\nMods that ship a gameconfig.xml (performance packs, big content mods) usually only raise pool sizes, so their changes can be combined.",
                     "Merge them into one (Sage keeps the larger value of every pool), or keep just one and turn the others' copy off. Delete loose copies outside lml.",

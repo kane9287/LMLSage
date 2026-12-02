@@ -46,8 +46,8 @@ namespace LmlSage.Tests
             Check("loads 9 mods", st.Mods.Count == 9, st.Mods.Count.ToString());
             var a = Analyzer.Run(st);
             Func<string, Finding> find = s => a.Findings.FirstOrDefault(f => f.Title.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0);
-            var gc = find("gameconfig.xml files are active");
-            Check("two gameconfig.xml → critical FFFFFFFF warning", gc != null && gc.Sev == Severity.Critical);
+            var gc = find("Two or more gameconfig.xml files are active");
+            Check("two or more gameconfig.xml → critical FFFFFFFF warning", gc != null && gc.Sev == Severity.Critical);
             Check("…offers a merge", gc != null && gc.Actions.Any(x => x.Kind == "mergeXml"));
             Check("lighting/weather mix found", find("Lighting/weather config is a mix") != null);
             Check("same plugin in two folders found", find("installed twice, in different versions") != null);
