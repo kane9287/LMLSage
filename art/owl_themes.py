@@ -52,8 +52,9 @@ def owl(theme,S=512,tile=True):
         # speech balloon to the owl's right, full of "hoo hoo"
         Wb=max(1,int(5*k)); A=ACC['details']; BAL=(250,246,236,255)
         d.rounded_rectangle([190*k,82*k,248*k,158*k],radius=int(14*k),fill=BAL,outline=INK,width=Wb)
-        d.polygon([(192*k,104*k),(192*k,122*k),(172*k,104*k)],fill=BAL)
-        jl(d,P([(192,104),(172,104),(192,122)]),Wb,90,passes=1,amp=0.3*k)
+        # tail from the balloon straight to the beak, passing under the eye
+        d.polygon([(195*k,126*k),(195*k,142*k),(139*k,137*k)],fill=BAL); d.rectangle([186*k,128*k,197*k,140*k],fill=BAL)
+        jl(d,P([(192,126),(139,137),(192,142)]),Wb,90,passes=1,amp=0.3*k)
         try:
             import os
             fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"fonts","EBGaramond.ttf")
