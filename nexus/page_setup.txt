@@ -5,9 +5,10 @@ Mod name ........ Sage - Doctor and Advisor for Lenny's Mod Loader
 Category ........ Utilities (Tools is the alternative)
 Version ......... 0.2
 Summary ......... see summary.txt
-Description ..... paste description.bbcode in BBCode mode, then replace PASTE-HEADER-IMAGE-URL-HERE
-                  with the URL of sage_nexus_header_1920x550.png after you upload it as an image
-Main image ...... sage_nexus_main_1920x1080.png
+Description ..... paste description.bbcode in BBCode mode. Every image in it (header, owls, screenshots) loads
+                  from GitHub (raw.githubusercontent.com/rams95blue/LMLSage/main/...), so pushing new art updates the page.
+Header .......... docs/sage_nexus_header_1920x550.png (also the page's header image in Nexus' media settings)
+Main image ...... docs/sage_nexus_main_1920x1080.png
 Other images .... screenshots/ (1920x1080). Suggested captions:
                   01 Doctor: findings, plain-language explanation and a mod card (click any mod name)
                   02 Graphics stack: which mod's copy of every lighting/weather/render file is used

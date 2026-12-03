@@ -93,7 +93,7 @@ namespace LmlSage.Tests
             foreach (var fl in new[] { "", "western", "hack" })
             {
                 var wav = Hoot.Wav(fl, 3);
-                Check("hoot (" + (fl.Length == 0 ? "plain" : fl) + ") is a 1-3 s 16-bit WAV", System.Text.Encoding.ASCII.GetString(wav, 0, 4) == "RIFF" && wav.Length > 22050 * 2 && wav.Length < 22050 * 2 * 3 + 44);
+                Check("hoot (" + (fl.Length == 0 ? "plain" : fl) + ") is a 1-5 s 16-bit WAV", System.Text.Encoding.ASCII.GetString(wav, 0, 4) == "RIFF" && wav.Length > 22050 * 2 && wav.Length < 22050 * 2 * 5 + 44);
             }
 
             Console.WriteLine("Merge");
@@ -143,6 +143,29 @@ namespace LmlSage.Tests
             var back = Plugins.Scan(game).First(p => p.RelPath == "PlayerTweaks.asi" && !p.Enabled);
             Check("turn on puts it back", Plugins.SetEnabled(game, back, true) == null && File.Exists(Path.Combine(game, "PlayerTweaks.asi")));
             Check("vfs.asi can't be turned off", Plugins.SetEnabled(game, pl.First(p => p.Core), false) != null);
+
+            string legacy = Path.Combine(game, Plugins.LegacyHoldDir); Directory.CreateDirectory(legacy);
+            File.Copy(Path.Combine(game, "OldMenu.asi"), Path.Combine(legacy, "LegacyOff.asi"));
+            var lg = Plugins.Scan(game).FirstOrDefault(p => p.RelPath == "LegacyOff.asi");
+            Check("plugins turned off by older builds are still listed", lg != null && !lg.Enabled);
+            Check("…and can be turned back on", lg != null && Plugins.SetEnabled(game, lg, true) == null && File.Exists(Path.Combine(game, "LegacyOff.asi")));
+
+            var src0 = File.ReadAllBytes(Path.Combine(game, "scripts", "WeatherSync.asi")); var rnd = new Random(5); var sw0 = System.Diagnostics.Stopwatch.StartNew();
+            for (int k = 0; k < 500; k++) { var bb = (byte[])src0.Clone(); for (int i = 0; i < 40; i++) bb[rnd.Next(64, Math.Min(bb.Length, 1024))] = (byte)rnd.Next(256); Pe.Parse(bb, new ScriptFile()); }
+            Check("damaged or packed plugins are read quickly (500 in " + sw0.ElapsedMilliseconds + " ms)", sw0.ElapsedMilliseconds < 5000);
+
+            Console.WriteLine("Data saved by older versions");
+            string old = Path.Combine(game, "OldSageData"); Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "settings.ini"), "; LML Sage settings\nGameDir=C:\\Games\\RDR2\nSkin=Retro Dark (Windows 7 Classic)\nNexusKey=dpapi:not-valid\nCacheHours=abc\nUnknownKey=1\n");
+            var os = Settings.Load(old);
+            Check("0.1 settings load (bad values ignored)", os.Skin == "Retro Dark (Windows 7 Classic)" && os.OwlSound && os.SharedRules);
+            File.WriteAllText(Path.Combine(old, "memory.xml"), "<SageMemory><Mod folder=\"A\"><Url>https://www.nexusmods.com/reddeadredemption2/mods/1</Url></Mod><Mod");
+            Check("damaged memory.xml doesn't stop start-up", SageMemory.Load(Path.Combine(old, "memory.xml")) != null);
+            File.WriteAllText(Path.Combine(old, "bisect.txt"), "round\tx\nS\tA\nT\nnonsense\n");
+            File.WriteAllText(Path.Combine(old, "knowngood.txt"), "when\tnot a date\nM\tA\nW\tR|x\n");
+            Check("old/damaged culprit-finder and known-good files load", Bisect.Load(Path.Combine(old, "bisect.txt")) != null && KnownGood.Load(Path.Combine(old, "knowngood.txt")) != null);
+            File.WriteAllBytes(Path.Combine(old, "updates.txt"), new byte[] { 0xFF, 0xFE, 0, 0, 1, 2 });
+            DateTime? uw; int un; Check("damaged updates list is ignored", Updates.Load(Path.Combine(old, "updates.txt"), out uw, out un) != null);
 
             Console.WriteLine("Sharing, updates, known good");
             var setup = SetupShare.Build(a, m => m.Info != null ? m.Info.Link : "", m => cats[m].Primary, pl, "1.0.1491.50");

@@ -15,6 +15,8 @@ namespace LmlSage
     {
         public string RelPath, FullPath;
         public bool Managed, Valid, Is64;
+        public bool Skipped;          // couldn't be read now (locked, too large) — not reported as damaged
+        public bool Packed;           // import table unreadable: packed/protected, so dependencies aren't known
         public string Error;
         public List<PeImport> Imports = new List<PeImport>();
         public HashSet<string> Exports = new HashSet<string>(StringComparer.Ordinal);
@@ -45,14 +47,28 @@ namespace LmlSage
             try
             {
                 var fi = new FileInfo(path);
-                if (fi.Length > 400L * 1024 * 1024) { sf.Error = "too large to read"; return sf; }
-                b = File.ReadAllBytes(path);
+                if (fi.Length > MaxBytes) { sf.Error = "too large to read"; sf.Skipped = true; return sf; }
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    b = new byte[fs.Length]; int got = 0;
+                    while (got < b.Length) { int n = fs.Read(b, got, b.Length - got); if (n <= 0) break; got += n; }
+                }
             }
-            catch (Exception ex) { sf.Error = ex.Message; return sf; }
+            catch (Exception ex) { sf.Error = ex.Message; sf.Skipped = true; return sf; }
             Parse(b, sf);
-            if (sf.Valid) AsiScan.ScanNatives(b, sf);
+            if (sf.Valid && !sf.Packed) AsiScan.ScanNatives(b, sf);
             if (sf.Managed) sf.UsesDotNetHook = IndexOf(b, Encoding.ASCII.GetBytes("ScriptHookRDR2DotNet")) >= 0 || IndexOf(b, Encoding.Unicode.GetBytes("ScriptHookRDR2DotNet")) >= 0;
             return sf;
+        }
+
+        public const long MaxBytes = 160L * 1024 * 1024;
+        const int MaxDescriptors = 256, MaxNamesPerDll = 4096, MaxNamesTotal = 20000;
+
+        static bool LooksLikeDllName(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length > 120 || s.IndexOf('.') <= 0) return false;
+            foreach (char c in s) if (c < 0x20 || c > 0x7E) return false;
+            return true;
         }
 
         static int IndexOf(byte[] b, byte[] p)
@@ -107,43 +123,52 @@ namespace LmlSage
                         uint size = Math.Max(s[1], s[3]);
                         if (rva >= s[0] && rva < (ulong)s[0] + size) return (long)(rva - s[0] + s[2]);
                     }
-                    return rva < (ulong)b.Length ? (long)rva : -1;
+                    return rva < 0x1000 && rva < (ulong)b.Length ? (long)rva : -1;   // only the headers live outside sections
                 };
                 sf.Valid = true;
                 sf.Managed = dirRva(14) != 0;
                 if (machine == 0x14C) sf.Is64 = false;
                 int thunk = sf.Is64 ? 8 : 4; ulong ordFlag = sf.Is64 ? 0x8000000000000000UL : 0x80000000UL;
+                int total = 0;
                 Func<long, List<string>> names = t =>
                 {
                     var l = new List<string>();
-                    for (int n = 0; t > 0 && n < 20000; n++, t += thunk)
+                    for (int n = 0; t > 0 && t + thunk <= b.Length && n < MaxNamesPerDll && total < MaxNamesTotal; n++, t += thunk)
                     {
                         ulong v = sf.Is64 ? U64(b, t) : U32(b, t);
                         if (v == 0) break;
-                        if ((v & ordFlag) != 0) { l.Add("#" + (v & 0xFFFF)); continue; }
-                        var s = Str(b, off(v & 0x7FFFFFFF) + 2); if (s != null) l.Add(s);
+                        if ((v & ordFlag) != 0) { l.Add("#" + (v & 0xFFFF)); total++; continue; }
+                        if (v > int.MaxValue) break;                        // not an RVA: garbage table
+                        long o = off(v); if (o < 0) break;
+                        var s = Str(b, o + 2, 256); if (string.IsNullOrEmpty(s)) break;
+                        l.Add(s); total++;
                     }
                     return l;
                 };
                 // imports
                 long imp = off(dirRva(1));
-                for (int i = 0; dirRva(1) != 0 && imp > 0 && i < 2000; i++, imp += 20)
+                for (int i = 0; dirRva(1) != 0 && imp > 0 && imp + 20 <= b.Length && i < MaxDescriptors; i++, imp += 20)
                 {
                     uint oft = U32(b, imp), nameRva = U32(b, imp + 12), ft = U32(b, imp + 16);
                     if (nameRva == 0 && ft == 0) break;
-                    var pi = new PeImport { Dll = Str(b, off(nameRva)) ?? "?" };
+                    long no = off(nameRva); string dll = no >= 0 ? Str(b, no, 128) : null;
+                    if (!LooksLikeDllName(dll)) { sf.Packed = true; break; }    // packed/protected plugins scramble this table
+                    var pi = new PeImport { Dll = dll };
                     pi.Names = names(off(oft != 0 ? oft : ft));
                     sf.Imports.Add(pi);
                 }
                 // delay imports (loaded on first use: missing ones only break that feature)
                 long dimp = off(dirRva(13));
-                for (int i = 0; dirRva(13) != 0 && dimp > 0 && i < 2000; i++, dimp += 32)
+                for (int i = 0; dirRva(13) != 0 && dimp > 0 && dimp + 32 <= b.Length && i < MaxDescriptors; i++, dimp += 32)
                 {
                     uint attr = U32(b, dimp), nameRva = U32(b, dimp + 4), intRva = U32(b, dimp + 16);
                     if (nameRva == 0) break;
                     ulong fix = (attr & 1) == 0 ? imageBase : 0;     // version 1 tables hold VAs
-                    var pi = new PeImport { Dll = Str(b, off(nameRva - fix)) ?? "?", Delay = true };
-                    if (intRva != 0) pi.Names = names(off(intRva - fix));
+                    if (nameRva < fix) break;
+                    long no = off(nameRva - fix); string dll = no >= 0 ? Str(b, no, 128) : null;
+                    if (!LooksLikeDllName(dll)) break;
+                    var pi = new PeImport { Dll = dll, Delay = true };
+                    if (intRva != 0 && intRva >= fix) pi.Names = names(off(intRva - fix));
                     sf.Imports.Add(pi);
                 }
                 // exports
@@ -152,7 +177,12 @@ namespace LmlSage
                 {
                     uint n = U32(b, exp + 24), namesRva = U32(b, exp + 32);
                     long na = off(namesRva);
-                    for (uint i = 0; i < n && i < 100000 && na > 0; i++) { var s = Str(b, off(U32(b, na + i * 4))); if (s != null) sf.Exports.Add(s); }
+                    for (uint i = 0; i < n && i < 20000 && na > 0 && na + i * 4 + 4 <= b.Length; i++)
+                    {
+                        long o = off(U32(b, na + i * 4)); if (o < 0) break;
+                        var s = Str(b, o, 256); if (string.IsNullOrEmpty(s)) break;
+                        sf.Exports.Add(s);
+                    }
                 }
             }
             catch (Exception ex) { sf.Error = "unreadable: " + ex.Message; sf.Valid = false; }
@@ -214,6 +244,7 @@ namespace LmlSage
             ScriptFile sf;
             lock (cache)
                 if (cache.TryGetValue(k, out sf)) { sf.RelPath = rel; return sf; }
+            Diag.Step("  plugin " + rel);
             sf = Pe.Read(full, rel);
             sf.Inis = FindInis(full);
             lock (cache) cache[k] = sf;

@@ -23,6 +23,8 @@ namespace LmlSage
     public static class Plugins
     {
         public const string HoldDir = "Sage_disabled_plugins";
+        /// Holding folder used by pre-release builds (named "LML Sage"): plugins left there are still listed and can be turned on.
+        public const string LegacyHoldDir = "LMLSage_disabled_plugins";
         static readonly string[] Places = { "", "scripts", "plugins" };
 
         public static List<PluginInfo> Scan(string gameDir)
@@ -35,14 +37,17 @@ namespace LmlSage
                 if (!Directory.Exists(dir)) continue;
                 foreach (var f in SafeFiles(dir, "*.asi")) res.Add(Describe(f, Rel(place, Path.GetFileName(f)), true));
             }
-            string hold = Path.Combine(gameDir, HoldDir);
-            if (Directory.Exists(hold))
+            foreach (var hd in new[] { HoldDir, LegacyHoldDir })
+            {
+                string hold = Path.Combine(gameDir, hd);
+                if (!Directory.Exists(hold)) continue;
                 foreach (var f in SafeFiles(hold, "*.asi", SearchOption.AllDirectories))
                 {
                     string rel = f.Substring(hold.Length).TrimStart('\\', '/');
-                    if (res.Any(p => p.Enabled && p.RelPath.Equals(rel, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (res.Any(p => p.RelPath.Equals(rel, StringComparison.OrdinalIgnoreCase))) continue;
                     res.Add(Describe(f, rel, false));
                 }
+            }
             return res.OrderBy(p => p.Core ? 0 : 1).ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
 

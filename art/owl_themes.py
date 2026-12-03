@@ -2,6 +2,8 @@
 import math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 INK=(58,40,24,255); PAPER=(233,223,200,255); EDGE=(168,148,112,255)
+# the owl's own colours (a tawny horned owl): body, chest, facial disc, eyes, beak, branch
+BODY=(98,54,24,255); CHEST=(228,194,138,255); FACE=(238,216,174,255); IRIS=(250,184,30,255); BEAK=(232,150,40,255); WOOD=(140,102,60,255)
 ACC={'doctor':(178,52,44,255),'details':(52,96,150,255),'conflicts':(150,110,30,255),'graphics':(40,130,120,255),
      'advisor':(70,60,140,255),'activity':(90,90,90,255),'troubleshoot':(120,80,40,255),'backups':(60,120,60,255),'plugins':(150,70,150,255),'settings':(90,90,110,255)}
 
@@ -17,11 +19,17 @@ def arc(cx,cy,rx,ry,a0,a1,n=40):
 def base(d,k,P,W, branch=True, tufts=True):
     lower=arc(128,138,58,80,-15,195,48)
     top=[(78,74),(64,38),(102,62),(128,56),(154,62),(192,38),(178,74)] if tufts else [(78,74),(84,58),(102,52),(128,50),(154,52),(172,58),(178,74)]
+    if branch: d.line(P([(52,226),(204,222)]),fill=WOOD,width=max(2,int(11*k)))        # the branch, under the feet
+    d.polygon(P(top+lower),fill=BODY)                                                       # colour first, ink on top
+    d.ellipse([84*k,150*k,172*k,222*k],fill=CHEST)
+    d.ellipse([70*k,78*k,186*k,134*k],fill=FACE)
     jl(d,P(top+lower+[(78,74)]),W,1,amp=1.4*k)
     jl(d,P(arc(128,108,52,40,200,340,24)),max(1,int(4*k)),2,amp=1.2*k)
     for cx in (100,156):
-        d.ellipse([(cx-22)*k,(104-22)*k,(cx+22)*k,(104+22)*k],outline=INK,width=W)
+        d.ellipse([(cx-22)*k,(104-22)*k,(cx+22)*k,(104+22)*k],fill=IRIS,outline=INK,width=W)
         d.ellipse([(cx-9)*k,(106-9)*k,(cx+9)*k,(106+9)*k],fill=INK)
+        d.ellipse([(cx-6)*k,(99-3)*k,(cx)*k,(99+3)*k],fill=(255,250,236,255))              # catch-light
+    d.polygon(P([(119,126),(128,146),(137,126)]),fill=BEAK)
     jl(d,P([(119,126),(128,146),(137,126)]),W,3,amp=0.8*k)
     rnd=random.Random(7)
     for row,y in enumerate((168,188,208)):

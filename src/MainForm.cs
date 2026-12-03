@@ -55,7 +55,8 @@ namespace LmlSage
         public MainForm(string gameArg)
         {
             dataDir = Util.AppDataDir();
-            settings = Settings.Load(dataDir);
+            Diag.Start(dataDir); Diag.Step("data folder " + dataDir);
+            settings = Settings.Load(dataDir); Diag.Step("settings loaded (skin " + settings.Skin + ")");
             Theme.SetSkin(settings.Skin);
             memory = SageMemory.Load(Path.Combine(dataDir, "memory.xml"));
             web = new WebFetcher(Path.Combine(dataDir, "cache")) { NexusApiKey = settings.NexusKey, CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)) };
@@ -63,20 +64,28 @@ namespace LmlSage
             Size = new Size(1480, 900); MinimumSize = new Size(1000, 620); StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             KeyPreview = true;
-            BuildUi();
+            BuildUi(); Diag.Step("window built");
+            Diag.Watch(this);
             analyzeTimer.Tick += (s, e) => { analyzeTimer.Stop(); Analyze(); };
             watchTimer.Tick += (s, e) => { watchTimer.Stop(); ExternalChange(); };
             procTimer.Tick += (s, e) => UpdateLmlState();
             procTimer.Start();
             Shown += (s, e) =>
             {
+                Diag.Step("window shown");
+                string previousFreeze = null;
+                try { if (File.Exists(Diag.FreezeLog)) { previousFreeze = Path.Combine(dataDir, "freeze_" + File.GetLastWriteTime(Diag.FreezeLog).ToString("yyyyMMdd_HHmmss") + ".log"); File.Move(Diag.FreezeLog, previousFreeze); } } catch { previousFreeze = null; }
                 string g = gameArg;
                 lmlManager = Lml.FindManager(settings.GameDir, settings.LmlManagerExe);
                 if (!GameLocator.IsGameDir(g)) g = Lml.GameFromManagerIni(lmlManager);
                 if (!GameLocator.IsGameDir(g)) g = settings.GameDir;
                 if (!GameLocator.IsGameDir(g)) { var c = GameLocator.Candidates(); g = c.FirstOrDefault(); }
                 if (!GameLocator.IsGameDir(g)) { OpenSettings(); g = settings.GameDir; }
+                Diag.Step("game folder: " + g);
                 if (GameLocator.IsGameDir(g)) { settings.GameDir = g; settings.Save(); LoadGame(); }
+                if (previousFreeze != null)
+                    ShowBanner("Sage stopped responding last time. Where it got stuck was saved to " + Path.GetFileName(previousFreeze) + " — please attach it to a bug report.",
+                        new[] { Tuple.Create("Open folder", (Action)(() => OpenPath(dataDir))), Tuple.Create("Report on GitHub", (Action)(() => SettingsDialog.Open("https://github.com/rams95blue/LMLSage/issues/new"))) });
             };
             FormClosing += (s, e) =>
             {
@@ -375,17 +384,20 @@ namespace LmlSage
                 if (r == DialogResult.Yes) SettingsDialog.Open(Lml.DownloadUrl);
                 else if (r == DialogResult.No) { OpenSettings(); return; }
             }
+            Diag.Step("LoadGame: " + settings.GameDir);
             lmlManager = Lml.FindManager(settings.GameDir, settings.LmlManagerExe);
-            var lmlCands = Lml.FindLmlDirs(settings.GameDir, settings.LmlDirOverride);
+            var lmlCands = Lml.FindLmlDirs(settings.GameDir, settings.LmlDirOverride); Diag.Step("lml folders found: " + lmlCands.Count);
             var pick = lmlCands.FirstOrDefault();
             foreach (var c in lmlCands) Log("lml candidate: " + c.Dir + " — " + c.Why + ", " + c.Mods + " mod folder(s), score " + c.Score + (c.IsLoadedByLml ? " (the one LML loads)" : ""));
             store = new LmlStore(settings.GameDir, pick != null ? pick.Dir : null);
             try { store.Load(); }
             catch (Exception ex) { MessageBox.Show(this, "Could not read the lml folder:\n" + ex.Message, "Sage"); return; }
+            Diag.Step("mods.xml read: " + store.Mods.Count + " mods");
             dirty = false; pendingChanges.Clear(); ResetHistory(); UpdateTitle();
-            bisect = backups != null ? Bisect.Load(Bisect.PathFor(backups.Root)) : null; UpdateBisectBar();
-            plugins = Plugins.Scan(store.GameDir); FillPlugins();
-            gameBuild = Updates.GameBuild(store.GameDir, null);
+            try { bisect = backups != null ? Bisect.Load(Bisect.PathFor(backups.Root)) : null; } catch (Exception ex) { bisect = null; Log("Culprit-finder state couldn't be read and was ignored: " + ex.Message); }
+            UpdateBisectBar();
+            plugins = Plugins.Scan(store.GameDir); Diag.Step("plugins listed: " + plugins.Count); FillPlugins();
+            gameBuild = Updates.GameBuild(store.GameDir, null); Diag.Step("game build " + gameBuild);
             if (backups != null)
             {
                 DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen);
@@ -414,7 +426,7 @@ namespace LmlSage
             foreach (var w in store.LoadWarnings) Log("  ! " + w);
             if (store.Mods.Any(m => m.NewlyDiscovered)) Log("  " + store.Mods.Count(m => m.NewlyDiscovered) + " installed mod(s) are not in mods.xml yet; LML's Mod Manager adds them when you open it.");
             rules = new List<OrderRule>();
-            FillMods(); Analyze();
+            FillMods(); Diag.Step("mod list filled"); Analyze();
             stRight.Text = settings.GameDir;
         }
 
@@ -430,12 +442,13 @@ namespace LmlSage
             if (analyzing) { reanalyzeQueued = true; return; }
             analyzing = true; stLeft.Text = "Analyzing…";
             var snapshot = store.Frozen();
-            Task.Factory.StartNew(() => Analyzer.Run(snapshot, msg => BeginInvoke(new Action(() => stMid.Text = msg))))
+            Diag.Step("analysis started");
+            Task.Factory.StartNew(() => Analyzer.Run(snapshot, msg => { Diag.Step("analysis: " + msg); BeginInvoke(new Action(() => stMid.Text = msg)); }))
                 .ContinueWith(t =>
                 {
                     analyzing = false;
                     if (t.Exception != null) { Log("Analysis failed: " + t.Exception.GetBaseException()); stLeft.Text = "Analysis failed"; return; }
-                    analysis = t.Result;
+                    analysis = t.Result; Diag.Step("analysis done: " + analysis.Findings.Count + " findings");
                     Advisor.GameDir = store.GameDir;
                     rules = Advisor.Consolidate(rules.Concat(Advisor.BuiltinRules(analysis).Where(b => !rules.Any(r => r.Id == b.Id))));
                     ApplyDecisions();
@@ -1301,7 +1314,7 @@ namespace LmlSage
         List<PluginInfo> plugins = new List<PluginInfo>();
         bool autoChecksDone, updateCheckRunning, pluginsConfirmed;
         readonly List<Finding> sessionFindings = new List<Finding>();
-        TabPage tpPlugins; ListView lvPlugins; bool fillingPlugins;
+        TabPage tpPlugins; ListView lvPlugins; bool fillingPlugins; DateTime pluginInput = DateTime.MinValue;
 
         IEnumerable<int> NexusIdsOf(ModEntry m)
         {
@@ -1432,9 +1445,10 @@ namespace LmlSage
             updateCheckRunning = true;
             web.NexusApiKey = settings.NexusKey; web.CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(12, settings.CacheHours)));
             var mods = store.Mods.ToList();
+            var ids = mods.ToDictionary(m => m, m => NexusIdOf(m));   // read memory on this thread; the check runs in the background
             Log("Checking " + linked + " linked mod(s) for updates on Nexus…");
             int checkedCount = 0; string error = null;
-            Task.Factory.StartNew(() => Updates.CheckMods(mods, NexusIdOf, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
+            Task.Factory.StartNew(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
                 .ContinueWith(t =>
                 {
                     updateCheckRunning = false;
@@ -1539,7 +1553,7 @@ namespace LmlSage
         {
             if (store == null) return;
             SharedSetup theirs;
-            using (var d = new OpenFileDialog { Filter = "Sage setup (*.sage;*.json)|*.sage;*.json" })
+            using (var d = new OpenFileDialog { Filter = "Sage setup (*.sage;*.lmlsage;*.json)|*.sage;*.lmlsage;*.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try { theirs = SetupShare.Load(d.FileName); } catch (Exception ex) { MessageBox.Show(this, "Couldn't open it: " + ex.Message, "Compare setups"); return; }
@@ -1634,9 +1648,11 @@ namespace LmlSage
             lvPlugins = new ListView { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, MultiSelect = true, FullRowSelect = true };
             Theme.DarkList(lvPlugins);
             lvPlugins.Columns.Add("Plugin", 260); lvPlugins.Columns.Add("Where", 90); lvPlugins.Columns.Add("Version", 110); lvPlugins.Columns.Add("Size", 80, HorizontalAlignment.Right); lvPlugins.Columns.Add("Notes", 300);
+            lvPlugins.MouseDown += (s, e) => pluginInput = DateTime.Now; lvPlugins.KeyDown += (s, e) => pluginInput = DateTime.Now;
             lvPlugins.ItemCheck += (s, e) =>
             {
-                if (fillingPlugins) return;
+                // Windows re-sends check states when the list's handle is (re)created: act only on a real click or key press
+                if (fillingPlugins || (DateTime.Now - pluginInput).TotalSeconds > 2) return;
                 var p = lvPlugins.Items[e.Index].Tag as PluginInfo; if (p == null) return;
                 bool want = e.NewValue == CheckState.Checked;
                 if (p.Core) { e.NewValue = CheckState.Checked; return; }

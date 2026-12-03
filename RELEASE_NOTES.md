@@ -14,7 +14,13 @@
   - ScriptHookRDR2 made for a different game build, and .NET scripts without ScriptHookRDR2DotNet
 
   Fixes include changing a hotkey or switching a feature off in the script's INI (a backup is kept first), or turning the plugin off.
-- **Skins on a click.** Click the Sage box in the toolbar to switch skins in place, with no restart. The owl hoots: the sound is synthesised on the spot, with no sound files, and is a little different each time (an 8-bit hoot in Underground, a canyon echo in Frontier). Right-click for the list of skins or to turn the hoot off. New skins: **Frontier** (saddle leather), **Underground** (hackscene) and **High Contrast**.
+- **Skins on a click.** Click the Sage box in the toolbar to switch skins in place, with no restart. The owl hoots a great horned owl's "hoo — h'hoo-hoo — hooo". The sound is synthesised on the spot, with no sound files, and is a little different each time (an 8-bit hoot in Underground, a canyon echo in Frontier). Right-click for the list of skins or to turn the hoot off. New skins: **Frontier** (saddle leather), **Underground** (hackscene) and **High Contrast**.
+- **Start-up fixes.**
+  - Reading ASI plugins is now strictly bounded. A packed or damaged plugin could make Sage hang while analysing.
+  - Plugin checkboxes only react to real clicks.
+  - Data saved by 0.1 and pre-release builds loads safely: old settings, Advisor memory, culprit-finder and known-good files, plugins in the old `LMLSage_disabled_plugins` folder, and `.lmlsage` setup files.
+  - Every launch writes `SageData\startup.log`. If the window stops responding for 20 s, `SageData\freeze.log` records where it got stuck, and Sage offers it for a bug report next time.
+- **The owl in colour everywhere:** a deep brown horned owl with amber eyes in the app, the icon, the themed owls and the Nexus art. New minimalist wordmark and a new header.
 - **Merge duplicate XML files** (Troubleshoot menu, or from a finding). When several mods replace the same XML/meta file, Sage combines them value by value:
   - it starts from the copy the game uses now
   - adds the entries only the other mods have

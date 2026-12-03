@@ -345,7 +345,7 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 
 **Click the blue Sage box** in the toolbar to switch to the next skin. It changes in place, with no restart and no lost work, and the owl hoots. **Right-click** it to pick any skin, or to turn the hoot off.
 
-The hoot is synthesised on the spot, with no sound file: a breathy "hoo hoo-HOOO" with a little vibrato and room echo, slightly different every time. Frontier hoots into a canyon, and Underground hoots in 8-bit.
+The hoot is synthesised on the spot, with no sound file: a great horned owl's deep "hoo — h'hoo-hoo — hooo — hooo", a round tone with a short woodland echo, slightly different every time. Frontier hoots into a canyon, and Underground hoots in 8-bit.
 
 All skins use a dark title bar and dark scrollbars on Windows 10/11.
 
@@ -361,7 +361,7 @@ Nothing in Sage is specific to one mod list. Every check is computed from the in
 `Sage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
 
 ## Files Sage creates
-In `SageData\` next to the exe: settings, backups, INI backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
+In `SageData\` next to the exe: `startup.log` (timed start-up steps) and, if the window ever stopped responding, `freeze_<date>.log` (where it got stuck: attach it to a bug report); settings, backups, INI backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
 
 Outside it, only when you ask:
 - `lml\Sage Merged - <file>`, a normal LML mod created by **Merge**

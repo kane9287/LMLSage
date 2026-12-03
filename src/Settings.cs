@@ -30,7 +30,9 @@ namespace LmlSage
         {
             var s = new Settings { File = Path.Combine(dataDir, "settings.ini") };
             if (!System.IO.File.Exists(s.File)) return s;
-            foreach (var line in System.IO.File.ReadAllLines(s.File))
+            string[] lines;
+            try { lines = System.IO.File.ReadAllLines(s.File); } catch { return s; }   // unreadable: start with defaults, never block start-up
+            foreach (var line in lines)
             {
                 int i = line.IndexOf('='); if (i <= 0) continue;
                 string k = line.Substring(0, i).Trim(), v = line.Substring(i + 1).Trim();

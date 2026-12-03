@@ -1,146 +1,130 @@
-[center][img]https://staticdelivery.nexusmods.com/mods/3024/images/12032/12032-1796173607-33249691.png[/img]
-
+[center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/sage_nexus_header_1920x550.png[/img]
 [size=6][b][color=#e9dfc8]Sage[/color] [color=#c8a96a]0.2[/color][/b][/size]
 [size=4][i][color=#c8a96a]Doctor · Advisor · Troubleshooter — a wise companion for Lenny's Mod Loader[/color][/i][/size]
 
-[size=3][url=https://github.com/rams95blue/LMLSage][b][color=#7fb2ff]» Source code on GitHub «[/color][/b][/url]   [color=#555555]|[/color]   [url=https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/][b][color=#7fb2ff]» Requires Lenny's Mod Loader «[/color][/b][/url][/size][/center]
+[size=3][url=https://github.com/rams95blue/LMLSage][b][color=#7fb2ff]» Source code on GitHub «[/color][/b][/url]  [color=#555555]|[/color] [size=3][url=https://github.com/rams95blue/LMLSage/releases/latest][b][color=#7fb2ff]» Download on GitHub «[/color][/b][/url]  [color=#555555]|[/color] [url=https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/][b][color=#7fb2ff]» Requires Lenny's Mod Loader «[/color][/b][/url][/size][/size][/center]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ What is it? ✦[/color][/b][/size][/center]
+[center][size=3][size=5][b][color=#e9dfc8]✦ What is it? ✦[/color][/b][/size][/size][/center]
 
-[quote]LML's own Mod Manager installs and orders your mods. [b]Sage[/b] reads the same setup and tells you [b]what is actually going on[/b].[/quote]
+[quote][size=3]LML's own Mod Manager installs and orders your mods. [b]Sage[/b] reads the same setup and tells you [b]what is actually going on[/b].[/size][/quote]
 [list]
-[*]which mod's copy of every game file the game [b]really[/b] uses[/*]
-[*]which mods silently cancel each other out[/*]
-[*]why your lighting or weather [i]sometimes[/i] looks wrong[/*]
-[*]what the mod authors (and other players) say about load order[/*]
-[*]which setups will [b]crash the game[/b] before you even launch it[/*]
+[*][size=3]which mod's copy of every game file the game [b]really[/b] uses[/size][/*]
+[*][size=3]which mods silently cancel each other out[/size][/*]
+[*][size=3]why your lighting or weather [i]sometimes[/i] looks wrong[/size][/*]
+[*][size=3]what the mod authors (and other players) say about load order[/size][/*]
 [/list]
-It works with any LML setup, from a handful of mods to hundreds. When something looks or behaves wrong in-game — flickering lighting, invisible clothing, a weapon that won't spawn, a crash — Sage helps you find which mod, or which combination of mods, is responsible.
+[size=3]It works with any LML setup, from a handful of mods to hundreds. When something looks or behaves wrong in-game — flickering lighting, invisible clothing, a weapon that won't spawn, a crash — Sage helps you find which mod, or which combination of mods, is responsible.
 
-[color=#8fbf7f][b]✔ Safe by design:[/b][/color] Sage doesn't include, patch or modify any LML file. It only reads your setup, and writes [i]lml\mods.xml[/i] when you press [b]Apply[/b] (with a verified backup first).
+[color=#8fbf7f][b]✔ Safe by design:[/b][/color] Sage doesn't include, patch or modify any LML file. It only reads your setup, and writes [i]lml\mods.xml[/i] when you press [b]Apply[/b] (with a verified backup first).[/size]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ Features ✦[/color][/b][/size][/center]
-
+[center][size=3][size=5][b][color=#e9dfc8]✦ Features ✦[/color][/b][/size][/size][/center]
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_doctor.png[/img]
-[size=4][b][color=#d0574d]Doctor[/color][/b][/size] — [i]a health check of your whole setup[/i]
+[size=4][b][color=#d0574d]Doctor[/color][/b][/size] — [i]a health check of your whole setup[/i][/size]
 [list]
-[*]Follows LML's real rules (folder replacements, streamed assets by hash, data files, resource groups) to work out the [b]winning copy of every file[/b], not just files with the same name.[/*]
-[*][b]Graphics stack:[/b] spots when lighting (visualsettings.dat, timecycle mods) and per-weather timecycles (w_*.xml) come from different mods — the classic cause of flicker, wrong exposure or broken skies in only some weathers. Offers a one-click [i]"make this pack the only lighting source"[/i].[/*]
-[*]Mods that have [b]no effect[/b] at all (everything they ship is overridden), mods that are only partly applied, and patches loaded above the mod they patch.[/*]
-[*]Reads [b]ModManager.log, vfs.log, ScriptHook and crash logs[/b]: pool crashes (gameconfig), "crash prevented" asset hashes mapped back to the mod, build mismatches.[/*]
-[*][b]Missing files explained:[/b] options you removed on purpose are marked harmless ([i]"trimmed"[/i]). Only files a mod relies on (asset manifests, graphics files) are flagged.[/*]
-[*][color=#ff5a4a][b]Crash quirks:[/b][/color] two or more active [b]gameconfig.xml[/b] files are flagged as [b]critical[/b] — that's the infamous [i]"Unknown error: FFFFFFFF"[/i] start-up crash. Also: a gameconfig written for another game build, the same ASI plugin in two folders, paths too long for Windows, a read-only mods.xml.[/*]
-[*][b]Texture memory:[/b] how much replacement texture data each mod streams, with a warning for packs big enough to cause stutter or VRAM crashes.[/*]
-[*]Every finding has a plain-language explanation, a suggested fix, and [b]clickable mod names[/b] that open a mod card.[/*]
+[*][size=3]Follows LML's real rules (folder replacements, streamed assets by hash, data files, resource groups) to work out the [b]winning copy of every file[/b], not just files with the same name.[/size][/*]
+[*][size=3][b]Graphics stack:[/b] spots when lighting (visualsettings.dat, timecycle mods) and per-weather timecycles (w_*.xml) come from different mods — the classic cause of flicker, wrong exposure or broken skies in only some weathers. Offers a one-click [i]"make this pack the only lighting source"[/i].[/size][/*]
+[*][size=3]Mods that have [b]no effect[/b] at all (everything they ship is overridden), mods that are only partly applied, and patches loaded above the mod they patch.[/size][/*]
+[*][size=3]Reads [b]ModManager.log, vfs.log, ScriptHook and crash logs[/b]: pool crashes (gameconfig), "crash prevented" asset hashes mapped back to the mod, build mismatches.[/size][/*]
+[*][size=3][b]Missing files explained:[/b] options you removed on purpose are marked harmless ([i]"trimmed"[/i]). Only files a mod relies on (asset manifests, graphics files) are flagged.[/size][/*]
+[*][size=3][b]Crash quirks:[/b] two or more active [b]gameconfig.xml[/b] files are flagged as [b]critical[/b] — the infamous [i]"Unknown error: FFFFFFFF"[/i] start-up crash. Also a gameconfig made for another game build, paths too long for Windows and a read-only mods.xml.[/size][/*]
+[*][size=3][b]Merge duplicate XML files:[/b] when several mods replace the same XML/meta file, Sage combines them entry by entry (larger pool sizes for gameconfig.xml) into a small mod of its own, showing every decision first.[/size][/*]
+[*][size=3][b]Texture memory:[/b] how much replacement texture data each mod streams, with a warning for packs big enough to cause stutter or VRAM crashes.[/size][/*]
+[*][size=3]Every finding has a plain-language explanation, a suggested fix, and [b]clickable mod names[/b] that open a mod card.[/size][/*]
 [/list]
-[center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/01_doctor_modcard.png[/img]
-[size=2][i]The Doctor: findings, a plain-language explanation and a mod card[/i][/size][/center]
-
-[img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_conflicts.png[/img]
-[size=4][b][color=#e07b4a]Merge duplicate XML files[/color][/b][/size] [color=#c8a96a][b]NEW[/b][/color] — [i]keep both mods' changes[/i]
-[list]
-[*]When several mods replace the same XML/meta file, only the bottom one counts. Sage combines them [b]entry by entry[/b]: it starts from the copy the game uses, adds what only the others have and, for gameconfig.xml, keeps the [b]larger pool sizes[/b].[/*]
-[*]Every decision is shown before anything is written. The result is a small mod of its own at the bottom of the list; your original mods stay untouched unless you choose to turn their copy off.[/*]
-[*]Two or more gameconfigs? [b]One click[/b] from the critical warning to a single merged file.[/*]
-[/list]
-[center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/12_merge_gameconfig.png[/img]
-[size=2][i]Merging gameconfig.xml files: larger pools kept, every decision listed[/i][/size][/center]
-
+[center][size=3][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/01_doctor_modcard.png[/img]
+[size=2][i]The Doctor: findings, a plain-language explanation and a mod card[/i][/size][/size][/center]
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_advisor.png[/img]
-[size=4][b][color=#8a80d8]Advisor[/color][/b][/size] — [i]load-order advice that knows your mod list[/i]
+[size=4][b][color=#8a80d8]Advisor[/color][/b][/size] — [i]load-order advice that knows your mod list[/i][/size]
 [list]
-[*]Reads mod readmes, Nexus descriptions, per-file notes, comments and linked forum threads, then turns sentences like [i]"load below X"[/i], [i]"patch for X"[/i], [i]"requires X"[/i] or [i]"tick the overwrite box"[/i] into rules for [b]your[/b] list.[/*]
-[*]Looks up mods without a link on Nexus by name and author.[/*]
-[*]Weighs the evidence: authors count strongly, and several users agreeing count more than one. Opposite claims are marked as [color=#e0a040]disputed[/color].[/*]
-[*]Shows which rules your current order breaks. [color=#c8a96a][b]NEW[/b][/color] [b]Sort[/b] button: one click orders your list by the most trustworthy rules, with every move previewed and explained.[/*]
-[*][color=#c8a96a][b]NEW[/b][/color] [b]Shared rule list[/b] on [url=https://github.com/rams95blue/LMLSage/blob/main/rules/lml-rules.json]GitHub[/url], quoting authors' own pages. Sage downloads it at start-up (a copy is built in for offline use). Spotted a rule? Press [b]Share rule…[/b] to suggest it.[/*]
-[*][color=#c8a96a][b]NEW[/b][/color] [b]Update alerts:[/b] newer versions of your mods (with an API key), of Sage itself, and a reminder after a game patch.[/*]
-[*]Optional free [b]Nexus API key[/b]: uses the official API, so pages aren't blocked.[/*]
+[*][size=3]Reads mod readmes, Nexus descriptions, per-file notes, comments and linked forum threads, then turns sentences like [i]"load below X"[/i], [i]"patch for X"[/i], [i]"requires X"[/i] or [i]"tick the overwrite box"[/i] into rules for [b]your[/b] list.[/size][/*]
+[*][size=3]Weighs the evidence: authors count strongly, and several users agreeing count more than one. Opposite claims are marked as [color=#e0a040]disputed[/color].[/size][/*]
+[*][size=3]Shows which rules your current order breaks. The [b]Sort[/b] button orders your list by the most trustworthy rules, with every move previewed and explained.[/size][/*]
+[*][size=3][b]Shared rule list[/b] on [url=https://github.com/rams95blue/LMLSage/blob/main/rules/lml-rules.json]GitHub[/url], quoting authors' own pages. Spotted a rule? Press [b]Share rule…[/b] to suggest it.[/size][/*]
+[*][size=3][b]Update alerts:[/b] newer versions of your mods (with an API key), of Sage itself, and a reminder after a game patch.[/size][/*]
+[*][size=3]Optional free [b]Nexus API key[/b]: uses the official API, so pages aren't blocked.[/size][/*]
 [/list]
-
-[img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_troubleshoot.png[/img]
-[size=4][b][color=#c8955a]Troubleshoot[/color][/b][/size] — [i]track a bug down to the mod behind it[/i]
-[list]
-[*][b]Find the culprit:[/b] a guided binary search for any kind of bug. Sage turns off half the suspects, you play, you say whether the bug is still there, and it halves them again. About 6 rounds narrow 60 mods down to one. Patches stay with their base mod. You choose the suspects: all enabled mods, the mods you select, or whole [b]categories[/b] (Visuals for lighting glitches, Weapons for weapon bugs, Player for outfit problems, Audio, Maps…).[/*]
-[*][b]Known good:[/b] mark the setup when the game runs well. Later Sage lists everything that changed since then, graphics first.[/*]
-[*][b]Which mod provides this file?[/b] Search any game file and see who wins it.[/*]
-[*][color=#c8a96a][b]NEW[/b][/color] [b]Share my setup:[/b] export a .sage file (your folder paths hidden) or forum-ready text, and [b]compare[/b] with someone else's setup — missing mods, version and order differences, and "use their order".[/*]
-[/list]
-[center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/09_culprit_round.png[/img]
-[size=2][i]Find the culprit, round 1: half the suspects are off — play, then answer[/i][/size][/center]
-
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_plugins.png[/img]
-[size=4][b][color=#d8c060]Plugins[/color][/b][/size] [color=#c8a96a][b]NEW[/b][/color] — [i]your ASI plugins, under control[/i]
+[size=4][b][color=#AD3EDE]Plugins[/color][/b][/size] — [i]ASI plugins troubleshoot feature[/i][/size]
 [list]
-[*]Every .asi the loader will load (game folder, scripts, plugins) with version and date. LML's vfs.asi is locked.[/*]
-[*]Turn plugins off and on safely: files are moved to a holding folder, never deleted. The culprit finder can suspect plugins too.[/*]
-[*][b]Script conflicts:[/b] Sage reads each .asi and .NET script (without running it) to see which game functions it calls. Two scripts that both control the [b]weather, time of day, screen filters, population[/b], wanted level, HUD, camera or player model are flagged, because they keep overwriting each other.[/*]
-[*][b]Hotkey clashes:[/b] the same key in two scripts' INI files, even when written differently (F5 vs 0x74). One click picks a free key.[/*]
-[*][b]Plugins that can never load:[/b] 32-bit builds, missing DLLs or Visual C++ runtime, a ScriptHookRDR2 that's too old or made for another game build.[/*]
-[*]Fixes switch the feature off in the script's INI, or change its hotkey. A backup is kept first.[/*]
+[*][size=3]Automatically detects installed ASI plugins.[/size][/*]
+[*][size=3]Enable or disable plugins without deleting files.[/size][/*]
+[*][size=3]Detects duplicate plugins and conflicting versions.[/size][/*]
+[*][size=3]Identifies potential script conflicts through native function analysis.[/size][/*]
+[*][size=3]Detects conflicting hotkeys and allows direct reassignment.[/size][/*]
+[*][size=3]Identifies missing dependencies and ScriptHookRDR2 compatibility issues.[/size][/*]
+[*][size=3]Allows individual script features to be disabled through INI configuration.[/size][/*]
+[*][size=3]Automatically backs up modified configuration files.[/size][/*]
 [/list]
-
+[size=3]
+[img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_troubleshoot.png[/img]
+[size=4][b][color=#c8955a]Troubleshoot[/color][/b][/size] — [i]track a bug down to the mod behind it[/i][/size]
+[list]
+[*][size=3][b]Find the culprit:[/b] a guided binary search for any kind of bug. Sage turns off half the suspects, you play, you say whether the bug is still there, and it halves them again. About 6 rounds narrow 60 mods down to one. Patches stay with their base mod. You choose the suspects: all enabled mods, the mods you select, or whole [b]categories[/b] (Visuals for lighting glitches, Weapons for weapon bugs, Player for outfit problems, Audio, Maps…).[/size][/*]
+[*][size=3][b]Known good:[/b] mark the setup when the game runs well. Later Sage lists everything that changed since then, graphics first.[/size][/*]
+[*][size=3][b]Which mod provides this file?[/b] Search any game file and see who wins it.[/size][/*]
+[*][size=3][b]Share my setup:[/b] export a .sage file (your folder paths hidden) or forum-ready text, and [b]compare[/b] with someone else's setup.[/size][/*]
+[/list]
+[center][size=3][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/docs/screenshots/09_culprit_round.png[/img]
+[size=2][i]Find the culprit, round 1: half the suspects are off — play, then answer[/i][/size][/size][/center]
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_details.png[/img]
-[size=4][b][color=#6f9fd8]Load order editing[/color][/b][/size]
+[size=4][b][color=#6f9fd8]Load order editing[/color][/b][/size][/size]
 [list]
-[*]Multi-select and move with buttons, [b]Ctrl+↑/↓[/b], [b]Ctrl+Shift+↑/↓[/b] (top/bottom), drag and drop, or "move to position #".[/*]
-[*]Undo/redo, a marker on every changed row, Revert. Nothing is written until you press [b]Apply[/b].[/*]
+[*][size=3]Multi-select and move with buttons, [b]Ctrl+↑/↓[/b], [b]Ctrl+Shift+↑/↓[/b] (top/bottom), drag and drop, or "move to position #".[/size][/*]
+[*][size=3]Undo/redo, a marker on every changed row, Revert. Nothing is written until you press [b]Apply[/b].[/size][/*]
 [/list]
-
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_backups.png[/img]
-[size=4][b][color=#7fbf6f]Backups you can trust[/color][/b][/size]
+[size=4][b][color=#7fbf6f]Backups you can trust[/color][/b][/size][/size]
 [list]
-[*]Your original mods.xml is [b]pinned[/b] and can't be deleted from Sage.[/*]
-[*]A backup is made before every apply and every external change. Snapshots include every install.xml.[/*]
-[*]Everything is [b]SHA-256 verified[/b]. Restores make a safety snapshot first.[/*]
+[*][size=3]Your original mods.xml is [b]pinned[/b] and can't be deleted from Sage.[/size][/*]
+[*][size=3]A backup is made before every apply and every external change. Snapshots include every install.xml.[/size][/*]
+[*][size=3]Everything is [b]SHA-256 verified[/b]. Restores make a safety snapshot first.[/size][/*]
 [/list]
-
+[size=3]
 [img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_graphics.png[/img]
 [size=4][b][color=#5fb0a8]Looks[/color][/b][/size]
-Retro Windows 7 Classic dark by default, plus Aero, Flat, an LML-style skin, [b]Frontier[/b] (saddle leather), [b]Underground[/b] (black-and-phosphor hackscene) and [b]High Contrast[/b]. A themed owl for every part of the app. [color=#c8a96a][b]NEW[/b][/color] Click the Sage box to switch skins on the fly, and the owl hoots at you. Every hoot is synthesised on the spot; Underground's is 8-bit.
+Retro Windows 7 Classic dark by default, plus Aero, Flat, an LML-style skin, [b]Frontier[/b] (saddle leather), [b]Underground[/b] (hackscene) and [b]High Contrast[/b]. A themed owl for every part of the app. Click the Sage box to switch skins on the fly, and the owl hoots at you (every hoot is synthesised on the spot; Underground's is 8-bit).[/size]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ Requirements ✦[/color][/b][/size][/center]
+[center][size=3][size=5][b][color=#e9dfc8]✦ Requirements ✦[/color][/b][/size][/size][/center]
 [list]
-[*]Red Dead Redemption 2 (PC)[/*]
-[*][url=https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/]Lenny's Mod Loader[/url]: the four latest releases are supported ([b]0.5.7872 → 0.6 beta 11[/b]), plus the community vfs.asi rewrite.[/*]
-[*]Windows 10/11 with .NET Framework 4.8 (already included in Windows 10 1903+ and Windows 11)[/*]
+[*][size=3]Red Dead Redemption 2 (PC)[/size][/*]
+[*][size=3][url=https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/]Lenny's Mod Loader[/url]: the four latest releases are supported ([b]0.5.7872 → 0.6 beta 11[/b]), plus the community vfs.asi rewrite.[/size][/*]
+[*][size=3]Windows 10/11 with .NET Framework 4.8 (already included in Windows 10 1903+ and Windows 11)[/size][/*]
 [/list]
 
-[center][size=5][b][color=#e9dfc8]✦ Installation ✦[/color][/b][/size][/center]
+[center][size=3][size=5][b][color=#e9dfc8]✦ Installation ✦[/color][/b][/size][/size][/center]
 [list=1]
-[*]Extract [b]Sage.exe[/b] anywhere you like. It doesn't need to be in the game folder, but it's recommended to put it next to LML's own mod manager ([i]ModManager.UI.exe[/i]).[/*]
-[*]Run it. It finds your game (Steam, Epic, the Windows registry, or LML's own settings). If it can't, point it to any folder inside the game folder.[/*]
-[*]Close LML's Mod Manager before pressing [b]Apply[/b] in Sage. Both programs write the same mods.xml.[/*]
+[*][size=3]Extract [b]Sage.exe[/b] anywhere you like. It doesn't need to be in the game folder, but it's recommended to put it next to LML's own mod manager ([i]ModManager.UI.exe[/i]).[/size][/*]
+[*][size=3]Run it. It finds your game (Steam, Epic, the Windows registry, or LML's own settings). If it can't, point it to any folder inside the game folder.[/size][/*]
+[*][size=3]Close LML's Mod Manager before pressing [b]Apply[/b] in Sage. Both programs write the same mods.xml.[/size][/*]
 [/list]
-Sage keeps its settings and backups in a [i]SageData[/i] folder next to the exe. To uninstall, delete the exe and that folder.
+[size=3]Sage keeps its settings and backups in a [i]SageData[/i] folder next to the exe. To uninstall, delete the exe and that folder.
 
-[size=3][b][color=#e9dfc8]Optional: Nexus API key[/color][/b][/size] [i](recommended for the Advisor)[/i]
-nexusmods.com → your account → [b]API Keys[/b] → Personal API Key → paste it in Sage → Settings. It's stored encrypted for your Windows account and only used to read public mod pages.
+[size=3][b][color=#e9dfc8]Optional: Nexus API key[/color][/b][/size] [i](recommended for the Advisor and update alerts)[/i]
+nexusmods.com → your account → [b]API Keys[/b] → Personal API Key → paste it in Sage → Settings. It's stored encrypted for your Windows account and only used to read public mod pages.[/size]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ FAQ ✦[/color][/b][/size][/center]
-
+[center][size=3][size=5][b][color=#e9dfc8]✦ FAQ ✦[/color][/b][/size][/size][/center]
+[size=3]
 [b][color=#c8a96a]Does it replace LML's Mod Manager?[/color][/b]
 No. Install, update and remove mods with LML's manager. Sage notices when it saves and re-checks everything.
 
 [b][color=#c8a96a]Will it change my game files?[/color][/b]
-Only lml\mods.xml, and only when you press Apply or run "Find the culprit". Everything else happens only when you click it: the optional "exclude file" fix comments out one entry in a mod's install.xml and keeps a backup, Merge creates a new mod folder, and turning a plugin off moves it to a holding folder. Your original mods.xml is always kept.
+Only lml\mods.xml, and only when you press Apply or run "Find the culprit". Everything else happens only when you click it: "exclude file" comments out one entry in a mod's install.xml, Merge creates a new mod folder, turning a plugin off moves it to a holding folder, and a hotkey or feature fix edits one value in a script's INI. A backup is kept every time, and your original mods.xml is always kept.
 
 [b][color=#c8a96a]My game says "Unknown error: FFFFFFFF" at start-up?[/color][/b]
 The most common cause is two or more gameconfig.xml files installed at once (usually by different mods). Sage flags it as critical. Use [b]Merge[/b] to combine them (keeping the larger pool sizes), or keep only one.
-
-[b][color=#c8a96a]My weather/time mod stopped working after installing another script?[/color][/b]
-Two scripts are probably fighting over it. Look for a Plugins finding saying both control the weather or the time; Sage offers to switch the feature off in one of them.
-
-[b][color=#c8a96a]Is the download safe?[/color][/b]
-Every release is built from the public source by GitHub Actions after the tests pass, and comes with SHA256SUMS.txt. [b]More → About[/b] shows the SHA-256 of the exe you're running; compare it with [i]certutil -hashfile Sage.exe SHA256[/i].
 
 [b][color=#c8a96a]Some mods show "trimmed"?[/color][/b]
 Their install.xml lists options you deleted, which many mods tell you to do. LML skips them; that's harmless.
@@ -149,20 +133,20 @@ Their install.xml lists options you deleted, which many mods tell you to do. LML
 Many authors don't give load-order instructions, and Nexus often blocks page reads without an API key. After each run the Advisor tells you exactly what it could and couldn't read.
 
 [b][color=#c8a96a]Is it open source? Can I build it myself?[/color][/b]
-Yes — the full source, build scripts and art are on [url=https://github.com/rams95blue/LMLSage]GitHub[/url]. It's a single C# WinForms exe for .NET Framework 4.8: run [i]build.cmd[/i] on Windows (needs the .NET SDK or Visual Studio).
+Yes — the full source, build scripts and art are on [url=https://github.com/rams95blue/LMLSage]GitHub[/url]. It's a single C# WinForms exe for .NET Framework 4.8: run [i]build.cmd[/i] on Windows (needs the .NET SDK or Visual Studio).[/size]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ About this release ✦[/color][/b][/size][/center]
-0.2 adds crash-quirk checks (gameconfig FFFFFFFF), XML merging, Sort, the shared rule list, update alerts, setup sharing, the Plugins tab and texture memory estimates. See the [url=https://github.com/rams95blue/LMLSage/blob/main/CHANGELOG.md]changelog[/url]. Please report false alarms or wrong advice in the comments or as a [url=https://github.com/rams95blue/LMLSage/issues]GitHub issue[/url], together with your Doctor report ([b]More → Export report[/b]). Every LML setup is different, and those reports are how the checks get better.
+[center][size=3][size=5][b][color=#e9dfc8]✦ About this release ✦[/color][/b][/size][/size][/center]
+[size=3]0.2 adds crash-quirk checks (gameconfig FFFFFFFF), XML merging, Sort, the shared rule list, update alerts, setup sharing, the Plugins tab with script-conflict checks, texture memory estimates and new skins. See the [url=https://github.com/rams95blue/LMLSage/blob/main/CHANGELOG.md]changelog[/url]. Please report false alarms or wrong advice in the comments or as a [url=https://github.com/rams95blue/LMLSage/issues]GitHub issue[/url], together with your Doctor report ([b]More → Export report[/b]). Every LML setup is different, and those reports are how the checks get better.[/size]
 
 [line]
 
-[center][size=5][b][color=#e9dfc8]✦ Credits ✦[/color][/b][/size][/center]
+[center][size=3][size=5][b][color=#e9dfc8]✦ Credits ✦[/color][/b][/size][/size][/center]
 [list]
-[*]The author of [b]Lenny's Mod Loader[/b]. Sage is an independent addon and isn't affiliated with or endorsed by LML's author.[/*]
-[*]Every mod author whose readme told us where their mod belongs.[/*]
-[*]alloc8or's [url=https://github.com/alloc8or/rdr3-nativedb-data]RDR3 native database[/url], for native names.[/*]
+[*][size=3]The author of [b]Lenny's Mod Loader[/b]. Sage is an independent addon and isn't affiliated with or endorsed by LML's author.[/size][/*]
+[*][size=3]Every mod author whose readme told us where their mod belongs.[/size][/*]
+[*][size=3]alloc8or's [url=https://github.com/alloc8or/rdr3-nativedb-data]RDR3 native database[/url], for native function names.[/size][/*]
 [/list]
-[center][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_mark.png[/img]
-[i]Made by rams95[/i]  ·  [url=https://github.com/rams95blue/LMLSage]GitHub[/url][/center]
+[center][size=3][img]https://raw.githubusercontent.com/rams95blue/LMLSage/main/assets/owl_mark.png[/img]
+[i]Made by rams95[/i]  ·  [url=https://github.com/rams95blue/LMLSage]GitHub[/url][/size][/center]

@@ -4,9 +4,8 @@ using System.Text;
 
 namespace LmlSage
 {
-    /// The owl's "hoo hoo-HOOO", synthesised on the spot (no sound files): a soft, breathy tone with a little
-    /// vibrato and room echo. Each skin flavour has its own voice — a canyon echo for Frontier and an 8-bit
-    /// chiptune hoot for Underground.
+    /// The owl's call, synthesised on the spot (no sound files): a great horned owl's deep "hoo — h'hoo-hoo — hooo — hooo",
+    /// a round tone with a soft swell and a short woodland echo. Frontier hoots into a canyon; Underground hoots in 8-bit.
     public static class Hoot
     {
         const int Rate = 22050;
@@ -31,25 +30,27 @@ namespace LmlSage
         {
             var r = new Random(seed);
             bool hack = flavor == "hack", west = flavor == "western";
-            double pitch = (west ? 0.86 : 1.0) * (0.96 + r.NextDouble() * 0.08);
-            double f = 405 * pitch;
-            // "hoo  hoo-HOOOO", or now and then "hoo  hoo  hoo-HOOOO"
+            // A great horned owl: a deep, round, almost pure tone in a stuttered rhythm,
+            //   hoo — h'hoo-hoo — hooo — hooo
+            double f = (west ? 0.9 : 1.0) * (hack ? 1.6 : 1.0) * (300 + r.NextDouble() * 24);
             var notes = new System.Collections.Generic.List<Note>();
-            double t = 0.03;
-            int lead = r.Next(5) == 0 ? 2 : 1;
-            for (int i = 0; i < lead; i++) { notes.Add(new Note { Start = t, Len = 0.15, F0 = f * 0.97, F1 = f * 0.95, Amp = 0.62 }); t += 0.15 + 0.11; }
-            notes.Add(new Note { Start = t, Len = 0.12, F0 = f * 1.0, F1 = f * 1.02, Amp = 0.7 }); t += 0.12 + 0.04;
-            notes.Add(new Note { Start = t, Len = 0.62, F0 = f * 1.06, F1 = f * 0.94, Amp = 1.0 }); t += 0.62;
-            double total = t + (west ? 1.1 : hack ? 0.35 : 0.55);
+            double t = 0.04;
+            Action<double, double, double, double> add = (len, f0, f1, amp) => { notes.Add(new Note { Start = t, Len = len, F0 = f0, F1 = f1, Amp = amp }); };
+            add(0.34, f * 0.98, f * 0.95, 0.85); t += 0.34 + 0.30;
+            add(0.13, f * 1.00, f * 1.03, 0.75); t += 0.13 + 0.05;
+            add(0.17, f * 1.04, f * 1.00, 0.90); t += 0.17 + 0.30;
+            add(0.42, f * 1.00, f * 0.94, 1.00); t += 0.42 + 0.28;
+            if (r.Next(3) > 0) { add(0.40, f * 0.98, f * 0.92, 0.85); t += 0.40; }
+            double total = t + (west ? 1.2 : hack ? 0.35 : 0.8);
             int n = (int)(total * Rate);
             var y = new double[n];
 
             if (hack) Chip(y, notes, r); else Voice(y, notes, r);
 
-            // room: a soft echo (Frontier: a canyon)
-            if (west) { Echo(y, 0.19, 0.34); Echo(y, 0.37, 0.18); Echo(y, 0.045, 0.22); }
+            // place: woods at night (short diffuse tail); Frontier: a canyon
+            if (west) { Echo(y, 0.21, 0.32); Echo(y, 0.43, 0.17); Echo(y, 0.05, 0.2); }
             else if (hack) Echo(y, 0.125, 0.3);
-            else { Echo(y, 0.055, 0.26); Echo(y, 0.093, 0.16); Echo(y, 0.141, 0.1); }
+            else { Echo(y, 0.031, 0.22); Echo(y, 0.047, 0.18); Echo(y, 0.071, 0.14); Echo(y, 0.113, 0.1); Echo(y, 0.173, 0.07); }
 
             double hpIn = 0, hpOut = 0;                                                   // gentle high-pass: no DC, no rumble
             for (int i = 0; i < n; i++) { double v = y[i]; hpOut = 0.995 * (hpOut + v - hpIn); hpIn = v; y[i] = hpOut; }
@@ -65,37 +66,33 @@ namespace LmlSage
             return ToWav(pcm);
         }
 
-        /// A breathy owl voice: fundamental with a little of the 2nd and 3rd harmonic, pitch glide, vibrato,
-        /// a puff of air on each onset, and a gentle low-pass.
+        /// The owl's voice: nearly a pure tone (a touch of 2nd harmonic), swelling in softly and dying away,
+        /// a small upward scoop at the start of each note, a slow pitch sag, faint breath, and a strong low-pass.
         static void Voice(double[] y, System.Collections.Generic.List<Note> notes, Random r)
         {
-            double lp = 0, nlp1 = 0, nlp2 = 0;
+            double lp1 = 0, lp2 = 0, n1 = 0, n2 = 0;
             foreach (var nt in notes)
             {
-                int s0 = (int)(nt.Start * Rate), len = (int)(nt.Len * Rate), rel = (int)(0.16 * Rate);
-                double ph = 0, vibPh = r.NextDouble() * 6.28;
-                for (int i = -(int)(0.02 * Rate); i < len + rel; i++)
+                int s0 = (int)(nt.Start * Rate), len = (int)(nt.Len * Rate), rel = (int)(0.12 * Rate), att = (int)(Math.Min(0.07, nt.Len * 0.35) * Rate);
+                double ph = 0, vib = r.NextDouble() * 6.28;
+                for (int i = 0; i < len + rel; i++)
                 {
-                    int k = s0 + i; if (k < 0 || k >= y.Length) continue;
-                    double u = Math.Max(0, Math.Min(1, i / (double)len));
-                    double fr = nt.F0 + (nt.F1 - nt.F0) * (u * u * (3 - 2 * u));
-                    vibPh += 2 * Math.PI * 4.8 / Rate;
-                    fr *= 1 + 0.006 * Math.Sin(vibPh) * Math.Min(1, i / (0.12 * Rate));
+                    int k = s0 + i; if (k >= y.Length) break;
+                    double u = Math.Min(1, i / (double)len);
+                    double fr = nt.F0 + (nt.F1 - nt.F0) * u;
+                    fr *= 1 - 0.05 * Math.Exp(-i / (0.025 * Rate));                       // scoop up into the note
+                    vib += 2 * Math.PI * 5.5 / Rate; fr *= 1 + 0.004 * Math.Sin(vib);
                     ph += 2 * Math.PI * fr / Rate;
                     double env;
-                    if (i < 0) env = 0;
-                    else if (i < 0.05 * Rate) { double a = i / (0.05 * Rate); env = Math.Sin(a * Math.PI / 2); env *= env; }
-                    else if (i < len) env = 1 - 0.12 * (i - 0.05 * Rate) / len;
-                    else env = 0.88 * Math.Exp(-(i - len) / (0.045 * Rate));
-                    double tone = Math.Sin(ph) + 0.22 * Math.Sin(2 * ph + 0.4) + 0.05 * Math.Sin(3 * ph + 1.1);
-                    // breath: band-limited noise, strongest on the "h"
-                    double wn = r.NextDouble() * 2 - 1;
-                    nlp1 += (wn - nlp1) * 0.30; nlp2 += (nlp1 - nlp2) * 0.06;
-                    double breath = (nlp1 - nlp2) * (i < 0.05 * Rate ? 0.40 * (1 - Math.Max(0, i) / (0.05 * Rate)) + 0.04 : 0.04);
-                    double hEnv = i < 0 ? (i + 0.02 * Rate) / (0.02 * Rate) : 1;
-                    double v = (tone * env + breath * hEnv * Math.Max(env, i < 0 ? 1 : 0)) * nt.Amp;
-                    lp += (v - lp) * 0.38;
-                    y[k] += lp;
+                    if (i < att) { double a = i / (double)att; env = a * a * (3 - 2 * a); }
+                    else if (i < len) env = 1 - 0.25 * (i - att) / (double)Math.Max(1, len - att);
+                    else env = 0.75 * Math.Exp(-(i - len) / (0.035 * Rate));
+                    double tone = Math.Sin(ph) + 0.12 * Math.Sin(2 * ph + 0.3) + 0.02 * Math.Sin(3 * ph);
+                    double wn = r.NextDouble() * 2 - 1; n1 += (wn - n1) * 0.12; n2 += (n1 - n2) * 0.05;
+                    double breath = (n1 - n2) * (i < att ? 0.25 : 0.05);
+                    double v = (tone + breath) * env * nt.Amp;
+                    lp1 += (v - lp1) * 0.22; lp2 += (lp1 - lp2) * 0.35;                    // muffled, "through feathers"
+                    y[k] += lp2;
                 }
             }
         }

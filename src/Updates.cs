@@ -69,7 +69,8 @@ namespace LmlSage
         {
             var res = new List<ModUpdate>(); when = null; checkedCount = 0;
             if (!File.Exists(file)) return res;
-            foreach (var line in File.ReadAllLines(file, Encoding.UTF8))
+            string[] all; try { all = File.ReadAllLines(file, Encoding.UTF8); } catch { return res; }
+            foreach (var line in all)
             {
                 var p = line.Split('\t');
                 if (p[0] == "checked" && p.Length >= 3) { DateTime t; if (DateTime.TryParse(p[1], null, System.Globalization.DateTimeStyles.RoundtripKind, out t)) when = t; int.TryParse(p[2], out checkedCount); }

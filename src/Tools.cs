@@ -46,7 +46,8 @@ namespace LmlSage
         {
             if (!File.Exists(file)) return null;
             var k = new KnownGood();
-            foreach (var line in File.ReadAllLines(file, Encoding.UTF8))
+            string[] all; try { all = File.ReadAllLines(file, Encoding.UTF8); } catch { return null; }
+            foreach (var line in all)
             {
                 var p = line.Split('\t');
                 if (p[0] == "when" && p.Length > 1) DateTime.TryParse(p[1], null, System.Globalization.DateTimeStyles.RoundtripKind, out k.When);
@@ -147,7 +148,8 @@ namespace LmlSage
         {
             if (!File.Exists(file)) return null;
             var b = new Bisect();
-            foreach (var line in File.ReadAllLines(file, Encoding.UTF8))
+            string[] all; try { all = File.ReadAllLines(file, Encoding.UTF8); } catch { return null; }
+            foreach (var line in all)
             {
                 int t = line.IndexOf('\t'); if (t < 0) continue;
                 string k = line.Substring(0, t), v = line.Substring(t + 1);

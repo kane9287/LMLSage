@@ -456,7 +456,9 @@ namespace LmlSage
         {
             string g = a.Store.GameDir;
             if (string.IsNullOrEmpty(g) || !Directory.Exists(g)) return;
+            Diag.Step("reading script plugins");
             var files = AsiScan.ScanGame(g);
+            Diag.Step("script plugins read: " + files.Count);
             a.Scripts = files;
             if (files.Count == 0) return;
             var ok = files.Where(f => f.Valid).ToList();
@@ -464,7 +466,7 @@ namespace LmlSage
             a.Facts.Add(files.Count + " script plugins read" + (dotnet > 0 ? " (" + dotnet + " .NET)" : "") + "; " + ok.Count(f => f.Natives.Count > 0) + " control shared game state");
 
             // damaged or 32-bit files never load
-            foreach (var f in files.Where(f => !f.Valid && !f.Managed))
+            foreach (var f in files.Where(f => !f.Valid && !f.Managed && !f.Skipped))
                 Add(a, Severity.Medium, "Plugins", f.Name + " isn't a working plugin file",
                     f.RelPath + ": " + f.Error + ".\n\nThe ASI loader skips (or crashes on) files like this. It is usually an incomplete download, a file renamed to .asi, or a readme saved with the wrong extension.",
                     "Reinstall the plugin from its download, or turn it off.").Actions.Add(PluginOff(f));
@@ -511,6 +513,7 @@ namespace LmlSage
             // other DLLs a plugin can't start without
             foreach (var f in ok.Where(f => !f.Managed))
             {
+                if (f.Packed) continue;
                 var miss = AsiScan.MissingDlls(f, g).Where(d => !d.Equals("ScriptHookRDR2.dll", StringComparison.OrdinalIgnoreCase)).ToList();
                 if (miss.Count == 0) continue;
                 bool vc = miss.All(AsiScan.VcRuntime.Contains);
