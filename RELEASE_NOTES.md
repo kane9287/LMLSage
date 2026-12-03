@@ -16,6 +16,7 @@
   Fixes include changing a hotkey or switching a feature off in the script's INI (a backup is kept first), or turning the plugin off.
 - **Skins on a click.** Click the Sage box in the toolbar to switch skins in place, with no restart. The owl hoots a great horned owl's "hoo — h'hoo-hoo — hooo". The sound is synthesised on the spot, with no sound files, and is a little different each time (an 8-bit hoot in Underground, a canyon echo in Frontier). Right-click for the list of skins or to turn the hoot off. New skins: **Frontier** (saddle leather), **Underground** (hackscene) and **High Contrast**.
 - **Start-up fixes.**
+  - **The freeze after start-up is fixed.** With a Nexus API key set, the mod update check ran on the window's own thread instead of in the background, so the window hung while it contacted Nexus. All background work now really runs in the background.
   - Reading ASI plugins is now strictly bounded. A packed or damaged plugin could make Sage hang while analysing.
   - Plugin checkboxes only react to real clicks.
   - Each step that shows the results runs on its own. If one fails (for example on a plugin with a malformed DLL name), the rest still appear and the error goes to the Activity tab and `startup.log`, instead of the window staying on "Analyzing…".

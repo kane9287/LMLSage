@@ -443,7 +443,7 @@ namespace LmlSage
             analyzing = true; stLeft.Text = "Analyzing…";
             var snapshot = store.Frozen();
             Diag.Step("analysis started");
-            Task.Factory.StartNew(() => Analyzer.Run(snapshot, msg => { Diag.Step("analysis: " + msg); BeginInvoke(new Action(() => stMid.Text = msg)); }))
+            Task.Run(() => Analyzer.Run(snapshot, msg => { Diag.Step("analysis: " + msg); BeginInvoke(new Action(() => stMid.Text = msg)); }))
                 .ContinueWith(t =>
                 {
                     analyzing = false;
@@ -468,6 +468,10 @@ namespace LmlSage
                     else if (!autoChecksDone) { autoChecksDone = true; Safe("update checks", AutoChecks); }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
+
+        // Background work always uses Task.Run: Task.Factory.StartNew inside a continuation that runs on the
+        // window's thread would inherit that scheduler and run the "background" work on the window's thread
+        // (that froze 0.2 while it checked Nexus for mod updates).
 
         /// Runs one step of updating the window; an error is written to the Activity tab and startup.log
         /// instead of silently stopping every step after it (which looked like a hang).
@@ -1054,7 +1058,7 @@ namespace LmlSage
             var found = new List<OrderRule>();
             int pagesRead = 0, postsRead = 0, pageErrors = 0, readmesRead = 0;
             var noPage = new List<string>(); var discovered = new List<string>(); string searchError = null; var lastError = "";
-            Task.Factory.StartNew(() =>
+            Task.Run(() =>
             {
                 int i = 0;
                 foreach (var m in targets)
@@ -1348,7 +1352,7 @@ namespace LmlSage
         {
             if (!settings.SharedRules && !tell) return;
             web.CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(24, settings.CacheHours)));
-            Task.Factory.StartNew(() => SharedRules.Load(Util.AppDataDir(), web, online))
+            Task.Run(() => SharedRules.Load(Util.AppDataDir(), web, online))
                 .ContinueWith(t =>
                 {
                     if (t.Exception != null) { Log("Shared rules: " + t.Exception.GetBaseException().Message); return; }
@@ -1433,7 +1437,7 @@ namespace LmlSage
         void AutoChecks()
         {
             if (!settings.CheckUpdates) return;
-            Task.Factory.StartNew(() => { string tag, url; bool newer = Updates.CheckSage(web, out tag, out url); return Tuple.Create(newer, tag, url); })
+            Task.Run(() => { string tag, url; bool newer = Updates.CheckSage(web, out tag, out url); return Tuple.Create(newer, tag, url); })
                 .ContinueWith(t =>
                 {
                     if (t.Exception != null || !t.Result.Item1 || banner.Visible) return;
@@ -1464,7 +1468,7 @@ namespace LmlSage
             var ids = mods.ToDictionary(m => m, m => NexusIdOf(m));   // read memory on this thread; the check runs in the background
             Log("Checking " + linked + " linked mod(s) for updates on Nexus…");
             int checkedCount = 0; string error = null;
-            Task.Factory.StartNew(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
+            Task.Run(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
                 .ContinueWith(t =>
                 {
                     updateCheckRunning = false;
