@@ -67,7 +67,7 @@ namespace LmlSage
         static bool LooksLikeDllName(string s)
         {
             if (string.IsNullOrEmpty(s) || s.Length > 120 || s.IndexOf('.') <= 0) return false;
-            foreach (char c in s) if (c < 0x20 || c > 0x7E) return false;
+            foreach (char c in s) if (c < 0x20 || c > 0x7E || "<>:\"/\\|?*".IndexOf(c) >= 0) return false;   // must be a valid Windows file name
             return true;
         }
 
@@ -291,6 +291,11 @@ namespace LmlSage
 
         public static List<KeyBinding> Bindings(ScriptFile sf)
         {
+            try { return BindingsUnsafe(sf); } catch { return new List<KeyBinding>(); }
+        }
+
+        static List<KeyBinding> BindingsUnsafe(ScriptFile sf)
+        {
             var res = new List<KeyBinding>();
             foreach (var ini in sf.Inis)
             {
@@ -381,6 +386,11 @@ namespace LmlSage
         /// Options in the plugin's INI that look like the switch for that feature and are currently on (Enable…Weather=1).
         public static List<IniOption> FeatureSwitches(ScriptFile sf, string cat)
         {
+            try { return FeatureSwitchesUnsafe(sf, cat); } catch { return new List<IniOption>(); }
+        }
+
+        static List<IniOption> FeatureSwitchesUnsafe(ScriptFile sf, string cat)
+        {
             var res = new List<IniOption>(); string words;
             if (!CatWords.TryGetValue(cat, out words)) return res;
             var rx = new Regex(words, RegexOptions.IgnoreCase);
@@ -430,6 +440,11 @@ namespace LmlSage
 
         /// Returns the required (not delay-loaded) DLLs that can't be found next to the plugin, in the game folder or in Windows.
         public static List<string> MissingDlls(ScriptFile sf, string gameDir)
+        {
+            try { return MissingDllsUnsafe(sf, gameDir); } catch { return new List<string>(); }
+        }
+
+        static List<string> MissingDllsUnsafe(ScriptFile sf, string gameDir)
         {
             var res = new List<string>();
             string sys = Environment.SystemDirectory; bool haveSys = !string.IsNullOrEmpty(sys) && Directory.Exists(sys);

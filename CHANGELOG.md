@@ -20,8 +20,9 @@
 - **Start-up fixes.**
   - Reading ASI plugins is now strictly bounded. A packed or damaged plugin could make Sage hang while analysing.
   - Plugin checkboxes only react to real clicks.
+  - Each step that shows the results runs on its own. If one fails (for example on a plugin with a malformed DLL name), the rest still appear and the error goes to the Activity tab and `startup.log`, instead of the window staying on "Analyzing…".
   - Data saved by 0.1 and pre-release builds loads safely: old settings, Advisor memory, culprit-finder and known-good files, plugins in the old `LMLSage_disabled_plugins` folder, and `.lmlsage` setup files.
-  - Every launch writes `SageData\startup.log`. If the window stops responding for 20 s, `SageData\freeze.log` records where it got stuck, and Sage offers it for a bug report next time.
+  - Every launch writes `SageData\startup.log`. If the window stops responding for 10 s, `SageData\freeze.log` records where it got stuck, and Sage offers it for a bug report next time.
 - **The owl in colour everywhere:** a deep brown horned owl with amber eyes in the app, the icon, the themed owls and the Nexus art. New minimalist wordmark and a new header.
 - **Merge duplicate XML files** (Troubleshoot menu, or from a finding). When several mods replace the same XML/meta file, Sage combines them value by value:
   - it starts from the copy the game uses now

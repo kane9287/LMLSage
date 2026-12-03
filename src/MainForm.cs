@@ -55,7 +55,7 @@ namespace LmlSage
         public MainForm(string gameArg)
         {
             dataDir = Util.AppDataDir();
-            Diag.Start(dataDir); Diag.Step("data folder " + dataDir);
+            Diag.Start(dataDir); Diag.LogTaskErrors(); Diag.Step("data folder " + dataDir);
             settings = Settings.Load(dataDir); Diag.Step("settings loaded (skin " + settings.Skin + ")");
             Theme.SetSkin(settings.Skin);
             memory = SageMemory.Load(Path.Combine(dataDir, "memory.xml"));
@@ -82,7 +82,7 @@ namespace LmlSage
                 if (!GameLocator.IsGameDir(g)) { var c = GameLocator.Candidates(); g = c.FirstOrDefault(); }
                 if (!GameLocator.IsGameDir(g)) { OpenSettings(); g = settings.GameDir; }
                 Diag.Step("game folder: " + g);
-                if (GameLocator.IsGameDir(g)) { settings.GameDir = g; settings.Save(); LoadGame(); }
+                if (GameLocator.IsGameDir(g)) { settings.GameDir = g; settings.Save(); Safe("loading the game folder", LoadGame); }
                 if (previousFreeze != null)
                     ShowBanner("Sage stopped responding last time. Where it got stuck was saved to " + Path.GetFileName(previousFreeze) + " — please attach it to a bug report.",
                         new[] { Tuple.Create("Open folder", (Action)(() => OpenPath(dataDir))), Tuple.Create("Report on GitHub", (Action)(() => SettingsDialog.Open("https://github.com/rams95blue/LMLSage/issues/new"))) });
@@ -447,22 +447,38 @@ namespace LmlSage
                 .ContinueWith(t =>
                 {
                     analyzing = false;
-                    if (t.Exception != null) { Log("Analysis failed: " + t.Exception.GetBaseException()); stLeft.Text = "Analysis failed"; return; }
+                    if (t.Exception != null) { Diag.Step("analysis failed: " + t.Exception.GetBaseException()); Log("Analysis failed: " + t.Exception.GetBaseException()); stLeft.Text = "Analysis failed"; return; }
                     analysis = t.Result; Diag.Step("analysis done: " + analysis.Findings.Count + " findings");
                     Advisor.GameDir = store.GameDir;
-                    rules = Advisor.Consolidate(rules.Concat(Advisor.BuiltinRules(analysis).Where(b => !rules.Any(r => r.Id == b.Id))));
-                    ApplyDecisions();
-                    AddKnownGoodFinding();
-                    if (gameBuild == null && analysis.VfsLog != null && !string.IsNullOrEmpty(analysis.VfsLog.GameVersion) && backups != null) { gameBuild = analysis.VfsLog.GameVersion; DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen); }
-                    AddSessionFindings(); MergeShared(false);
-                    cats = Categories.Compute(analysis); FillCatCombo();
-                    FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); ShowModDetails();
-                    stLeft.Text = string.Format("{0} critical · {1} high · {2} medium   │", analysis.Count(Severity.Critical), analysis.Count(Severity.High), analysis.Count(Severity.Medium));
-                    UpdateHeaders();
-                    stMid.Text = analysis.Store.Mods.Count(m => m.Enabled) + " of " + analysis.Store.Mods.Count + " mods enabled · " + analysis.Targets.Count + " game files touched · " + analysis.Conflicts.Count() + " contested";
+                    Safe("rules", () => { rules = Advisor.Consolidate(rules.Concat(Advisor.BuiltinRules(analysis).Where(b => !rules.Any(r => r.Id == b.Id)))); ApplyDecisions(); });
+                    Safe("known good", AddKnownGoodFinding);
+                    Safe("game build", () => { if (gameBuild == null && analysis.VfsLog != null && !string.IsNullOrEmpty(analysis.VfsLog.GameVersion) && backups != null) { gameBuild = analysis.VfsLog.GameVersion; DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen); } });
+                    Safe("session findings", AddSessionFindings); Safe("shared rules", () => MergeShared(false));
+                    Safe("categories", () => { cats = Categories.Compute(analysis); FillCatCombo(); });
+                    Safe("mod list", FillMods); Safe("Doctor list", FillFindings); Safe("conflicts", FillConflicts); Safe("graphics", FillGraphics);
+                    Safe("advisor", FillRules); Safe("plugins", FillPlugins); Safe("mod card", ShowModDetails);
+                    Safe("status", () =>
+                    {
+                        stLeft.Text = string.Format("{0} critical · {1} high · {2} medium   │", analysis.Count(Severity.Critical), analysis.Count(Severity.High), analysis.Count(Severity.Medium));
+                        UpdateHeaders();
+                        stMid.Text = analysis.Store.Mods.Count(m => m.Enabled) + " of " + analysis.Store.Mods.Count + " mods enabled · " + analysis.Targets.Count + " game files touched · " + analysis.Conflicts.Count() + " contested";
+                    });
+                    Diag.Step("results shown");
                     if (reanalyzeQueued) { reanalyzeQueued = false; Analyze(); }
-                    else if (!autoChecksDone) { autoChecksDone = true; AutoChecks(); }
+                    else if (!autoChecksDone) { autoChecksDone = true; Safe("update checks", AutoChecks); }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// Runs one step of updating the window; an error is written to the Activity tab and startup.log
+        /// instead of silently stopping every step after it (which looked like a hang).
+        void Safe(string what, Action a)
+        {
+            try { a(); }
+            catch (Exception ex)
+            {
+                Diag.Step("ERROR in " + what + ": " + ex);
+                try { Log("Couldn't update " + what + ": " + ex.GetType().Name + ": " + ex.Message + " (details in SageData\\startup.log)"); } catch { }
+            }
         }
 
         void QueueAnalyze() { if (settings.AutoAnalyze) { analyzeTimer.Stop(); analyzeTimer.Start(); } }
@@ -1339,7 +1355,7 @@ namespace LmlSage
                     shared = t.Result;
                     if (shared.Doc == null) { Log("Shared rules: none available" + (shared.Error != null ? " (" + shared.Error + ")" : "")); return; }
                     Log("Shared rules: " + shared.RuleCount + " rule(s) for " + shared.ModCount + " mod(s), list of " + shared.Updated + " (" + shared.Origin + ")" + (shared.Error != null ? " — couldn't download: " + shared.Error : ""));
-                    int added = MergeShared(true);
+                    int added = 0; Safe("shared rules", () => added = MergeShared(true));
                     if (tell) MessageBox.Show(this, "Shared rule list " + shared.Updated + " (" + shared.Origin + "): " + shared.RuleCount + " rule(s) in total, " + added + " new for the mods you have installed.\n\nThe list lives on GitHub; anyone can propose rules (Advisor → Share rule…).", "Shared rules");
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }

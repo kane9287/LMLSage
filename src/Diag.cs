@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace LmlSage
 {
     /// Start-up trace and a freeze watchdog. Every launch rewrites SageData\startup.log with timed steps; if the
-    /// window stops responding for 20 s, the watchdog records where the UI thread is stuck in SageData\freeze.log.
+    /// window stops responding for 10 s, the watchdog records where the UI thread is stuck in SageData\freeze.log.
     public static class Diag
     {
         static string logPath, freezePath;
@@ -30,6 +30,12 @@ namespace LmlSage
             catch { logPath = null; }
         }
 
+        public static void LogTaskErrors()
+        {
+            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) => { Step("unobserved task error: " + e.Exception.GetBaseException()); e.SetObserved(); };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Step("unhandled error: " + e.ExceptionObject);
+        }
+
         public static void Step(string what)
         {
             if (logPath == null || clock.Elapsed.TotalMinutes > 10) return;
@@ -49,7 +55,7 @@ namespace LmlSage
                     if (ui.IsDisposed) return;
                     try { if (ui.IsHandleCreated) ui.BeginInvoke(new Action(() => Interlocked.Exchange(ref lastPong, clock.ElapsedMilliseconds))); } catch { return; }
                     long silent = clock.ElapsedMilliseconds - Interlocked.Read(ref lastPong);
-                    if (silent > 20000 && !reported) { reported = true; Record(uiThread, silent); }
+                    if (silent > 10000 && !reported) { reported = true; Record(uiThread, silent); }
                 }
             }) { IsBackground = true, Name = "Sage watchdog" };
             t.Start();
