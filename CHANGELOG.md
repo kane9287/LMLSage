@@ -1,11 +1,19 @@
 # Changelog
 
-## 0.2 (build 2026.12.06) — in progress
+## 0.3 (build 2026.12.06)
 
+Everything since 0.1 in one release (the 0.2 builds were never published on Nexus).
+
+- **Key codes in any notation.** Mods write keys in different codecs, and Sage now reads them all: Windows virtual-key codes, the JavaScript keyCode table (EnhancedBrawling.ini's `KickToChest = 38` is the Up arrow, `71` is G), DirectInput scan codes (as numbers or `DIK_` names), .NET `Keys.` names (`Keys.F7`, `D1`, `NumPad0`) and plain numbers that a comment above them says are key codes. The notation is detected per file, the binding shows *Read as: …*, and a changed key is written back in the file's own notation.
+- **Watcher overlay options.** By default a little pixel owl idles in the corner next to the status text (it looks around, blinks and bobs). In the Watcher window you can keep the text on, let it fade away after a number of seconds, show a minimal owl with "SAGE", or show nothing; top-left or top-right. Changes reach the running game within 5 seconds (`SageWatcher.ini`).
+- **Featured buttons.** **Wise fix**, **Find the culprit** and **Watcher** sit on the toolbar with their owls, highlighted in the skin's accent colour; the Watcher button shows when it's on.
+- **Overwrite** column in the mod list (was *OW*): LML's Overwrite flag, spelled out.
+- **Owl volume 10 %** by default (a saved 30 % becomes 10 % once).
+- **No API-key prompts when you have a key.** Nexus blocks reading its comment pages even with a key, so Community tips now says so and offers to paste the posts instead.
 - **Keys tab (the Keys owl).** Every hotkey from every mod's settings (INI, TXT, TOML, JSON — hex, decimal, letters, key names, mouse buttons, key lists, ScriptHook's Hold+Press keys, game actions by `INPUT_` name or hash, controller buttons) on a full keyboard and mouse. Keys are coloured: free, used by the game, one mod, a mod and the game, or two mods (clash). The game's own controls (all 670 actions with their default keys, controller buttons and situations) come from femga/rdr3_discoveries. Pick the situation (on foot, horse, wagon, menus). Double-click any binding to change it: the wizard shows the line in the file, lets you press any key or mouse button (or pick a game action / pad button, or type a custom value), checks the new key live against the game and the other mods, previews the new line and writes only that value, byte for byte, with a backup. Keys a mod hard-codes can be added by hand. The Doctor uses the same scan.
 - **One Sage at a time.** Starting Sage again brings the open window to the front.
 - **Owls.** Every owl is now transparent (no rounded tile), including the app icon; every window has the owl icon. New owls: Keys, Merge, Wise, Tips, Watcher. At start-up the owl flies a loop over the window and lands on the Sage box (can be turned off). `art/owl_flight.gif` has the same flight for web pages.
-- **Owl calls.** Volume (default 30 %), and a choice of call: the classic great horned owl, random real owls (barred, tawny, screech, saw-whet, long-eared) or random funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Right-click the Sage box for quick access.
+- **Owl calls.** Volume, and a choice of call: the classic great horned owl, random real owls (barred, tawny, screech, saw-whet, long-eared) or random funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Right-click the Sage box for quick access.
 - **Colour-coded mods.** Right-click → Colour tag; name each colour; rules colour mods automatically by name, folder or author; search with `#name`.
 - **mods.xml note.** Apply leaves a comment at the top of mods.xml: Sage version and build, date, counts, the changes, the backup's name. LML ignores it.
 - **Settings** in tabs, with more options: window size and position remembered, start tab, ask before Apply, Apply backups kept, compact rows, tooltips, owl volume/call, start-up flight.
@@ -15,14 +23,11 @@
 - **Plugins tab.** Search, sortable columns, a details pane (what the plugin needs, what's missing, game systems it controls, its settings files, hotkeys and Doctor findings), open its INI or folder, find it on Nexus, plugin profiles (save and switch sets), "only essentials on" for crash hunting, copy the list.
 - **More Doctor checks.** Plugins' own logs with recent errors, the same mod installed in two folders, and a Sage merged mod that isn't below the mods it merged.
 - **Community tips.** The Advisor reads `#SAGE-TIP#` posts on Sage's Nexus page (text, links, the mods named, which goes below which); you keep or reject each. **Add advice…** writes your own (a tip, an order rule, or "these two don't mix") and can share it as a `#SAGE-TIP#` post. **Your advice…** manages both.
-- **Sage Watcher** (optional, off by default). A small ScriptHookRDR2 plugin (`watcher/SageWatcher.c`, no CRT, built with clang) that Sage installs only when asked. It shows "Sage 0.2 (build …) - Watcher collecting debug data" and logs frame times, memory, position, in-game time, hitches, hangs, serious exceptions with their module, crashes with module and offset, and clean exits. The Doctor reads the log: crashes inside a plugin, fragile plugins, sessions that didn't end cleanly, low memory, frequent hitches.
+- **Sage Watcher** (optional, off by default). A small ScriptHookRDR2 plugin (`watcher/SageWatcher.c`, no CRT, built with clang) that Sage installs only when asked. In game it shows a small owl and "Sage 0.3 (build …) - Watcher collecting debug data", and logs frame times, memory, position, in-game time, hitches, hangs, serious exceptions with their module, crashes with module and offset, and clean exits. The Doctor reads the log: crashes inside a plugin, fragile plugins, sessions that didn't end cleanly, low memory, frequent hitches.
 - **Mod updates you already have aren't flagged.** A mod installed after its newest Nexus upload, with the latest version or upload timestamp in its folder name, or whose version matches a current main file, counts as current even if the author didn't raise the version number. **Mine is current** silences one for good.
 - **Softer 8-bit owl** in the Underground skin (a NES-style triangle voice, low-passed).
 - Audit fixes: the shared-rules download no longer overrides your web-cache setting; *Test key* no longer freezes the Settings window.
 - **Check for updates** works again: More → Check for updates asks GitHub (release or VERSION file) and Nexus now, skipping the cache, and says why when it can't; mod checks no longer report "up to date" when Nexus gave no version; Settings can test the Nexus API key.
-
-## 0.2
-
 - **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.
 - **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
   - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.

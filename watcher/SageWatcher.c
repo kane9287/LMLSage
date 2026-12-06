@@ -15,6 +15,13 @@
  *   CRASH     an exception nothing handled: the module and offset that crashed, and the last STATE
  *   EXIT      the game closed normally (a session without EXIT ended in a crash or was killed)
  *
+ * The overlay is set in SageWatcher.ini (Sage writes it; re-read every 5 s, so it changes while you play):
+ *   [Overlay] Mode=full | minimal | fade | off    FadeSeconds=15    Corner=top-left | top-right
+ *   full     the line of text with a little pixel owl beside it, idling (blinks, looks around, bobs)  — the default
+ *   minimal  just the owl and "SAGE" in the corner, as a sign that debug data is being collected
+ *   fade     full, fading away after FadeSeconds
+ *   off      nothing on screen (logging goes on)
+ *
  * No CRT, no Windows SDK: built with clang + lld-link (see build.sh). Only kernel32 and ScriptHookRDR2.dll.
  */
 typedef unsigned long long u64; typedef long long i64; typedef unsigned int u32; typedef int i32; typedef unsigned short u16;
@@ -43,6 +50,8 @@ K HANDLE CreateToolhelp32Snapshot(u32, u32);
 K i32 Module32FirstW(HANDLE, void *);
 K i32 Module32NextW(HANDLE, void *);
 K i32 FlushFileBuffers(HANDLE);
+K u32 GetPrivateProfileStringW(const wchar *, const wchar *, const wchar *, wchar *, u32, const wchar *);
+K u32 GetPrivateProfileIntW(const wchar *, const wchar *, i32, const wchar *);
 
 /* ScriptHookRDR2 (C++ names, as the real DLL exports them) */
 K void sh_scriptRegister(void *, void (*)(void)) __asm__("?scriptRegister@@YAXPEAUHINSTANCE__@@P6AXXZ@Z");
@@ -58,7 +67,7 @@ void *memset(void *d, int c, u64 n) { unsigned char *p = d; while (n--) *p++ = (
 void *memcpy(void *d, const void *s, u64 n) { unsigned char *p = d; const unsigned char *q = s; while (n--) *p++ = *q++; return d; }
 
 #ifndef SAGE_VERSION
-#define SAGE_VERSION "0.2"
+#define SAGE_VERSION "0.3"
 #endif
 #ifndef SAGE_BUILD
 #define SAGE_BUILD "2026.12.06"
@@ -73,6 +82,9 @@ static volatile i32 loading = 1;        /* the last script frame saw a loading s
 static u64 started;
 static char lastState[400];
 static volatile i32 excCount;
+static volatile i32 ovMode = 0;          /* 0 full, 1 minimal, 2 fade, 3 off */
+static volatile i32 ovFade = 15, ovRight = 0;
+static wchar iniPath[300];
 
 /* ---------------------------------------------------------------- tiny text builder */
 typedef struct { char b[1024]; u32 n; } Buf;
@@ -119,12 +131,76 @@ static void ps(const char *s) { sh_nativePush64((u64)s); }
 static u64 *call(void) { return sh_nativeCall(); }
 static i32 ci(void) { return (i32)*call(); }
 
-static void drawText(const char *s, float x, float y)
+static void drawTextA(const char *s, float x, float y, i32 alpha, float scale)
 {
     ini(0xFA925AC00EB830B9ULL); pi(10); ps("LITERAL_STRING"); ps(s); const char *v = (const char *)*call();   /* VAR_STRING */
-    ini(0xA1253A3C870B6843ULL); pf(0.0f); pf(0.28f); call();                                                    /* _BG_SET_TEXT_SCALE */
-    ini(0x16FA5CE47F184F1EULL); pi(233); pi(223); pi(200); pi(190); call();                                     /* _BG_SET_TEXT_COLOR */
+    ini(0xA1253A3C870B6843ULL); pf(0.0f); pf(scale); call();                                                    /* _BG_SET_TEXT_SCALE */
+    ini(0x16FA5CE47F184F1EULL); pi(233); pi(223); pi(200); pi(alpha * 190 / 230); call();                       /* _BG_SET_TEXT_COLOR */
     ini(0x16794E044C9EFB58ULL); ps(v); pf(x); pf(y); call();                                                    /* _BG_DISPLAY_TEXT */
+}
+
+/* ---------------------------------------------------------------- the little owl (pixel art drawn with DRAW_RECT) */
+/* . clear  B body  D dark  C chest  F face  E eye  P pupil  K beak */
+static const char *owlRows[12] = {
+    "B.........B",
+    "BB.......BB",
+    "BBBBBBBBBBB",
+    "BFFFBBBFFFB",
+    "FEEEFBFEEEF",
+    "FEPEFKFEPEF",
+    "BFFFBKBFFFB",
+    "BBCCCCCCCBB",
+    "BCCDCCCDCCB",
+    "BCCCCDCCCCB",
+    ".BCCCCCCCB.",
+    "..DD...DD..",
+};
+static void colorOf(char c, i32 *r, i32 *g, i32 *b)
+{
+    switch (c)
+    {
+        case 'B': *r = 110; *g = 62; *b = 28; break;  case 'D': *r = 44; *g = 26; *b = 12; break;
+        case 'C': *r = 200; *g = 156; *b = 100; break; case 'F': *r = 232; *g = 204; *b = 158; break;
+        case 'E': *r = 245; *g = 176; *b = 40; break; case 'P': *r = 20; *g = 12; *b = 6; break;
+        default: *r = 70; *g = 44; *b = 20; break;
+    }
+}
+static i32 resX = 1920, resY = 1080;
+static void rect(float x, float y, float w, float h, i32 r, i32 g, i32 b, i32 a)
+{
+    ini(0x405224591DF02025ULL); pf(x + w / 2); pf(y + h / 2); pf(w); pf(h); pi(r); pi(g); pi(b); pi(a); pi(1); pi(1); call();   /* DRAW_RECT (centre) */
+}
+/* the idle loop: looks ahead, left, ahead, right, blinks; bobs a pixel every 0.6 s */
+static void drawOwl(float x0, float y0, float px, u64 t, i32 alpha)
+{
+    float pw = px * (float)resY / (float)(resX > 0 ? resX : 1);
+    u64 c = t % 6000; int look = c < 2200 ? 0 : c < 3000 ? -1 : c < 3600 ? 0 : c < 4400 ? 1 : 0;
+    int blink = (c >= 5200 && c < 5350) || (c >= 5500 && c < 5620);
+    float bob = ((t / 600) % 2) ? px : 0;
+    for (int row = 0; row < 12; row++)
+    {
+        char line[12]; for (int i = 0; i < 11; i++) line[i] = owlRows[row][i]; line[11] = 0;
+        if (blink && (row == 4 || row == 5)) for (int i = 0; i < 11; i++) if (line[i] == 'E' || line[i] == 'P') line[i] = row == 5 ? 'D' : 'F';
+        if (!blink && row == 5 && look) { for (int i = 0; i < 11; i++) if (line[i] == 'P') line[i] = 'E'; line[look < 0 ? 1 : 3] = 'P'; line[look < 0 ? 7 : 9] = 'P'; }
+        int i = 0;
+        while (i < 11)
+        {
+            char ch = line[i]; int j = i; while (j < 11 && line[j] == ch) j++;
+            if (ch != '.') { i32 r, g, b; colorOf(ch, &r, &g, &b); rect(x0 + i * pw, y0 + bob + row * px, (j - i) * pw, px, r, g, b, alpha); }
+            i = j;
+        }
+    }
+}
+
+static void readIni(void)
+{
+    if (!iniPath[0]) return;
+    static const wchar sec[] = { 'O','v','e','r','l','a','y',0 }, kMode[] = { 'M','o','d','e',0 }, kFade[] = { 'F','a','d','e','S','e','c','o','n','d','s',0 }, kCorner[] = { 'C','o','r','n','e','r',0 }, empty[] = { 0 };
+    wchar v[32]; GetPrivateProfileStringW(sec, kMode, empty, v, 32, iniPath);
+    ovMode = (v[0] == 'm' || v[0] == 'M') ? 1 : (v[0] == 'f' || v[0] == 'F') && (v[1] == 'a' || v[1] == 'A') ? 2 : (v[0] == 'o' || v[0] == 'O') && (v[1] == 'f' || v[1] == 'F') ? 3 : 0;
+    ovFade = (i32)GetPrivateProfileIntW(sec, kFade, 15, iniPath); if (ovFade < 1) ovFade = 1;
+    GetPrivateProfileStringW(sec, kCorner, empty, v, 32, iniPath);
+    ovRight = 0; for (int i = 0; v[i]; i++) if (v[i] == 'r' && v[i + 1] == 'i') ovRight = 1;
 }
 
 /* ---------------------------------------------------------------- memory & modules */
@@ -207,6 +283,8 @@ static void scriptMain(void)
     }
     i64 prev = 0, now = 0; double sum = 0, worst = 0; u32 frames = 0; u64 nextState = GetTickCount64() + 30000; u64 hitchQuiet = 0;
     char line[160]; { Buf t; t.n = 0; s_(&t, "Sage " SAGE_VERSION " (build " SAGE_BUILD ") - Watcher collecting debug data"); t.b[t.n] = 0; memcpy(line, t.b, t.n + 1); }
+    { static i32 rx, ry; ini(0x66773C92835D0909ULL); sh_nativePush64((u64)&rx); sh_nativePush64((u64)&ry); call(); if (rx > 0 && ry > 0) { resX = rx; resY = ry; } }   /* GET_SCREEN_RESOLUTION */
+    u64 shownFrom = GetTickCount64(); i32 lastMode = ovMode;
     for (;;)
     {
         QueryPerformanceCounter(&now);
@@ -252,7 +330,18 @@ static void scriptMain(void)
             Buf l; l.n = 0; stamp(&l); s_(&l, "STATE "); s_(&l, lastState); out(&l);
             sum = 0; worst = 0; frames = 0; nextState = tick + 30000;
         }
-        drawText(line, 0.01f, 0.005f);
+        /* the overlay */
+        if (ovMode != lastMode) { lastMode = ovMode; shownFrom = tick; }
+        i32 alpha = 230;
+        if (ovMode == 2) { u64 el = tick - shownFrom, f = (u64)ovFade * 1000; alpha = el < f ? 230 : el < f + 2000 ? (i32)(230 - 230 * (i64)(el - f) / 2000) : 0; }
+        if (ovMode != 3 && alpha > 0 && !load)
+        {
+            float px = 0.0042f, pw = px * (float)resY / (float)resX, owlW = 11 * pw;
+            float x = ovRight ? 1.0f - 0.006f - owlW : 0.006f, y = 0.008f;
+            drawOwl(x, y, px, tick, alpha);
+            if (ovMode == 1) { float tx = ovRight ? x - 0.032f : x + owlW + 0.004f; drawTextA("SAGE", tx, y + 0.012f, alpha, 0.24f); }
+            else { float tx = ovRight ? x - 0.30f : x + owlW + 0.006f; drawTextA(line, tx, y + 0.014f, alpha, 0.28f); }
+        }
         sh_scriptWait(0);
     }
 }
@@ -260,11 +349,13 @@ static void scriptMain(void)
 /* ---------------------------------------------------------------- a watchdog thread: memory, new modules, hangs */
 static u32 monitor(void *unused)
 {
-    int stalled = 0;
+    int stalled = 0, n = 0;
+    readIni();
     modules(1);
     for (;;)
     {
-        Sleep(10000);
+        Sleep(5000); readIni();
+        if (++n % 2) continue;
         modules(0);
         u64 t = GetTickCount64();
         if (lastTick && !loading && t - lastTick > 15000)
@@ -281,6 +372,7 @@ static void openLog(void)
 {
     wchar path[300]; u32 n = GetModuleFileNameW(self, path, 260); if (!n) return;
     while (n && path[n - 1] != '\\' && path[n - 1] != '/') n--;
+    { const char *iname = "SageWatcher.ini"; u32 k = 0; for (; k < n; k++) iniPath[k] = path[k]; for (int i = 0; iname[i]; i++) iniPath[k++] = (wchar)iname[i]; iniPath[k] = 0; }
     const char *name = "SageWatcher.log"; for (int i = 0; name[i]; i++) path[n++] = (wchar)name[i]; path[n] = 0;
     /* keep the log under ~4 MB: start over when it's bigger */
     HANDLE h = CreateFileW(path, 0x80000000 /*GENERIC_READ*/, 3, 0, 3 /*OPEN_EXISTING*/, 0x80, 0); i64 size = 0;
@@ -297,7 +389,7 @@ i32 DllMain(void *inst, u32 reason, void *reserved)
         self = inst; DisableThreadLibraryCalls(inst);
         QueryPerformanceFrequency(&qpf); if (!qpf) qpf = 1;
         started = GetTickCount64();
-        openLog();
+        openLog();   /* SageWatcher.ini is read by the watchdog thread (no file reads under the loader lock) */
         Buf o; o.n = 0; stamp(&o); s_(&o, "SESSION start sage=" SAGE_VERSION " build=" SAGE_BUILD " watcher=1"); memory(&o); out(&o);
         AddVectoredExceptionHandler(0, veh);
         prevFilter = SetUnhandledExceptionFilter(crash);

@@ -1,4 +1,4 @@
-# Sage 0.2 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
+# Sage 0.3 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
 
 **Requires [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/)** (`vfs.asi` + its DLLs next to `RDR2.exe`).
 
@@ -178,6 +178,15 @@ Every hotkey from every mod's settings, on one keyboard. Sage reads the INI, TXT
 
 The keyboard (with navigation keys, numpad and the mouse) colours each key: free, used by the game, one mod, **a mod and the game** (amber), **two or more mods** (red). *While:* picks which game controls count (on foot, on horseback, in a wagon, in menus, or everything); the game's 670 controls with their default keys, pad buttons and situations come from femga/rdr3_discoveries. Hover a key to see who uses it; click it to list only its bindings.
 
+**Key codes in any notation.** Mods don't all number keys the same way, so Sage works out the notation for each file and shows it as *Read as: …* on the binding:
+- Windows virtual-key codes, the usual case (`0x75` and `117` are both F6)
+- the JavaScript keyCode table some mods use (EnhancedBrawling.ini: `KickToChest = 38` is the Up arrow, `Kick1NoRagdoll = 71` is G). It's the same as the Windows codes except `59` (;), `61` (=) and `173` (-)
+- DirectInput scan codes, as numbers (`59` is F1) or `DIK_` names (`DIK_F2`)
+- .NET `Keys.` names (`Keys.F7`, `D1`, `NumPad0`, `OemMinus`)
+- plain numbers in a block whose comment says they're key codes ("key codes", "keycode table", "use 38 for Up"…), up to the next blank line or section. Settings with numbers in their name (seconds, distance, FOV, chance…) are never taken for keys.
+
+A key you change is written back in the same notation: a scan code stays a scan code, `DIK_F3` stays a `DIK_` name, `Keys.F8` keeps its prefix.
+
 **Change a key:** double-click a binding. The wizard shows the line from the file, then lets you **press any key, mouse button or turn the wheel** (or click the small keyboard, or *Suggest a free key*), add Ctrl/Shift/Alt where the setting allows it, pick another **game action** for action settings, a controller button, or type any value. A live check tells you if the new key clashes with the game or another mod; a preview shows the new line. Only that value changes, in the file's own style (hex stays hex), byte for byte; a copy goes to `SageData\ini-backups` first.
 
 **Add hard-coded key…** records a key a mod uses without a setting (for example a quiver editor fixed on F9), so the clash checks know about it. The Doctor reports clashes between mods (with a change button for each) and summarises mod keys the game also uses.
@@ -275,12 +284,12 @@ Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`
 ## Advice and community tips
 **Add advice…** (Advisor) writes your own advice: a tip about a mod, or "A must be below/above B", or "A and B don't work together". It shows in the Advisor like any rule, and *Share it on Sage's Nexus page* copies a ready `#SAGE-TIP# …` post and opens the page's Posts tab for you to paste.
 
-**Community tips** reads the posts on [Sage's Nexus page](https://www.nexusmods.com/reddeadredemption2/mods/12032?tab=posts) and picks up every `#SAGE-TIP# …`: the text after the tag, its links, the mods it names that you have, and whether it says one goes below/above the other. They appear in the Advisor marked `#SAGE-TIP#`: tick to keep, untick to reject. **Your advice…** lists everything with Keep / Reject / Open link / Share / Delete. Sage reads tips at start-up (Settings → Behaviour can turn that off).
+**Community tips** reads the posts on [Sage's Nexus page](https://www.nexusmods.com/reddeadredemption2/mods/12032?tab=posts) and picks up every `#SAGE-TIP# …`: the text after the tag, its links, the mods it names that you have, and whether it says one goes below/above the other. They appear in the Advisor marked `#SAGE-TIP#`: tick to keep, untick to reject. **Your advice…** lists everything with Keep / Reject / Open link / Share / Delete. Sage reads tips at start-up (Settings → Behaviour can turn that off). Nexus often refuses to let programs read its comment pages, even with an API key; then Sage says so and offers a box to **paste the posts** (select them on the page and copy), and reads the tips from that.
 
 To write a tip on Nexus by hand, start the post with `#SAGE-TIP#`, name the mods as they're called on Nexus, and add a link if it helps, for example: `#SAGE-TIP# Weather Pack B must be below Lighting Pack A, see https://…`
 
 ## Sage Watcher (debug data while you play)
-Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`SageWatcher.asi`, built from [`watcher/SageWatcher.c`](../watcher/SageWatcher.c)). It's off by default. While on, the top of the screen says "Sage 0.2 (build …) - Watcher collecting debug data" and `SageWatcher.log` next to RDR2.exe records:
+Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`SageWatcher.asi`, built from [`watcher/SageWatcher.c`](../watcher/SageWatcher.c)). It's off by default. While on, a little pixel owl idles at the top of the screen next to "Sage 0.3 (build …) - Watcher collecting debug data" (or just the owl, or fading away, or nothing: see below), and `SageWatcher.log` next to RDR2.exe records:
 - the game build and every DLL/ASI loaded (and any loaded later)
 - every 30 s: average frame rate and worst frame, memory (the game's and Windows'), position, in-game time, weather, on foot or mounted, mission, loading or paused
 - hitches (frames over 250 ms outside loading screens) and hangs (scripts stopped for 15 s)
@@ -288,6 +297,14 @@ Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`Sa
 - a clean exit, so a session that didn't end cleanly stands out
 
 The Doctor reads it: a crash inside a plugin is critical (with a button to turn it off), a plugin that keeps causing errors, sessions without a clean exit, hangs, Windows running out of memory, frequent hitches. It never changes anything in the game; turn it off when you're done.
+
+**On-screen overlay.** The Watcher window picks what the plugin shows in game:
+- **Text with the owl** (default): the status line stays on, with the pixel owl idling beside it (it looks around, blinks and bobs)
+- **Fade away**: the same, fading out after the number of seconds you choose (it comes back each time the game starts)
+- **Minimal**: just the owl and "SAGE" in the corner, as a sign that debug data is being collected
+- **Off**: nothing on screen; logging goes on
+
+*Top-right corner* moves it to the other side. The choice is saved in `SageWatcher.ini` next to the plugin, and a running game picks up a change within 5 seconds. Nothing is drawn on loading screens.
 
 ## Share and compare setups
 - Troubleshoot → **Share my setup (file)** writes a `.sage` file: a zip with the mod list, order, enabled state, Nexus links, plugins, game/LML version and the HTML report. Your folder paths are replaced by `<game>`.
@@ -352,6 +369,9 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 
 - **Refresh (F5)** re-reads mods.xml and every mod folder from disk, then analyzes again. If you have unapplied edits, Sage asks before dropping them.
 - **Analyze** re-runs the checks on what Sage already has loaded.
+- **Wise fix**, **Find the culprit** and **Watcher** are the featured buttons on the right, each with its owl and in the skin's accent colour. *Find the culprit* asks which mods to suspect; *Watcher* opens the Watcher window and reads **Watcher: on** while the plugin is installed.
+
+The **Overwrite** column in the mod list (formerly *OW*) shows a tick when the mod has LML's Overwrite flag set in `mods.xml` (Ctrl+O toggles it).
 
 ## Look
 
@@ -385,7 +405,7 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 
 **Click the blue Sage box** in the toolbar to switch to the next skin. It changes in place, with no restart and no lost work, and the owl hoots. **Right-click** it to pick any skin, or to turn the hoot off.
 
-The hoot is synthesised on the spot, with no sound file, and is a little different every time. By default it's a **random call** from all of them: real owls (great horned, barred, tawny, screech, saw-whet, long-eared) and funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Settings → Look and sound (or right-click the Sage box) picks the classic great horned owl, only real owls, only funny ones, or "surprise me", and the **volume** (30 % by default). Frontier hoots into a canyon; Underground hoots in a soft 8-bit voice.
+The hoot is synthesised on the spot, with no sound file, and is a little different every time. By default it's a **random call** from all of them: real owls (great horned, barred, tawny, screech, saw-whet, long-eared) and funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Settings → Look and sound (or right-click the Sage box) picks the classic great horned owl, only real owls, only funny ones, or "surprise me", and the **volume** (10 % by default). Frontier hoots into a canyon; Underground hoots in a soft 8-bit voice.
 
 When Sage starts, the owl flies a loop over the window and lands on the Sage box (Settings → Look and sound turns the flight or its hoot off; right-click the Sage box to replay it).
 

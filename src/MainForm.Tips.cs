@@ -85,6 +85,12 @@ namespace LmlSage
                 var relevant = found.Where(f => f.Mod != null).ToList();
                 Log("Community tips: " + posts.Count + " post(s) read, " + found.Count + " " + TipTag + " tip(s), " + added + " new" + (note != null && posts.Count == 0 ? " (" + note + ")" : ""));
                 if (added > 0) { RebuildRules(); }
+                if (!quiet && posts.Count == 0)
+                {
+                    if (MessageBox.Show(this, "Sage couldn't read the posts on its Nexus page" + (note != null ? ":\n" + note : ".") + "\n\nOpen the page in your browser, select the posts (Ctrl+A, Ctrl+C) and paste them into Sage? It picks up every " + TipTag + " in the text.", "Community tips", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                        PasteTips();
+                    return;
+                }
                 if (!quiet)
                     MessageBox.Show(this, posts.Count == 0 ? "Couldn't read the posts on Sage's Nexus page" + (note != null ? " (" + note + ")" : "") + "." :
                         found.Count == 0 ? "No " + TipTag + " posts yet on Sage's Nexus page. Be the first: Advisor → Add advice… → Share." :
@@ -120,6 +126,29 @@ namespace LmlSage
                     found.Add(tip);
                 }
             return found;
+        }
+
+        /// Opens the posts tab and takes the text you copy from it: every #SAGE-TIP# in it becomes a tip to keep or reject.
+        void PasteTips()
+        {
+            SettingsDialog.Open(Updates.NexusPage + "?tab=posts");
+            using (var f = new Form { Text = "Paste the posts from Sage's Nexus page", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 480), Font = Theme.UiFont, MinimizeBox = false, Padding = new Padding(12) })
+            {
+                var l = new Label { Dock = DockStyle.Top, Height = 44, UseMnemonic = false, Text = "The Posts tab is opening in your browser. Select the posts (Ctrl+A), copy (Ctrl+C) and paste them here (Ctrl+V). Sage keeps only the " + TipTag + " parts, with their links and the mods they name." };
+                var tb = new TextBox { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, Font = Theme.Mono };
+                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0) };
+                var cancel = new RetroButton { Text = "Cancel", AutoSize = true }; cancel.Click += (s, e) => f.Close();
+                var ok = new RetroButton { Text = "Read the tips", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 8, 0) }; ok.Click += (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); };
+                bar.Controls.Add(cancel); bar.Controls.Add(ok);
+                f.Controls.Add(tb); f.Controls.Add(l); f.Controls.Add(bar);
+                Theme.Apply(f); f.CancelButton = cancel;
+                if (f.ShowDialog(this) != DialogResult.OK || tb.Text.Trim().Length == 0) return;
+                // the pasted page: each tip's author is usually on a line just above it; keep it simple and credit "Nexus post"
+                var found = ParseTips(new[] { new ForumPost { Author = "a Nexus post", Text = tb.Text } }, new Miner(store.Mods, memory.Aliases));
+                int added = 0; foreach (var t in found) if (!Tips.Any(x => x.Id == t.Id)) { Tips.Add(t); added++; }
+                if (added > 0) { SaveTips(); RebuildRules(); }
+                MessageBox.Show(this, found.Count == 0 ? "No " + TipTag + " found in the pasted text." : found.Count + " tip(s) found, " + added + " new. They're in the Advisor marked " + TipTag + ".", "Community tips");
+            }
         }
 
         void RebuildRules()

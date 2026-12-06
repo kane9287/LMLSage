@@ -24,3 +24,5 @@ EXPORTS
   Module32FirstW
   Module32NextW
   FlushFileBuffers
+  GetPrivateProfileStringW
+  GetPrivateProfileIntW

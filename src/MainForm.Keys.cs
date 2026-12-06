@@ -230,6 +230,7 @@ namespace LmlSage
             sb.AppendLine();
             sb.AppendLine("Bound to: " + b.Display + "   (" + b.KindText.ToLowerInvariant() + ")");
             if (b.Note != null) sb.AppendLine("Note: " + b.Note);
+            if (b.OnKeyboard && System.Text.RegularExpressions.Regex.IsMatch(b.Raw ?? "", @"^\d+$")) sb.AppendLine("Read as: " + KeyScan.CodecText(b.Codec) + (b.Codec == KeyCodec.JavaScript ? " — the file points to a JavaScript key-code table" : b.Codec == KeyCodec.DirectInput ? " — the file talks about scan codes / DirectInput" : ""));
             if (b.OwnerOff) sb.AppendLine("Its plugin is turned off, so it isn't counted in clashes.");
             if (b.Kind == BindKind.GameAction && b.Action != null)
             {

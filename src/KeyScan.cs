@@ -114,6 +114,10 @@ namespace LmlSage
 
     public enum BindKind { Keyboard, Mouse, GameAction, Controller, Unset }
 
+    /// What a number in a mod's settings means. Most mods use Windows virtual-key codes; some point to the JavaScript
+    /// keyCode table (identical for nearly every key), some read DirectInput scan codes (DIK_*), which are different.
+    public enum KeyCodec { WindowsVk, JavaScript, DirectInput }
+
     /// One hotkey setting found in a mod's config file (or entered by hand for a key a mod hard-codes).
     public class ModBinding
     {
@@ -126,6 +130,8 @@ namespace LmlSage
         public GameControl Action;                      // game action the mod listens to
         public string Pad;                              // controller button text
         public bool PadOnly, Manual, OwnerOff, Odd;
+        public KeyCodec Codec;                          // how the number is meant: Windows key code, JavaScript keyCode, DirectInput scan code
+        public bool FromComment;                        // recognised because the comment above talks about keys/buttons
 
         public bool Active { get { return !OwnerOff && Kind != BindKind.Unset; } }
         public bool OnKeyboard { get { return Active && (Kind == BindKind.Keyboard || Kind == BindKind.Mouse); } }
@@ -305,6 +311,7 @@ namespace LmlSage
             bool json = file.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
             string section = ""; var inSection = new List<ModBinding>(); int sectionMods = 0; string modsFrom = null;
             var notKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var ctx = new KeyCtx { Codec = DetectCodec(text) };
             Action close = () =>
             {
                 foreach (var b in inSection) if ((b.Kind == BindKind.Keyboard || b.Kind == BindKind.Mouse) && sectionMods != 0) { b.SectionMods = sectionMods & ~b.Mods; b.Note = Join(b.Note, "held together with " + ModsText(sectionMods) + " (" + modsFrom + ")"); }
@@ -318,7 +325,7 @@ namespace LmlSage
                     foreach (Match m in JsonPair.Matches(l))
                     {
                         var g = m.Groups[2].Success ? m.Groups[2] : m.Groups[3];
-                        var b = Classify(m.Groups[1].Value, g.Value, false);
+                        var b = Classify(m.Groups[1].Value, g.Value, false, ctx);
                         if (b == null) continue;
                         b.Line = i; b.Start = g.Index; b.Length = g.Length; b.Raw = g.Value;
                         b.Owner = owner; b.File = file; b.OwnerOff = ownerOff; res.Add(b);
@@ -326,8 +333,9 @@ namespace LmlSage
                     continue;
                 }
                 string t = l.Trim();
-                if (t.StartsWith("[")) { close(); int cb = t.IndexOf(']'); section = (cb > 0 ? t.Substring(1, cb - 1) : t.Substring(1)).Trim(); continue; }
-                if (t.Length == 0 || t[0] == ';' || t[0] == '#' || t.StartsWith("//")) continue;
+                if (t.StartsWith("[")) { close(); int cb = t.IndexOf(']'); section = (cb > 0 ? t.Substring(1, cb - 1) : t.Substring(1)).Trim(); ctx.KeyComment = false; continue; }
+                if (t.Length == 0) { ctx.KeyComment = false; continue; }
+                if (t[0] == ';' || t[0] == '#' || t.StartsWith("//")) { if (KeyTalk.IsMatch(t)) ctx.KeyComment = true; continue; }
                 int eq = l.IndexOf('='); if (eq <= 0) continue;
                 string name = l.Substring(0, eq).Trim().Trim('"');
                 if (name.Length == 0 || name.Length > 80) continue;
@@ -362,7 +370,7 @@ namespace LmlSage
                 int idx = 0;
                 foreach (var part in parts)
                 {
-                    var b = Classify(name, part.Value, parts.Count > 1);
+                    var b = Classify(name, part.Value, parts.Count > 1, ctx);
                     if (b == null) { if (parts.Count > 1) { idx = -1; break; } continue; }
                     b.Line = i; b.Start = part.Key; b.Length = part.Value.Length; b.Raw = part.Value; b.Section = section;
                     b.Owner = owner; b.File = file; b.OwnerOff = ownerOff; b.ListIndex = parts.Count > 1 ? idx : -1; idx++;
@@ -381,8 +389,30 @@ namespace LmlSage
         static string Join(string a, string b) { return string.IsNullOrEmpty(a) ? b : a + "; " + b; }
 
         /// Decides whether `name = value` is a binding, and of which kind. Null = not a binding.
-        public static ModBinding Classify(string name, string v, bool inList)
+        /// While reading a file: its key codec, and whether the comment just above the current block talks about keys.
+        public class KeyCtx { public KeyCodec Codec; public bool KeyComment; }
+
+        /// A comment that really says the numbers below are keys: "Hold one of these buttons and press X", "key codes",
+        /// "set other kick inputs to -1 … instead of 71", a link to a key-code table.
+        static readonly Regex KeyTalk = new Regex(@"\b(press|hold)(ing)?\s+(down\s+)?(one of\s+)?(these|this|the|a|any)?\s*(key|keys|button|buttons)\b|\b(key|button)s?\s*(code|number)s?\b|keycode|virtual.?key|jvdhtmlckbk|\binputs?\b[^.;]*\b(instead of \d+|key ?numbers?|keyboard key|to -1)|\binstead of \d{2,3}\b", RegexOptions.IgnoreCase);
+        static readonly HashSet<string> NumberWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "fov", "seconds", "sec", "secs", "ms", "within", "pitch", "yaw", "roll", "turn", "rotation", "mix", "angle", "offset", "size", "width", "height", "max", "min", "percent", "level", "rate", "threshold", "timeout", "limit", "degrees", "taper", "chance", "mash", "resistance", "radius", "range", "volume", "weight", "health", "damage", "force", "time", "times", "count", "amount" };
+
+        /// A file that says how its numbers are meant: DirectInput scan codes, or the JavaScript keyCode table some mods link to.
+        public static KeyCodec DetectCodec(string text)
         {
+            if (Regex.IsMatch(text, @"\bDIK_[A-Z0-9]|scan ?codes?\b|directinput", RegexOptions.IgnoreCase)) return KeyCodec.DirectInput;
+            if (Regex.IsMatch(text, @"jvdhtmlckbk|keycode\.info|toptal\.com/developers/keycode|javascript key ?codes?|\bkeyCode\b|key numbers", RegexOptions.IgnoreCase)) return KeyCodec.JavaScript;
+            return KeyCodec.WindowsVk;
+        }
+
+        public static string CodecText(KeyCodec c) { return c == KeyCodec.DirectInput ? "DirectInput scan code" : c == KeyCodec.JavaScript ? "JavaScript keyCode (same as Windows for this key)" : "Windows key code"; }
+
+        public static ModBinding Classify(string name, string v, bool inList) { return Classify(name, v, inList, null); }
+
+        public static ModBinding Classify(string name, string v, bool inList, KeyCtx ctx)
+        {
+            ctx = ctx ?? new KeyCtx();
             var toks = Tokens(name);
             if (toks.Count == 0) return null;
             if (toks.Any(t => NotKeyWords.Contains(t))) return null;
@@ -395,7 +425,10 @@ namespace LmlSage
             string lv = v.ToLowerInvariant();
             bool boolish = lv == "0" || lv == "1" || lv == "true" || lv == "false" || lv == "on" || lv == "off" || lv == "yes" || lv == "no";
             if ((first == "enable" || first == "disable" || first == "use" || first == "show" || first == "is" || first == "allow") && boolish) return null;
-            var b = new ModBinding { Name = name, PadOnly = padNamed };
+            var b = new ModBinding { Name = name, PadOnly = padNamed, Codec = ctx.Codec };
+            // a number under a comment about keys/buttons ("Hold one of these buttons…") is a key code even without "Key" in its name
+            bool byComment = !keyish && ctx.KeyComment && Regex.IsMatch(v ?? "", @"^\s*(-1|\d{1,3})\s*$") && !toks.Any(t => NumberWords.Contains(t));
+            if (byComment) { keyish = true; keyNamed = true; b.FromComment = true; }
 
             // a game action by name: INPUT_JUMP (any setting), CUT_FREE / JUMP (key-like settings)
             if (Regex.IsMatch(v, @"^INPUT_[A-Z0-9_]+$", RegexOptions.IgnoreCase))
@@ -436,10 +469,18 @@ namespace LmlSage
             {
                 int n = int.Parse(v.Length > 6 ? "0" : v);
                 if (!keyNamed) return null;
-                if (n >= 4 && n <= 6) { b.Kind = BindKind.Mouse; b.Vk = n; return b; }
+                if (b.Codec == KeyCodec.DirectInput)
+                {
+                    int dv = VKeys.DikToVk(n); if (dv == 0) return null;
+                    b.Vk = dv; b.Kind = BindKind.Keyboard; b.Note = "DirectInput scan code " + n; return b;
+                }
+                if (!b.FromComment && n >= 4 && n <= 6) { b.Kind = BindKind.Mouse; b.Vk = n; return b; }
                 if (n < 8 || n > 0xFE) return null;
-                b.Vk = n; b.Kind = BindKind.Keyboard;
-                if (!VKeys.IsStandard(n)) { b.Odd = true; b.Note = "code " + n + " isn't a standard Windows key"; }
+                int vk2 = b.Codec == KeyCodec.JavaScript ? VKeys.JsToVk(n) : n;
+                if (b.FromComment && !VKeys.IsStandard(vk2)) return null;
+                b.Vk = vk2; b.Kind = BindKind.Keyboard;
+                if (b.FromComment) b.Note = "a key code (the comment above it talks about keys)";
+                if (!VKeys.IsStandard(vk2)) { b.Odd = true; b.Note = "code " + n + " isn't a standard " + (b.Codec == KeyCodec.JavaScript ? "key code" : "Windows key"); }
                 return b;
             }
             if (!VKeys.Parse(v, keyNamed, out vk, out mods)) return null;
@@ -587,7 +628,15 @@ namespace LmlSage
             string last = raw.Contains("+") ? raw.Substring(raw.LastIndexOf('+') + 1).Trim() : raw;
             if ((b.Kind == BindKind.Unset && string.IsNullOrEmpty(likeHint)) || last.Length == 0 || last == "-1" || last == "0" || last.Equals("none", StringComparison.OrdinalIgnoreCase))
                 last = b.File != null && b.File.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? "0" : (raw == "-1" || raw == "0" ? "0" : "Fx");
-            string k = VKeys.Format(vk, last);
+            string k;
+            if (b.Codec == KeyCodec.DirectInput && Regex.IsMatch(last, @"^(0[xX][0-9A-Fa-f]+|\d+)$"))
+            {
+                int d = VKeys.VkToDik(vk); if (d == 0) return null;
+                k = last.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? "0x" + d.ToString("X2") : d.ToString();
+            }
+            else if (last.StartsWith("DIK_", StringComparison.OrdinalIgnoreCase)) { var vn = VKeys.Format(vk, "VK_A"); k = vn == null ? null : "DIK_" + vn.Substring(3); }
+            else if (last.StartsWith("Keys.", StringComparison.OrdinalIgnoreCase)) { var vn = VKeys.Format(vk, "Insert"); k = vn == null ? null : "Keys." + vn; }
+            else k = VKeys.Format(vk, last);
             if (k == null) return null;
             if (mods == 0) return k;
             bool numericStyle = Regex.IsMatch(last, @"^(0[xX][0-9A-Fa-f]+|\d+)$");

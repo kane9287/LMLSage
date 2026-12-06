@@ -3,7 +3,7 @@
 # Sage embeds prebuilt/SageWatcher.asi and installs it only when the user turns the Watcher on.
 set -e
 cd "$(dirname "$0")"
-VER=${1:-0.2}; BUILD=${2:-2026.12.06}
+VER=${1:-0.3}; BUILD=${2:-2026.12.06}
 mkdir -p prebuilt obj
 llvm-lib /def:kernel32.def /machine:x64 /out:obj/kernel32.lib >/dev/null
 llvm-lib /def:scripthook.def /machine:x64 /out:obj/scripthook.lib >/dev/null

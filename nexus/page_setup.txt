@@ -3,7 +3,7 @@ Sage — Nexus page checklist
 
 Mod name ........ Sage - Doctor and Advisor for Lenny's Mod Loader
 Category ........ Utilities (Tools is the alternative)
-Version ......... 0.2
+Version ......... 0.3
 Summary ......... see summary.txt
 Description ..... paste description.bbcode in BBCode mode. Every image in it (header, owls, screenshots) loads
                   from GitHub (raw.githubusercontent.com/rams95blue/LMLSage/main/...), so pushing new art updates the page.
@@ -37,14 +37,26 @@ Permissions (your choice; these are suggestions)
   Donation points ................... your choice
 
 Main file
-  Name .......... Sage 0.2
-  Version ....... 0.2
+  Name .......... Sage 0.3
+  Version ....... 0.3
   Category ...... Main file  (move 0.1 to "Old files")
   Description ... Single exe. Extract anywhere and run. Requires Lenny's Mod Loader.
                   Source code on GitHub; SHA-256 in SHA256SUMS.txt on the GitHub release.
 
 Changelog (Nexus "Logs" tab)
-  0.2  Crash quirks: critical warning for two or more gameconfig.xml (the "Unknown error FFFFFFFF" crash),
+  0.3  Everything since 0.1 (the 0.2 builds were never published here).
+       Keys tab: every mod hotkey on one keyboard and mouse, clashes with the game and between mods, change wizard.
+         Reads Windows key codes, JavaScript keyCodes, DirectInput scan codes / DIK_ names, .NET Keys. names
+         and numbers a comment calls key codes; writes changes back in the same notation.
+       Merge wizard with per-line choices; Merge all; Wise fix (sure fixes, full backup first).
+       Plugins tab: search, details, profiles, "only essentials on". More Doctor checks.
+       Community #SAGE-TIP# tips from this page (or pasted) and your own advice.
+       Sage Watcher (optional debug plugin): crashes, culprit plugin, hangs, hitches, memory, read by the Doctor;
+         an idling pixel owl in game, or fade / minimal / off.
+       Featured toolbar buttons: Wise fix, Find the culprit, Watcher. "Overwrite" column (was OW).
+       Updates: mods already current aren't flagged; Mine is current. Colour tags, owl calls (volume 10 %),
+         start-up owl flight, one Sage at a time, settings in tabs.
+       Crash quirks: critical warning for two or more gameconfig.xml (the "Unknown error FFFFFFFF" crash),
          gameconfig for another game build, same ASI plugin in two folders, too-long paths, read-only mods.xml.
        Merge duplicate XML files (larger pool sizes for gameconfig.xml), as a new mod; decisions previewed.
        Sort button; shared rule list on GitHub with "Share rule…".

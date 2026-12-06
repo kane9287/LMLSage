@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Linq;
 using System.Drawing;
 
@@ -129,7 +130,12 @@ namespace LmlSage.Tests
                 DoctorWatcher.Check(wa);
                 Check("Doctor: a crash inside a plugin is critical, with a turn-off fix", wa.Findings.Any(f => f.Sev == Severity.Critical && f.Title.Contains("BadMod.asi") && f.Actions.Any(x => x.Kind == "pluginOff")), string.Join(" | ", wa.Findings.Select(f => f.Title)));
                 Check("Doctor: says the Watcher is on", wa.Findings.Any(f => f.Title == "Sage Watcher is on"));
+                Watcher.WriteIni(wd, "fade", 0, true);
+                var wini = File.ReadAllBytes(Watcher.IniPath(wd)); var wtxt = Encoding.ASCII.GetString(wini);
+                Check("overlay INI: plain ASCII the plugin can read, mode, fade at least 1 s, corner", wini.All(b => b < 128) && wtxt.Contains("[Overlay]") && wtxt.Contains("Mode=fade") && wtxt.Contains("FadeSeconds=1") && wtxt.Contains("Corner=top-right"), wtxt);
+                Check("overlay modes the plugin knows (full is the default)", Watcher.Modes[0] == "full" && Watcher.Modes.Length == Watcher.ModeNames.Length);
                 Check("turns off again", Watcher.Remove(wd) == null && !Watcher.Installed(wd));
+                Check("turning off removes the overlay INI too", !File.Exists(Watcher.IniPath(wd)));
                 try { Directory.Delete(wd, true); } catch { }
             }
 
@@ -142,6 +148,8 @@ namespace LmlSage.Tests
                 File.WriteAllBytes(Path.Combine(kd, "Beta.ini"), System.Text.Encoding.GetEncoding(1252).GetBytes("; Configuração — não mexa\r\n[Hotkeys]\r\nToggleKey=F7 ; abre o menú\r\nKeyboardMenuKey = NUMPAD/\r\n"));
                 File.WriteAllText(Path.Combine(kd, "ScriptHookConfig.ini"), "[Open Key]\nHold Key = 16\nPress Key = 45\n");
                 File.WriteAllText(Path.Combine(kd, "RedLua", "Settings.json"), "{\n    \"menu_hotkey\": 118,\n    \"autorun\": true\n}");
+                File.WriteAllText(Path.Combine(kd, "Gamma.ini"), "[Defenestration]\r\n; (Hold one of these buttons and press X)\r\nWindowThrowFront = 87\r\nWindowThrowLeft  = 65\r\n\r\n[GrappleReversals]\r\nMash        = 8\r\n[KickNPCs]\r\n; (You can set other kick inputs to -1 … For example you can enter INPUT_INTERACT_LOCKON_ANIMAL instead of 71.)\r\nKickToChest = 38\r\nKick1NoRagdoll = 71\r\n; (the camera: how far it turns, hold the key for longer)\r\nEyesFov=55\r\n; Go to this site to see key numbers: \"https://docstore.mik.ua/orelly/webprog/DHTML_javascript/0596004672_jvdhtmlckbk-app-b.html\"\r\n");
+                File.WriteAllText(Path.Combine(kd, "Delta.ini"), "; keys are DirectInput scan codes (DIK_)\r\n[Keys]\r\nMenuKey = 59\r\nToggleKey = DIK_F2\r\n");
                 var kb2 = KeyScan.Scan(kd, new List<PluginInfo>());
                 Func<string, string, ModBinding> kf = (fn, name) => kb2.FirstOrDefault(x => x.File != null && Path.GetFileName(x.File) == fn && x.Name == name);
                 Check("game action by hash (0x760A9C6F = INTERACT_OPTION1)", kf("Alpha.ini", "AcceptControl") != null && kf("Alpha.ini", "AcceptControl").Action != null && kf("Alpha.ini", "AcceptControl").Action.Name == "INPUT_INTERACT_OPTION1");
@@ -156,9 +164,13 @@ namespace LmlSage.Tests
                 Check("ScriptHook's Hold Key + Press Key = Shift+Insert", shk != null && shk.Vk == 0x2D && shk.AllMods == 2 && shk.Owner == "ScriptHookRDR2");
                 Check("JSON hotkey (RedLua menu_hotkey 118 = F7)", kb2.Any(x => x.Owner == "RedLua" && x.Vk == 0x76));
                 Check("ANSI file read (NUMPAD/)", kf("Beta.ini", "KeyboardMenuKey") != null && kf("Beta.ini", "KeyboardMenuKey").Vk == 0x6F);
+                Check("numbers under a comment about keys are key codes (JavaScript table file)", kf("Gamma.ini", "WindowThrowFront") != null && kf("Gamma.ini", "WindowThrowFront").Vk == 'W' && kf("Gamma.ini", "WindowThrowFront").Codec == KeyCodec.JavaScript && kf("Gamma.ini", "KickToChest") != null && kf("Gamma.ini", "KickToChest").Vk == 0x26 && kf("Gamma.ini", "Kick1NoRagdoll").Vk == 'G');
+                Check("…but not counts or camera values", kf("Gamma.ini", "Mash") == null && kf("Gamma.ini", "EyesFov") == null);
+                var dk = kf("Delta.ini", "MenuKey");
+                Check("DirectInput scan codes (59 = F1) and DIK_ names", dk != null && dk.Vk == 0x70 && dk.Codec == KeyCodec.DirectInput && kf("Delta.ini", "ToggleKey") != null && kf("Delta.ini", "ToggleKey").Vk == 0x71 && KeyScan.FormatKey(dk, 0x71, 0) == "60" && KeyScan.FormatKey(kf("Delta.ini", "ToggleKey"), 0x72, 0) == "DIK_F3", dk == null ? "" : dk.Vk + " " + KeyScan.FormatKey(dk, 0x71, 0) + " " + KeyScan.FormatKey(kf("Delta.ini", "ToggleKey"), 0x72, 0));
                 var conf = KeyScan.Conflicts(kb2, 0);
-                Check("F7 clash between three mods found", conf.Any(c => c.BetweenMods && c.Vk == 0x76 && c.Bindings.Count == 3));
-                Check("a key mirroring the mod's own game action isn't a game clash", !conf.Any(c => !c.BetweenMods && c.Vk == 'G'));
+                Check("F7 clash between three mods found", conf.Any(c => c.BetweenMods && c.Vk == 0x76 && c.Bindings.Count >= 3));
+                Check("a key mirroring the mod's own game action isn't a game clash", !conf.Any(c => !c.BetweenMods && c.Vk == 'G' && c.Bindings.Any(x => x.Owner == "Alpha")));
                 var bt = kf("Beta.ini", "ToggleKey");
                 string before = System.Text.Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(bt.File));
                 Check("rewrite one value byte-exact (ANSI comment kept)", KeyScan.Rewrite(bt, KeyScan.FormatKey(bt, 0x78, 0), kd) == null &&

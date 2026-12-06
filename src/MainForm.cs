@@ -60,6 +60,7 @@ namespace LmlSage
             Theme.SetSkin(settings.Skin); Theme.Compact = settings.CompactRows;
             memory = SageMemory.Load(Path.Combine(dataDir, "memory.xml"));
             web = new WebFetcher(Path.Combine(dataDir, "cache")) { NexusApiKey = settings.NexusKey, CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)) };
+            WebFetcher.KeySet = !string.IsNullOrWhiteSpace(settings.NexusKey);
             Text = "Sage"; Font = Theme.UiFont; Theme.DarkTitleBar(this); BackColor = Theme.Bg; ForeColor = Theme.Text;
             Size = new Size(1480, 900); MinimumSize = new Size(1000, 620); StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi;
             try { Icon = Theme.AppIcon ?? Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -71,7 +72,7 @@ namespace LmlSage
             Diag.Watch(this);
             analyzeTimer.Tick += (s, e) => { analyzeTimer.Stop(); Analyze(); };
             watchTimer.Tick += (s, e) => { watchTimer.Stop(); ExternalChange(); };
-            procTimer.Tick += (s, e) => UpdateLmlState();
+            procTimer.Tick += (s, e) => { UpdateLmlState(); UpdateWatcherButton(); };
             procTimer.Start();
             Shown += (s, e) =>
             {
@@ -119,7 +120,9 @@ namespace LmlSage
             btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => ApplyClicked());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
             var btRefresh = Btn("Refresh", "Re-read mods.xml and every mod folder from disk, then analyze again (F5)", (s, e) => ReloadPrompt());
-            var btWise = Btn("Wise fix", "One click: the fixes Sage is sure about, after a full backup (you see the list first)", (s, e) => WiseFix());
+            var btWise = Feature(Btn("Wise fix", "One click: the fixes Sage is sure about, after a full backup (you see the list first)", (s, e) => WiseFix()), "wise");
+            var btCulprit = Feature(Btn("Find the culprit", "Track a bug down to the mod (or plugin) behind it: Sage turns half the suspects off, you play, you answer, it halves again", (s, e) => StartBisect(null)), "troubleshoot");
+            btWatcher = Feature(Btn("Watcher", "Sage Watcher: debug data while you play (crashes, the plugin that crashed, hangs, stutter, memory). Click to turn it on or off and see what it logged", (s, e) => WatcherDialog()), "watcher");
             var btSort = Btn("Sort", "Sort the load order with the shared rules, Sage's own rules and authors' instructions (preview first)", (s, e) => SortLoadOrder());
             var btLml = Btn("LML Manager", "Open Lenny's Mod Manager to install, update and reorder mods. Sage refreshes when it saves.", (s, e) => OpenLmlManager());
             var btBackups = Btn("Backups", "Restore, compare or make backups", (s, e) => ShowBackups());
@@ -157,7 +160,7 @@ namespace LmlSage
             more.DropDownItems.Add("Settings…", null, (s, e) => OpenSettings());
             more.DropDownItems.Add("About Sage…", null, (s, e) => ShowAbout());
             foreach (ToolStripItem i in more.DropDownItems) i.ForeColor = Theme.Text;
-            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btWise, btSort, btSave, btBackups, trouble, more });
+            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more, new ToolStripSeparator(), btWise, btCulprit, btWatcher });
             ThemeMenu(trouble); ThemeMenu(more);
             foreach (ToolStripItem it in tools.Items) it.ForeColor = Theme.Text;
             UpdateLogo();
@@ -191,7 +194,7 @@ namespace LmlSage
             lvMods = new ListView { Dock = DockStyle.Fill, View = View.Details, AllowDrop = true, MultiSelect = true, HideSelection = false };
             Theme.DarkList(lvMods, PaintModCell);
             lvMods.Columns.Add("#", 38, HorizontalAlignment.Right); lvMods.Columns.Add("On", 38); lvMods.Columns.Add("Mod", 236); lvMods.Columns.Add("Ver", 58); lvMods.Columns.Add("Wins", 54, HorizontalAlignment.Right);
-            lvMods.Columns.Add("Lost", 52, HorizontalAlignment.Right); lvMods.Columns.Add("Notes", 180); lvMods.Columns.Add("OW", 34);
+            lvMods.Columns.Add("Lost", 52, HorizontalAlignment.Right); lvMods.Columns.Add("Notes", 180); lvMods.Columns.Add("Overwrite", 72);
             lvMods.SelectedIndexChanged += (s, e) => { ShowModDetails(); TintRelated(); UpdateHeaders(); };
             lvMods.ItemDrag += (s, e) => { if (store != null && e.Button == MouseButtons.Left && lvMods.SelectedItems.Count > 0) lvMods.DoDragDrop(new ModDrag(), DragDropEffects.Move); };
             lvMods.DragEnter += (s, e) => e.Effect = e.Data.GetDataPresent(typeof(ModDrag)) ? DragDropEffects.Move : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
@@ -258,6 +261,25 @@ namespace LmlSage
             bisectBar = new InfoBar();
             Controls.Add(split); Controls.Add(bisectBar); Controls.Add(banner); Controls.Add(tools); Controls.Add(status);
             Load += (s, e) => { try { split.SplitterDistance = (int)(ClientSize.Width * 0.44); } catch { } };
+        }
+
+        ToolStripButton btWatcher;
+
+        /// A toolbar button that stands out: its owl, bold, in the skin's accent colour.
+        ToolStripButton Feature(ToolStripButton b, string owl)
+        {
+            try { var im = Theme.OwlArt(owl); if (im != null) { b.Image = new Bitmap(im, new Size(20, 20)); b.DisplayStyle = ToolStripItemDisplayStyle.ImageAndText; b.ImageScaling = ToolStripItemImageScaling.None; } } catch { }
+            b.Font = new Font(Theme.UiFont, FontStyle.Bold); b.ForeColor = Theme.Text; b.Tag = "feature"; b.Padding = new Padding(4, 1, 6, 1); b.Margin = new Padding(3, 1, 3, 1);
+            return b;
+        }
+
+        void UpdateWatcherButton()
+        {
+            if (btWatcher == null) return;
+            bool on = store != null && Watcher.Installed(store.GameDir);
+            string t = Theme.Caps(on ? "Watcher: on" : "Watcher");
+            if (btWatcher.Text != t) btWatcher.Text = t;
+            string tag = on ? "feature-on" : "feature"; if (!tag.Equals(btWatcher.Tag)) { btWatcher.Tag = tag; btWatcher.Invalidate(); }
         }
 
         ToolStripButton Btn(string text, string tip, EventHandler h) { var b = new ToolStripButton(Theme.Caps(text)) { ToolTipText = tip, ForeColor = Theme.Text, Margin = new Padding(2, 0, 2, 0) }; b.Click += h; return b; }
@@ -2621,6 +2643,8 @@ namespace LmlSage
             SuspendLayout();
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) Theme.Remap(f, before, after);
             UpdateLogo();
+            foreach (ToolStripItem ti in tools.Items) if ((ti.Tag as string ?? "").StartsWith("feature")) { ti.ForeColor = Theme.Text; ti.Invalidate(); }
+            UpdateWatcherButton();
             FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); FillKeys(); ShowModDetails(); UpdateHeaders();
             ResumeLayout(true); Invalidate(true);
             Log("Skin: " + Theme.SkinName);
@@ -2649,10 +2673,10 @@ namespace LmlSage
             }
             m.Items.Add(call);
             var vol = new ToolStripMenuItem("Owl volume") { ForeColor = Theme.Text };
-            foreach (int v in new[] { 10, 20, 30, 50, 75, 100 })
+            foreach (int v in new[] { 5, 10, 20, 30, 50, 75, 100 })
             {
                 int vv = v;
-                vol.DropDownItems.Add(new ToolStripMenuItem(v + " %" + (v == 30 ? "  (default)" : ""), null, (s, e) => { settings.OwlVolume = vv; ApplyQol(); SaveSettingsQuiet(); Hoot.Play(Theme.Flavor); }) { Checked = settings.OwlVolume == v, ForeColor = Theme.Text });
+                vol.DropDownItems.Add(new ToolStripMenuItem(v + " %" + (v == 10 ? "  (default)" : ""), null, (s, e) => { settings.OwlVolume = vv; ApplyQol(); SaveSettingsQuiet(); Hoot.Play(Theme.Flavor); }) { Checked = settings.OwlVolume == v, ForeColor = Theme.Text });
             }
             m.Items.Add(vol);
             m.Items.Add(new ToolStripMenuItem("Replay the start-up flight", null, (s, e) => { var r = logoItem.Bounds; OwlFlight.Fly(this, tools.PointToScreen(new Point(r.Left + 10, r.Top + r.Height / 2))); if (settings.OwlSound) Hoot.Play(Theme.Flavor); }) { ForeColor = Theme.Text });
@@ -2666,7 +2690,7 @@ namespace LmlSage
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
                     bool gameChanged = store == null || !string.Equals(store.GameDir, settings.GameDir, StringComparison.OrdinalIgnoreCase);
-                    settings.Save(); web.NexusApiKey = settings.NexusKey; web.CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)); UpdateHeaders();
+                    settings.Save(); web.NexusApiKey = settings.NexusKey; WebFetcher.KeySet = !string.IsNullOrWhiteSpace(settings.NexusKey); web.CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)); UpdateHeaders();
                     ApplyQol(); FillMods();
                     if (d.SkinChanged) SwitchSkin(settings.Skin, true);
                     if (gameChanged) LoadGame();

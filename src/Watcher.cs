@@ -38,7 +38,21 @@ namespace LmlSage
         public static string Remove(string gameDir)
         {
             if (Plugins.GameRunning()) return "close the game first";
-            try { if (File.Exists(AsiPath(gameDir))) File.Delete(AsiPath(gameDir)); return null; } catch (Exception ex) { return ex.Message; }
+            try { if (File.Exists(AsiPath(gameDir))) File.Delete(AsiPath(gameDir)); if (File.Exists(IniPath(gameDir))) File.Delete(IniPath(gameDir)); return null; } catch (Exception ex) { return ex.Message; }
+        }
+
+        public static string IniPath(string gameDir) { return Path.Combine(gameDir, "SageWatcher.ini"); }
+        public static readonly string[] Modes = { "full", "minimal", "fade", "off" };
+        public static readonly string[] ModeNames = { "Text and a little owl (idling) — default", "Minimal: just the owl and \"SAGE\" in the corner", "Text and owl, fading away after a few seconds", "Nothing on screen (still logging)" };
+
+        /// The overlay settings the plugin re-reads every 5 s (so they change while you play).
+        public static void WriteIni(string gameDir, string mode, int fadeSeconds, bool right)
+        {
+            try
+            {
+                File.WriteAllText(IniPath(gameDir), "; Sage Watcher overlay - written by Sage (Troubleshoot > Sage Watcher)\r\n[Overlay]\r\nMode=" + mode + "\r\nFadeSeconds=" + Math.Max(1, fadeSeconds) + "\r\nCorner=" + (right ? "top-right" : "top-left") + "\r\n");
+            }
+            catch { }
         }
 
         public class Session

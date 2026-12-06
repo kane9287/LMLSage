@@ -322,7 +322,7 @@ namespace LmlSage
                     rt.Clear();
                     bool on = Watcher.Installed(g);
                     AppendRt(rt, on ? "ON — SageWatcher.asi is in the game folder.\n" : "OFF\n", Theme.UiBold, on ? Theme.Good : Theme.Muted);
-                    AppendRt(rt, "\nWhen it's on, a line at the top of the screen says \"Sage " + AppInfo.Version + " (build " + AppInfo.Build + ") - Watcher collecting debug data\", and it writes SageWatcher.log next to RDR2.exe: frame rate and the worst frame every 30 s, memory, where you are and the in-game time, long hitches, hangs, serious errors with the plugin they came from, crashes (which module crashed), and whether the game closed normally. It needs ScriptHookRDR2. It never changes anything in the game; turn it off when you're done (it costs a little performance).\n", Theme.UiFont, Theme.Text);
+                    AppendRt(rt, "\nWhen it's on, a little owl idles at the top of the screen next to \"Sage " + AppInfo.Version + " (build " + AppInfo.Build + ") - Watcher collecting debug data\" (change that below), and it writes SageWatcher.log next to RDR2.exe: frame rate and the worst frame every 30 s, memory, where you are and the in-game time, long hitches, hangs, serious errors with the plugin they came from, crashes (which module crashed), and whether the game closed normally. It needs ScriptHookRDR2. It never changes anything in the game; turn it off when you're done (it costs a little performance).\n", Theme.UiFont, Theme.Text);
                     var ss = Watcher.Read(g);
                     if (ss.Count > 0)
                     {
@@ -333,6 +333,24 @@ namespace LmlSage
                     }
                 };
                 show();
+                // the overlay: text + idling owl (default), minimal owl, fade away, or nothing
+                var ov = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 70, WrapContents = true, Padding = new Padding(0, 8, 0, 0) };
+                var cbMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360, Margin = new Padding(0, 2, 10, 0) }; cbMode.Items.AddRange(Watcher.ModeNames);
+                cbMode.SelectedIndex = Math.Max(0, Array.IndexOf(Watcher.Modes, settings.WatcherOverlay));
+                var nuFade = new NumericUpDown { Minimum = 1, Maximum = 600, Width = 60, Value = Math.Max(1, Math.Min(600, settings.WatcherFade)), Margin = new Padding(0, 2, 4, 0) };
+                var cbRight = new CheckBox { Text = "Top-right corner", AutoSize = true, Checked = settings.WatcherRight, Margin = new Padding(10, 5, 0, 0) };
+                Action saveOv = () =>
+                {
+                    settings.WatcherOverlay = Watcher.Modes[Math.Max(0, cbMode.SelectedIndex)]; settings.WatcherFade = (int)nuFade.Value; settings.WatcherRight = cbRight.Checked; SaveSettingsQuiet();
+                    if (Watcher.Installed(g)) Watcher.WriteIni(g, settings.WatcherOverlay, settings.WatcherFade, settings.WatcherRight);
+                    nuFade.Enabled = cbMode.SelectedIndex == 2;
+                };
+                cbMode.SelectedIndexChanged += (s, e) => saveOv(); nuFade.ValueChanged += (s, e) => saveOv(); cbRight.CheckedChanged += (s, e) => saveOv();
+                nuFade.Enabled = cbMode.SelectedIndex == 2;
+                ov.Controls.Add(new Label { Text = "On screen:", AutoSize = true, Margin = new Padding(0, 6, 6, 0) }); ov.Controls.Add(cbMode);
+                ov.Controls.Add(new Label { Text = "fade after", AutoSize = true, Margin = new Padding(0, 6, 4, 0) }); ov.Controls.Add(nuFade); ov.Controls.Add(new Label { Text = "s", AutoSize = true, Margin = new Padding(0, 6, 0, 0) });
+                ov.Controls.Add(cbRight);
+                ov.Controls.Add(new Label { Text = "Changes reach the game within 5 seconds, even while you play.", AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 6, 0, 0) });
                 var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(0, 6, 0, 0) };
                 var toggle = new RetroButton { Text = Watcher.Installed(g) ? "Turn it off" : "Turn it on", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 6, 0) };
                 toggle.Click += (s, e) =>
@@ -340,6 +358,7 @@ namespace LmlSage
                     bool on = Watcher.Installed(g);
                     var err = on ? Watcher.Remove(g) : Watcher.Install(g);
                     if (err != null) { MessageBox.Show(f, (on ? "Couldn't turn it off: " : "Couldn't turn it on: ") + err, "Sage Watcher"); return; }
+                    if (!on) Watcher.WriteIni(g, settings.WatcherOverlay, settings.WatcherFade, settings.WatcherRight);
                     settings.Watcher = !on; SaveSettingsQuiet();
                     Log(on ? "Sage Watcher turned off (SageWatcher.asi removed)" : "Sage Watcher turned on (SageWatcher.asi added next to RDR2.exe)");
                     toggle.Text = !on ? "Turn it off" : "Turn it on"; show();
@@ -351,10 +370,11 @@ namespace LmlSage
                 clear.Click += (s, e) => { try { if (File.Exists(Watcher.LogPath(g))) File.Delete(Watcher.LogPath(g)); } catch (Exception ex) { MessageBox.Show(f, ex.Message, "Sage Watcher"); } show(); };
                 var close = new RetroButton { Text = "Close", AutoSize = true }; close.Click += (s, e) => f.Close();
                 bar.Controls.AddRange(new Control[] { toggle, open, clear, close });
-                f.Controls.Add(Theme.Sunk(rt)); f.Controls.Add(head); f.Controls.Add(bar);
+                f.Controls.Add(Theme.Sunk(rt)); f.Controls.Add(head); f.Controls.Add(ov); f.Controls.Add(bar);
                 Theme.Apply(f); f.CancelButton = close;
                 f.ShowDialog(this);
             }
+            UpdateWatcherButton();
             Analyze();
         }
     }

@@ -501,7 +501,48 @@ namespace LmlSage
                 { "NUMPADSUBTRACT", 0x6D }, { "NUMPADMINUS", 0x6D }, { "NUMPADADD", 0x6B }, { "NUMPADPLUS", 0x6B }, { "NUMPADDECIMAL", 0x6E }, { "NUMPADPERIOD", 0x6E },
                 { "NUMPADDOT", 0x6E }, { "PRINTSCREEN", 0x2C }, { "PRINT", 0x2C }, { "BREAK", 0x13 }, { "SCROLLLOCK", 0x91 }, { "CAPSLOCK", 0x14 }, { "BACKTICK", 0xC0 }, { "BACKQUOTE", 0xC0 } })
                 Names[kv.Key] = kv.Value;
+            // System.Windows.Forms.Keys names (.NET scripts write "Keys.D1", "NumPad5", "OemMinus"…)
+            for (int i = 0; i <= 9; i++) { Names["D" + i] = '0' + i; Names["NumPad" + i] = 0x60 + i; }
+            foreach (var kv in new Dictionary<string, int> { { "OEMMINUS", 0xBD }, { "OEMPLUS", 0xBB }, { "OEMCOMMA", 0xBC }, { "OEMPERIOD", 0xBE }, { "OEMQUESTION", 0xBF }, { "OEMTILDE", 0xC0 },
+                { "OEMOPENBRACKETS", 0xDB }, { "OEMCLOSEBRACKETS", 0xDD }, { "OEMPIPE", 0xDC }, { "OEMQUOTES", 0xDE }, { "OEMSEMICOLON", 0xBA }, { "OEMBACKSLASH", 0xE2 },
+                { "NEXT", 0x22 }, { "PRIOR", 0x21 }, { "RETURN", 0x0D }, { "CAPITAL", 0x14 }, { "LCONTROLKEY", 0xA2 }, { "RCONTROLKEY", 0xA3 }, { "LSHIFTKEY", 0xA0 },
+                { "RSHIFTKEY", 0xA1 }, { "SHIFTKEY", 0x10 }, { "CONTROLKEY", 0x11 }, { "LMENU", 0xA4 }, { "RMENU", 0xA5 }, { "XBUTTON1", 0x05 }, { "XBUTTON2", 0x06 },
+                { "SUBTRACT", 0x6D }, { "ADD", 0x6B }, { "MULTIPLY", 0x6A }, { "DIVIDE", 0x6F }, { "DECIMAL", 0x6E }, { "SCROLL", 0x91 }, { "NUMLOCK", 0x90 } })
+                if (!Names.ContainsKey(kv.Key)) Names[kv.Key] = kv.Value;
         }
+
+        /// DirectInput scan codes (DIK_*) → Windows key codes, for mods that read the keyboard through DirectInput.
+        public static readonly Dictionary<int, int> Dik = new Dictionary<int, int>
+        {
+            { 0x01, 0x1B }, { 0x0C, 0xBD }, { 0x0D, 0xBB }, { 0x0E, 0x08 }, { 0x0F, 0x09 }, { 0x1A, 0xDB }, { 0x1B, 0xDD }, { 0x1C, 0x0D }, { 0x1D, 0xA2 },
+            { 0x27, 0xBA }, { 0x28, 0xDE }, { 0x29, 0xC0 }, { 0x2A, 0xA0 }, { 0x2B, 0xDC }, { 0x33, 0xBC }, { 0x34, 0xBE }, { 0x35, 0xBF }, { 0x36, 0xA1 },
+            { 0x37, 0x6A }, { 0x38, 0xA4 }, { 0x39, 0x20 }, { 0x3A, 0x14 }, { 0x45, 0x90 }, { 0x46, 0x91 }, { 0x47, 0x67 }, { 0x48, 0x68 }, { 0x49, 0x69 },
+            { 0x4A, 0x6D }, { 0x4B, 0x64 }, { 0x4C, 0x65 }, { 0x4D, 0x66 }, { 0x4E, 0x6B }, { 0x4F, 0x61 }, { 0x50, 0x62 }, { 0x51, 0x63 }, { 0x52, 0x60 },
+            { 0x53, 0x6E }, { 0x57, 0x7A }, { 0x58, 0x7B }, { 0x9C, 0x10D }, { 0x9D, 0xA3 }, { 0xB5, 0x6F }, { 0xB8, 0xA5 }, { 0xC5, 0x13 }, { 0xC7, 0x24 },
+            { 0xC8, 0x26 }, { 0xC9, 0x21 }, { 0xCB, 0x25 }, { 0xCD, 0x27 }, { 0xCF, 0x23 }, { 0xD0, 0x28 }, { 0xD1, 0x22 }, { 0xD2, 0x2D }, { 0xD3, 0x2E },
+        };
+        static readonly Dictionary<string, int> DikNames = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "RETURN", 0x0D }, { "LCONTROL", 0xA2 }, { "RCONTROL", 0xA3 }, { "LMENU", 0xA4 }, { "RMENU", 0xA5 }, { "LSHIFT", 0xA0 }, { "RSHIFT", 0xA1 },
+            { "SUBTRACT", 0x6D }, { "ADD", 0x6B }, { "DECIMAL", 0x6E }, { "DIVIDE", 0x6F }, { "MULTIPLY", 0x6A }, { "NUMPADENTER", 0x10D }, { "MINUS", 0xBD },
+            { "EQUALS", 0xBB }, { "LBRACKET", 0xDB }, { "RBRACKET", 0xDD }, { "SEMICOLON", 0xBA }, { "APOSTROPHE", 0xDE }, { "GRAVE", 0xC0 }, { "BACKSLASH", 0xDC },
+            { "COMMA", 0xBC }, { "PERIOD", 0xBE }, { "SLASH", 0xBF }, { "CAPITAL", 0x14 }, { "NUMLOCK", 0x90 }, { "SCROLL", 0x91 }, { "PRIOR", 0x21 }, { "NEXT", 0x22 },
+            { "BACK", 0x08 }, { "ESCAPE", 0x1B }, { "SPACE", 0x20 }, { "TAB", 0x09 }, { "HOME", 0x24 }, { "END", 0x23 }, { "INSERT", 0x2D }, { "DELETE", 0x2E },
+            { "UP", 0x26 }, { "DOWN", 0x28 }, { "LEFT", 0x25 }, { "RIGHT", 0x27 }, { "PAUSE", 0x13 },
+        };
+        public static int DikToVk(int dik)
+        {
+            int v; if (Dik.TryGetValue(dik, out v)) return v;
+            if (dik >= 0x02 && dik <= 0x0B) return dik == 0x0B ? '0' : '1' + dik - 2;
+            const string r1 = "QWERTYUIOP", r2 = "ASDFGHJKL", r3 = "ZXCVBNM";
+            if (dik >= 0x10 && dik <= 0x19) return r1[dik - 0x10]; if (dik >= 0x1E && dik <= 0x26) return r2[dik - 0x1E]; if (dik >= 0x2C && dik <= 0x32) return r3[dik - 0x2C];
+            if (dik >= 0x3B && dik <= 0x44) return 0x70 + dik - 0x3B;
+            return 0;
+        }
+        public static int VkToDik(int vk) { for (int d = 1; d < 0xEE; d++) if (DikToVk(d) == vk) return d; if (vk == 0x10) return 0x2A; if (vk == 0x11) return 0x1D; if (vk == 0x12) return 0x38; return 0; }
+
+        /// JavaScript keyCode values (the table some mods link to): the same as Windows' except Firefox's ; = - (59, 61, 173).
+        public static int JsToVk(int js) { return js == 59 ? 0xBA : js == 61 ? 0xBB : js == 173 ? 0xBD : js; }
 
         public static bool IsMouse(int vk) { return vk == 1 || vk == 2 || (vk >= 4 && vk <= 6) || vk == 0x100 || vk == 0x101; }
         /// A key Windows knows by name (anything else is an odd code a mod may not really react to).
@@ -532,6 +573,8 @@ namespace LmlSage
         {
             vk = 0;
             if (s.StartsWith("VK_", StringComparison.OrdinalIgnoreCase)) s = s.Substring(3);
+            else if (s.StartsWith("Keys.", StringComparison.OrdinalIgnoreCase)) s = s.Substring(5);                    // .NET Keys enum (ScriptHookRDR2DotNet scripts)
+            else if (s.StartsWith("DIK_", StringComparison.OrdinalIgnoreCase)) { int d; return DikNames.TryGetValue(s.Substring(4).Replace("_", ""), out d) && (vk = d) > 0 || Names.TryGetValue(s.Substring(4), out vk); }   // DirectInput names
             if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                 return int.TryParse(s.Substring(2), System.Globalization.NumberStyles.HexNumber, null, out vk) && (vk >= 8 || (vk >= 1 && vk != 3)) && vk <= 0xFE;
             if (s.Length == 1 && char.IsLetterOrDigit(s[0])) { vk = char.ToUpperInvariant(s[0]); return true; }

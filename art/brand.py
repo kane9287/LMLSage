@@ -73,8 +73,8 @@ d.rectangle([14,14,W2-15,H2-15],outline=INKC,width=3); d.rectangle([24,24,W2-25,
 big=owl("plain",400); hd.paste(big,(70,75),big)
 tx=520
 wf=mont(140,300); xe=tracked(d,tx,62,"SAGE",wf,INKC,40)
-pill=mont(30,500); vw=d.textlength("v0.2",font=pill); px0=int(xe+18)
-d.rounded_rectangle([px0,118,px0+vw+34,160],radius=21,fill=RED); d.text((px0+17,121),"v0.2",font=pill,fill=PAPERC)
+pill=mont(30,500); vw=d.textlength("v0.3",font=pill); px0=int(xe+18)
+d.rounded_rectangle([px0,118,px0+vw+34,160],radius=21,fill=RED); d.text((px0+17,121),"v0.3",font=pill,fill=PAPERC)
 d.text((tx+6,232),"Doctor · Advisor · Troubleshooter",font=gar(48,600),fill=INKC)
 d.text((tx+6,292),"a wise companion for Lenny's Mod Loader",font=gar(38,400),fill=(110,80,50))
 d.line([(tx+6,352),(tx+640,352)],fill=INKC,width=2)

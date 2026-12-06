@@ -80,6 +80,9 @@ namespace LmlSage
 
         public static string Describe(Exception ex) { return ErrText(ex); }
 
+        /// Set when the user has a Nexus API key, so messages don't ask for one again.
+        public static bool KeySet;
+
         static string ErrText(Exception ex)
         {
             var we = ex as WebException;
@@ -87,7 +90,9 @@ namespace LmlSage
             {
                 var code = (int)((HttpWebResponse)we.Response).StatusCode;
                 if (code == 401) return "401 Unauthorized — check your Nexus API key.";
-                if (code == 403) return "403 Forbidden — the site blocked automated access (Cloudflare/adult-content gate). Add a Nexus API key in Settings, or open the page and paste the text.";
+                if (code == 403) return KeySet
+                    ? "403 Forbidden — Nexus blocks programs from reading its web pages (your API key covers the official API, but comments and posts aren't in it). Open the page in your browser and paste the text into Sage."
+                    : "403 Forbidden — the site blocked automated access (Cloudflare/adult-content gate). Add a Nexus API key in Settings, or open the page and paste the text.";
                 if (code == 404) return "404 Not found.";
                 if (code == 429) return "429 Rate limited — try again later.";
                 return code + " " + ((HttpWebResponse)we.Response).StatusDescription;
@@ -153,7 +158,7 @@ namespace LmlSage
                 int end = part.IndexOf("<div class=\"tabbed-block", 1, StringComparison.OrdinalIgnoreCase); if (end > 0) part = part.Substring(0, end);
                 fr.Links.AddRange(Regex.Matches(part, @"href=""(https?://[^""]+)""").Cast<Match>().Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)));
                 fr.Text = TextTools.HtmlToText(part);
-                if (fr.Text.Length < 200 && html.IndexOf("challenge", StringComparison.OrdinalIgnoreCase) >= 0) { fr.Error = (fr.Error == null ? "" : fr.Error + " | ") + "Nexus returned a browser check page; set a Nexus API key in Settings."; fr.Text = ""; }
+                if (fr.Text.Length < 200 && html.IndexOf("challenge", StringComparison.OrdinalIgnoreCase) >= 0) { fr.Error = (fr.Error == null ? "" : fr.Error + " | ") + (KeySet ? "Nexus returned a browser check page instead of the mod page." : "Nexus returned a browser check page; set a Nexus API key in Settings."); fr.Text = ""; }
                 else if (fr.Version == null && fr.Error != null) { }   // keep the API's reason (e.g. a bad key): the page gave no version either
                 else fr.Error = null;
             }

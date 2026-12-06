@@ -556,6 +556,8 @@ namespace LmlSage
             {
                 var btn = it as ToolStripButton;
                 bool pressed = it.Pressed || (btn != null && btn.Checked);
+                var ft = it.Tag as string;
+                if (ft != null && ft.StartsWith("feature")) { FeaturePill(g, it, ft == "feature-on" ? Good : Accent, pressed); return; }
                 if (!pressed && !it.Selected) return;
                 var r = new Rectangle(0, 0, it.Width, it.Height);
                 switch (Style)
@@ -569,9 +571,31 @@ namespace LmlSage
                     default: using (var b = new SolidBrush(pressed ? Panel2 : Sel)) g.FillRectangle(b, r); break;
                 }
             }
+            /// Wise fix, Find the culprit and Watcher: always framed and tinted in the skin's accent, so they stand out.
+            static void FeaturePill(Graphics g, ToolStripItem it, Color c, bool pressed)
+            {
+                var r = new Rectangle(1, 1, it.Width - 3, it.Height - 3);
+                int a = pressed ? 150 : it.Selected ? 105 : 60;
+                var old = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = Rounded(r, 4))
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(a, c))) g.FillPath(b, path);
+                    using (var p = new Pen(c, it.Selected ? 2f : 1.5f)) g.DrawPath(p, path);
+                }
+                g.SmoothingMode = old;
+            }
+            static GraphicsPath Rounded(Rectangle r, int rad)
+            {
+                var p = new GraphicsPath(); int d = rad * 2;
+                p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+                p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+                p.CloseFigure(); return p;
+            }
             protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
             {
                 bool inMenu = e.Item.Owner is ToolStripDropDown;
+                var ftag = e.Item.Tag as string;
+                if (ftag != null && ftag.StartsWith("feature") && !inMenu) { e.TextColor = Text; base.OnRenderItemText(e); return; }
                 if (e.Item.Selected && inMenu && Style != SkinStyle.Metro) e.TextColor = Color.White;
                 else if (e.TextColor == SystemColors.ControlText || e.TextColor == SystemColors.MenuText || e.TextColor.IsEmpty) e.TextColor = Text;
                 if (e.Item.Owner is StatusStrip && Metro) e.TextColor = Color.White;

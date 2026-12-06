@@ -12,8 +12,8 @@ namespace LmlSage
         static System.Media.SoundPlayer player;
         static readonly Random rnd = new Random();
 
-        /// 0..1, applied to the samples (SoundPlayer has no volume of its own). Default 30 %.
-        public static double Volume = 0.30;
+        /// 0..1, applied to the samples (SoundPlayer has no volume of its own). Default 10 %.
+        public static double Volume = 0.10;
         /// "everything" (default: any call), "classic" (the great horned owl), "natural" (a random real owl), "funny", "surprise" (mostly real, now and then silly).
         public static string Style = "everything";
 

@@ -24,7 +24,7 @@ namespace LmlSage
         public bool CheckUpdates = true;     // mod updates (with an API key), Sage updates, at most twice a day
         public bool SharedRules = true;      // download the community rule list from GitHub
         public bool OwlSound = true;         // hoot when the skin is switched from the Sage box
-        public int OwlVolume = 30;           // percent
+        public int OwlVolume = 10;           // percent
         public string HootStyle = "everything"; // Hoot.Styles (default: a random call, real or funny)
         public bool StartupFlight = true;    // the owl's loop over the window at start-up
         public bool StartupHoot = true;      // … with a hoot
@@ -42,6 +42,7 @@ namespace LmlSage
         public bool ColorRowsTint = true;    // colour-coded mods tint the whole row (else a stripe only)
         public bool TipsScan = true;         // Advisor: read #SAGE-TIP# posts from the Sage Nexus page
         public bool Watcher;                 // Sage Watcher ASI (debug data collector) — off by default
+        public string WatcherOverlay = "full"; public int WatcherFade = 15; public bool WatcherRight;
         public string File;
 
         public static Settings Load(string dataDir)
@@ -87,15 +88,19 @@ namespace LmlSage
                     case "ColorRowsTint": s.ColorRowsTint = v != "0"; break;
                     case "TipsScan": s.TipsScan = v != "0"; break;
                     case "Watcher": s.Watcher = v == "1"; break;
+                    case "WatcherOverlay": if (Array.IndexOf(LmlSage.Watcher.Modes, v) >= 0) s.WatcherOverlay = v; break;
+                    case "WatcherFade": int.TryParse(v, out s.WatcherFade); s.WatcherFade = Math.Max(1, Math.Min(600, s.WatcherFade)); break;
+                    case "WatcherRight": s.WatcherRight = v == "1"; break;
                 }
             }
             if (version < 4 && s.HootStyle == "classic") s.HootStyle = "everything";   // random calls are the default from settings version 4 on
+            if (version < 5 && s.OwlVolume == 30) s.OwlVolume = 10;                         // 10 % is the default from 0.3 on
             return s;
         }
         public void Save()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; Sage settings"); sb.AppendLine("SettingsVersion=4");
+            sb.AppendLine("; Sage settings"); sb.AppendLine("SettingsVersion=5");
             sb.AppendLine("GameDir=" + GameDir);
             sb.AppendLine("LmlManagerExe=" + LmlManagerExe);
             sb.AppendLine("LmlDir=" + LmlDirOverride);
@@ -113,7 +118,7 @@ namespace LmlSage
             sb.AppendLine("ConfirmApply=" + (ConfirmApply ? 1 : 0)); sb.AppendLine("SignModsXml=" + (SignModsXml ? 1 : 0)); sb.AppendLine("KeepBackups=" + KeepBackups);
             sb.AppendLine("CompactRows=" + (CompactRows ? 1 : 0)); sb.AppendLine("ShowTooltips=" + (ShowTooltips ? 1 : 0));
             sb.AppendLine("DoctorFilter=" + DoctorFilter); sb.AppendLine("KeyScope=" + KeyScope); sb.AppendLine("ColorRowsTint=" + (ColorRowsTint ? 1 : 0));
-            sb.AppendLine("TipsScan=" + (TipsScan ? 1 : 0)); sb.AppendLine("Watcher=" + (Watcher ? 1 : 0));
+            sb.AppendLine("TipsScan=" + (TipsScan ? 1 : 0)); sb.AppendLine("Watcher=" + (Watcher ? 1 : 0)); sb.AppendLine("WatcherOverlay=" + WatcherOverlay); sb.AppendLine("WatcherFade=" + WatcherFade); sb.AppendLine("WatcherRight=" + (WatcherRight ? 1 : 0));
             System.IO.File.WriteAllText(File, sb.ToString());
         }
         // API key is encrypted for the current Windows user (DPAPI); falls back to plain base64 elsewhere.

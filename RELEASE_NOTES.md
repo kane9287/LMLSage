@@ -1,17 +1,17 @@
-# Sage 0.2
+# Sage 0.3 (build 2026.12.06)
 
-## New in this build (2026.12.06)
+Everything since 0.1 in one release (the 0.2 builds were never published on Nexus).
+
+- **Key codes in any notation:** Windows VK, JavaScript keyCodes (EnhancedBrawling), DirectInput scan codes, .NET `Keys.` names and numbers a comment calls key codes; changes are written back in the same notation.
+- **Wise fix, Find the culprit and Watcher** are featured toolbar buttons; the mod list's *OW* column is now **Overwrite**; no API-key prompts when a key is set.
 - **Keys tab:** every mod hotkey on a keyboard and mouse, clashes with the game's own controls and between mods, and a wizard that changes any key (shows the line, takes the key you press, checks it live, backup first).
 - **Merge wizard:** each difference between the copies with the line from each mod's file; pick values, type your own, leave entries out; strategies; a complete merged-mod folder with your choices saved for next time. **Merge all** for every duplicate file at once.
 - **Wise fix:** the fixes Sage is sure about, in one checklist, after a full backup.
 - **Plugins tab:** search, sort, details, plugin profiles, "only essentials on".
 - **Community tips (#SAGE-TIP#)** from Sage's Nexus page, and your own advice, shareable.
-- **Sage Watcher** (optional): debug data while you play — crashes, the plugin that crashed, hangs, hitches, memory — read by the Doctor.
+- **Sage Watcher** (optional): debug data while you play (crashes, the plugin that crashed, hangs, hitches, memory), read by the Doctor. A little pixel owl idles in the corner while it collects; let it fade, go minimal or hide it.
 - **Updates:** checking works again (GitHub, the repo's VERSION file and Nexus; never the cache when you ask); mods you already have in their latest version aren't flagged when the author forgot to raise the version number; "Mine is current".
-- Colour-coded mods, one Sage at a time, settings in tabs, remembered window, start tab, a note in mods.xml on Apply, random owl calls (volume 30 %), a start-up owl flight, transparent owls everywhere.
-
-## 0.2
-
+- Colour-coded mods, one Sage at a time, settings in tabs, remembered window, start tab, a note in mods.xml on Apply, random owl calls (volume 10 %), a start-up owl flight, transparent owls everywhere.
 - **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.
 - **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
   - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.
@@ -55,7 +55,7 @@
 
 ### Install
 
-Download `Sage-0.2.zip` and extract `Sage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
+Download `Sage-0.3.zip` and extract `Sage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
 
 ### Verify the download
 

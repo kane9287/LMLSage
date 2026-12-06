@@ -46,11 +46,11 @@ More in [`docs/screenshots`](docs/screenshots).
   - **Which mod provides this file?**
 - **Crash quirks:** warns about two or more active `gameconfig.xml` files (the *FFFFFFFF* start-up crash), a gameconfig written for another game build, the same ASI plugin in two folders, paths too long for Windows, and a read-only `mods.xml`.
 - **Script conflicts:** reads ASI plugins and .NET scripts without running them. It flags scripts that fight over the same thing (weather, time, screen effects, population…), the same hotkey in two scripts, and plugins that can never load (32-bit, missing DLLs, an outdated ScriptHookRDR2). Fixes: change the hotkey or switch the feature off in the script's INI, or turn the plugin off.
-- **Keys tab:** every hotkey from every mod's settings (INI, TXT, TOML, JSON; key codes, names, mouse buttons, lists, game actions by name or hash, controller buttons) on a full keyboard and mouse, coloured by who uses each key. The game's own 670 controls come from [femga/rdr3_discoveries](https://github.com/femga/rdr3_discoveries). A wizard changes any binding: it shows the line, takes the key you press, checks it live against the game and the other mods, and rewrites only that value (with a backup).
+- **Keys tab:** every hotkey from every mod's settings (INI, TXT, TOML, JSON; key codes, names, mouse buttons, lists, game actions by name or hash, controller buttons) on a full keyboard and mouse, coloured by who uses each key. The game's own 670 controls come from [femga/rdr3_discoveries](https://github.com/femga/rdr3_discoveries). A wizard changes any binding: it shows the line, takes the key you press, checks it live against the game and the other mods, and rewrites only that value (with a backup), in the file's own notation: Windows key codes, JavaScript keyCodes, DirectInput scan codes or `DIK_` names, .NET `Keys.` names, or numbers a comment calls key codes.
 - **Merge wizard:** when several mods replace the same XML/meta file, every place their copies differ is listed with the line from each mod's file. Pick a strategy (load-order winner, larger or smaller numbers, your own mod priority) and change any single decision (another mod's value, a custom value, or leave an entry out). The merged mod is a full folder: `files\`, `sources\` (originals), `merge.json` (your choices, reloaded next time) and `merge_report.txt`.
 - **Wise fix:** one button lists the fixes Sage is sure about, makes a full backup, then applies the ones you leave ticked.
 - **Community tips:** reads `#SAGE-TIP#` posts on Sage's Nexus page into the Advisor; you keep or reject each. Write your own advice and share it the same way.
-- **Sage Watcher (optional):** a small ScriptHookRDR2 plugin Sage installs only when you ask. While you play it logs frame times, memory, position, hitches, hangs, serious errors with the plugin they came from, crashes and clean exits, and the Doctor turns that into findings. Source in [`watcher/`](watcher/).
+- **Sage Watcher (optional):** a small ScriptHookRDR2 plugin Sage installs only when you ask. While you play it logs frame times, memory, position, hitches, hangs, serious errors with the plugin they came from, crashes and clean exits, and the Doctor turns that into findings. In game a little pixel owl idles next to a status line; it can fade away, shrink to just the owl, or hide. Source in [`watcher/`](watcher/).
 - **Sort:** one click to order your mods by the [shared rule list](rules/lml-rules.json), Sage's own rules and the authors' instructions, with a preview of every move.
 - **Updates:** newer versions of your mods (Nexus API key), of Sage, and a reminder after a game update. A mod installed after its newest Nexus upload counts as current even if the author forgot to raise the version number; "Mine is current" silences one for good.
 - **Plugins tab:** every ASI plugin, safely turned off/on (files are moved, never deleted), with search, sorting, a details pane (needs, missing DLLs, game systems, settings, hotkeys), plugin profiles and "only essentials on". The culprit finder can include plugins.
@@ -109,7 +109,7 @@ certutil -hashfile Sage.exe SHA256
 
 **More → About Sage** shows the SHA-256 of the exe you're running. When the repository has a code-signing certificate (secrets `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD`), the release exe is also Authenticode-signed.
 
-To publish a release, push a tag such as `v0.2`.
+To publish a release, push a tag such as `v0.3`.
 
 ## Tests
 

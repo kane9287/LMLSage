@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.2 to build, test, checksum (and optionally sign) Sage.exe and publish a GitHub release.
+# Push a tag like v0.3 to build, test, checksum (and optionally sign) Sage.exe and publish a GitHub release.
 on:
   push:
     tags: [ 'v*' ]
