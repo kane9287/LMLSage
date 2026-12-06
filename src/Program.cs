@@ -14,7 +14,7 @@ using System.Windows.Forms;
 
 namespace LmlSage
 {
-    public static class AppInfo { public const string Version = "0.2"; public const string Name = "Sage"; }
+    public static class AppInfo { public const string Version = "0.2"; public const string Build = "2026.12.06"; public const string Name = "Sage"; }
 
     static class Program
     {
@@ -24,7 +24,18 @@ namespace LmlSage
             if (args.Length > 1 && args[0] == "--hoot")   // Sage.exe --hoot out.wav [flavor] [seed]: write the owl sound to a file
             {
                 int seed = 1; if (args.Length > 3) int.TryParse(args[3], out seed);
-                File.WriteAllBytes(args[1], Hoot.Wav(args.Length > 2 ? args[2] : "", seed)); return 0;
+                File.WriteAllBytes(args[1], Hoot.Wav(args.Length > 2 ? args[2] : "", seed, args.Length > 4 ? args[4] : "great-horned", 1.0)); return 0;
+            }
+            if (args.Length > 1 && args[0] == "--keys")   // Sage.exe --keys <game folder> [out.txt]: every hotkey Sage finds, and the clashes
+            {
+                var binds = KeyScan.Scan(args[1], null);
+                var sb = new System.Text.StringBuilder();
+                foreach (var b in binds.OrderBy(b => b.Owner, StringComparer.OrdinalIgnoreCase))
+                    sb.AppendLine(b.Owner + "\t" + b.KindText + "\t" + b.Display + "\t" + b.Where + "\t" + b.Setting + " = " + b.Raw + (b.OwnerOff ? "\t(off)" : "") + (b.Note != null ? "\t" + b.Note : ""));
+                sb.AppendLine();
+                foreach (var c in KeyScan.Conflicts(binds, 0)) sb.AppendLine((c.BetweenMods ? "MODS  " : "GAME  ") + c.Title);
+                if (args.Length > 2) File.WriteAllText(args[2], sb.ToString()); else Console.Write(sb.ToString());
+                return 0;
             }
             if (args.Length > 0 && (args[0] == "--analyze" || args[0] == "--mine" || args[0] == "--roundtrip"))
                 return Cli(args);
@@ -33,9 +44,37 @@ namespace LmlSage
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => MessageBox.Show(e.Exception.ToString(), "Sage — unexpected error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.Run(new MainForm(args.Length > 0 && Directory.Exists(args[0]) ? args[0] : null));
+            // One Sage at a time: two windows writing the same mods.xml, settings and backups would undo each other's work.
+            bool first;
+            using (var one = new System.Threading.Mutex(true, "Local\\Sage-LML-companion-single-instance", out first))
+            {
+                if (!first) { ShowOther(); return 0; }
+                Application.Run(new MainForm(args.Length > 0 && Directory.Exists(args[0]) ? args[0] : null));
+                GC.KeepAlive(one);
+            }
             return 0;
         }
+
+        /// Brings the Sage that's already open to the front (restored if it was minimised).
+        static void ShowOther()
+        {
+            try
+            {
+                var me = System.Diagnostics.Process.GetCurrentProcess();
+                foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName))
+                {
+                    if (p.Id == me.Id || p.MainWindowHandle == IntPtr.Zero) continue;
+                    if (IsIconic(p.MainWindowHandle)) ShowWindow(p.MainWindowHandle, 9);
+                    SetForegroundWindow(p.MainWindowHandle);
+                    return;
+                }
+            }
+            catch { }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 

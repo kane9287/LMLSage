@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2 (build 2026.12.06) — in progress
+
+- **Keys tab (the Keys owl).** Every hotkey from every mod's settings (INI, TXT, TOML, JSON — hex, decimal, letters, key names, mouse buttons, key lists, ScriptHook's Hold+Press keys, game actions by `INPUT_` name or hash, controller buttons) on a full keyboard and mouse. Keys are coloured: free, used by the game, one mod, a mod and the game, or two mods (clash). The game's own controls (all 670 actions with their default keys, controller buttons and situations) come from femga/rdr3_discoveries. Pick the situation (on foot, horse, wagon, menus). Double-click any binding to change it: the wizard shows the line in the file, lets you press any key or mouse button (or pick a game action / pad button, or type a custom value), checks the new key live against the game and the other mods, previews the new line and writes only that value, byte for byte, with a backup. Keys a mod hard-codes can be added by hand. The Doctor uses the same scan.
+- **One Sage at a time.** Starting Sage again brings the open window to the front.
+- **Owls.** Every owl is now transparent (no rounded tile), including the app icon; every window has the owl icon. New owls: Keys, Merge, Wise, Tips, Watcher. At start-up the owl flies a loop over the window and lands on the Sage box (can be turned off). `art/owl_flight.gif` has the same flight for web pages.
+- **Owl calls.** Volume (default 30 %), and a choice of call: the classic great horned owl, random real owls (barred, tawny, screech, saw-whet, long-eared) or random funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Right-click the Sage box for quick access.
+- **Colour-coded mods.** Right-click → Colour tag; name each colour; rules colour mods automatically by name, folder or author; search with `#name`.
+- **mods.xml note.** Apply leaves a comment at the top of mods.xml: Sage version and build, date, counts, the changes, the backup's name. LML ignores it.
+- **Settings** in tabs, with more options: window size and position remembered, start tab, ask before Apply, Apply backups kept, compact rows, tooltips, owl volume/call, start-up flight.
+- **Check for updates** works again: More → Check for updates asks GitHub (release or VERSION file) and Nexus now, skipping the cache, and says why when it can't; mod checks no longer report "up to date" when Nexus gave no version; Settings can test the Nexus API key.
+
 ## 0.2
 
 - **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.

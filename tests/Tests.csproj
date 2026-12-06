@@ -27,6 +27,8 @@
     <EmbeddedResource Include="..\assets\owl_*.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\rules\lml-rules.json" LogicalName="lml-rules.json" />
     <EmbeddedResource Include="..\rules\asi-natives.json" LogicalName="asi-natives.json" />
+    <EmbeddedResource Include="..\rules\game-controls.json" LogicalName="game-controls.json" />
+    <EmbeddedResource Include="..\assets\sage.ico" LogicalName="sage.ico" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(FrameworkPathOverride)' == ''" />
   </ItemGroup>
 

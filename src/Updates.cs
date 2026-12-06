@@ -36,7 +36,7 @@ namespace LmlSage
         }
 
         // ---------------------------------------------------------------- mod updates (needs a Nexus API key)
-        public static List<ModUpdate> CheckMods(IList<ModEntry> mods, Func<ModEntry, int?> nexusId, WebFetcher web, Action<int, int, string> progress, out int checkedCount, out string error)
+        public static List<ModUpdate> CheckMods(IList<ModEntry> mods, Func<ModEntry, int?> nexusId, WebFetcher web, Action<int, int, string> progress, out int checkedCount, out string error, bool useCache = true)
         {
             var res = new List<ModUpdate>(); checkedCount = 0; error = null;
             var todo = mods.Where(m => !m.FolderMissing && nexusId(m).HasValue).GroupBy(m => nexusId(m).Value).ToList();
@@ -45,8 +45,8 @@ namespace LmlSage
             {
                 i++; var m = g.First();
                 if (progress != null) progress(i, todo.Count, m.DisplayName);
-                var fr = web.FetchNexus(g.Key, true);
-                if (fr.Error != null) { error = fr.Error; if (fr.Error.Contains("401") || fr.Error.Contains("403")) break; continue; }
+                var fr = web.FetchNexus(g.Key, useCache);
+                if (fr.Error != null || string.IsNullOrEmpty(fr.Version)) { error = fr.Error ?? "no version on the Nexus page of " + m.DisplayName; if (error.Contains("401")) break; continue; }
                 checkedCount++;
                 foreach (var mm in g)
                 {
@@ -80,19 +80,70 @@ namespace LmlSage
         }
 
         // ---------------------------------------------------------------- Sage itself (GitHub releases, no key needed)
+        public class SageCheck { public bool Newer; public string Latest, Url, Source, Error; }
+
+        public const int NexusModId = 12032;
+        public const string NexusPage = "https://www.nexusmods.com/reddeadredemption2/mods/12032";
+
+        /// Sage's own newest version. Tries the GitHub release, then the VERSION file in the repo, then the Nexus page,
+        /// and takes the highest one it could read. Manual checks bypass the cache.
+        public static SageCheck CheckSageFull(WebFetcher web, bool useCache)
+        {
+            var res = new SageCheck { Url = NexusPage + "?tab=files" };
+            var errs = new List<string>();
+            Action<string, string, string> seen = (ver, url, src) =>
+            {
+                ver = (ver ?? "").Trim().TrimStart('v', 'V');
+                if (!Regex.IsMatch(ver, @"^\d+(\.\d+)*")) return;
+                if (res.Latest == null || IsNewer(ver, res.Latest)) { res.Latest = ver; res.Source = src; if (url != null) res.Url = url; }
+            };
+            bool c;
+            try
+            {
+                var json = web.Get("https://api.github.com/repos/rams95blue/LMLSage/releases/latest", new Dictionary<string, string> { { "Accept", "application/vnd.github+json" } }, useCache, out c);
+                var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+                object t, u; d.TryGetValue("tag_name", out t); d.TryGetValue("html_url", out u);
+                seen(Convert.ToString(t), u != null ? Convert.ToString(u) : null, "GitHub release");
+            }
+            catch (Exception ex) { errs.Add("GitHub release: " + WebFetcher.Describe(ex)); }
+            try
+            {
+                var txt = web.Get("https://raw.githubusercontent.com/rams95blue/LMLSage/main/VERSION", null, useCache, out c);
+                seen(txt.Split('\n')[0], SharedRules.RepoUrl + "/releases", "GitHub");
+            }
+            catch (Exception ex) { errs.Add("GitHub: " + WebFetcher.Describe(ex)); }
+            try
+            {
+                var fr = web.FetchNexus(NexusModId, useCache);
+                if (fr.Version != null) seen(fr.Version, NexusPage + "?tab=files", "Nexus");
+                else if (fr.Error != null) errs.Add(fr.Error);
+            }
+            catch (Exception ex) { errs.Add("Nexus: " + WebFetcher.Describe(ex)); }
+            if (res.Latest == null) res.Error = errs.Count > 0 ? string.Join("; ", errs) : "no version found";
+            res.Newer = res.Latest != null && IsNewer(res.Latest, AppInfo.Version);
+            return res;
+        }
+
         public static bool CheckSage(WebFetcher web, out string latestTag, out string url)
         {
-            latestTag = null; url = SharedRules.RepoUrl + "/releases";
+            var r = CheckSageFull(web, true);
+            latestTag = r.Latest; url = r.Url;
+            return r.Newer;
+        }
+
+        /// The Nexus API key's owner, or an error ("401 … check your key").
+        public static string ValidateNexusKey(WebFetcher web, string key, out string error)
+        {
+            error = null;
             try
             {
                 bool c;
-                var json = web.Get("https://api.github.com/repos/rams95blue/LMLSage/releases/latest", new Dictionary<string, string> { { "Accept", "application/vnd.github+json" } }, true, out c);
+                var json = web.Get("https://api.nexusmods.com/v1/users/validate.json", new Dictionary<string, string> { { "apikey", key.Trim() }, { "Application-Name", "Sage" }, { "Application-Version", AppInfo.Version } }, false, out c);
                 var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
-                object t, u; d.TryGetValue("tag_name", out t); d.TryGetValue("html_url", out u);
-                latestTag = Convert.ToString(t); if (u != null) url = Convert.ToString(u);
-                return IsNewer(latestTag, AppInfo.Version);
+                object n, p; d.TryGetValue("name", out n); d.TryGetValue("is_premium", out p);
+                return Convert.ToString(n) + (p is bool && (bool)p ? " (premium)" : "");
             }
-            catch { return false; }
+            catch (Exception ex) { error = WebFetcher.Describe(ex); return null; }
         }
 
         // ---------------------------------------------------------------- game build

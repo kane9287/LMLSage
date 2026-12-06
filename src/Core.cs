@@ -385,6 +385,17 @@ namespace LmlSage
             return ms.ToArray();
         }
 
+        /// Text for an XML comment at the top of mods.xml (null = none).
+        public string Signature;
+
+        /// Makes text safe inside <!-- -->: no "--", no trailing "-".
+        public static string CommentSafe(string t)
+        {
+            t = (t ?? "").Replace("\r", "");
+            while (t.Contains("--")) t = t.Replace("--", "- -");
+            return "\n  " + t.Replace("\n", "\n  ").TrimEnd('-', ' ') + "\n";
+        }
+
         public XDocument BuildXml()
         {
             var root = new XElement("ModsManager");
@@ -407,7 +418,7 @@ namespace LmlSage
             if (RawDoc != null && RawDoc.Root != null)
                 foreach (var extra in RawDoc.Root.Elements())
                     if (extra.Name != "Mods" && extra.Name != "LoadOrder") root.Add(new XElement(extra));
-            return new XDocument(new XDeclaration("1.0", "utf-8", null), root);
+            return Signature != null ? new XDocument(new XDeclaration("1.0", "utf-8", null), new XComment(Signature), root) : new XDocument(new XDeclaration("1.0", "utf-8", null), root);
         }
 
         public void RemoveMissing() { Mods.RemoveAll(m => m.FolderMissing); }

@@ -79,7 +79,7 @@ d.text((tx+6,232),"Doctor · Advisor · Troubleshooter",font=gar(48,600),fill=IN
 d.text((tx+6,292),"a wise companion for Lenny's Mod Loader",font=gar(38,400),fill=(110,80,50))
 d.line([(tx+6,352),(tx+640,352)],fill=INKC,width=2)
 d.text((tx+6,368),"Red Dead Redemption 2  ·  free & open source",font=gar(30,500),fill=(110,80,50))
-cast=[("doctor","Doctor"),("conflicts","Conflicts"),("graphics","Graphics"),("advisor","Advisor"),("plugins","Plugins"),("troubleshoot","Troubleshoot"),("backups","Backups"),("details","Details")]
+cast=[("doctor","Doctor"),("conflicts","Conflicts"),("graphics","Graphics"),("advisor","Advisor"),("plugins","Plugins"),("troubleshoot","Troubleshoot"),("backups","Backups"),("keys","Keys")]
 sz=150; cols=4; x0=1218; gx=162; gy=210; y0=46
 for i,(t,label) in enumerate(cast):
     cx=x0+(i%cols)*gx; cy=y0+(i//cols)*gy

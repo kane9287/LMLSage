@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace LmlSage
 {
-    public class MainForm : Form
+    public partial class MainForm : Form
     {
         // state
         Settings settings; readonly string dataDir; LmlStore store; Analysis analysis; SageMemory memory; WebFetcher web;
@@ -57,14 +57,17 @@ namespace LmlSage
             dataDir = Util.AppDataDir();
             Diag.Start(dataDir); Diag.LogTaskErrors(); Diag.Step("data folder " + dataDir);
             settings = Settings.Load(dataDir); Diag.Step("settings loaded (skin " + settings.Skin + ")");
-            Theme.SetSkin(settings.Skin);
+            Theme.SetSkin(settings.Skin); Theme.Compact = settings.CompactRows;
             memory = SageMemory.Load(Path.Combine(dataDir, "memory.xml"));
             web = new WebFetcher(Path.Combine(dataDir, "cache")) { NexusApiKey = settings.NexusKey, CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)) };
             Text = "Sage"; Font = Theme.UiFont; Theme.DarkTitleBar(this); BackColor = Theme.Bg; ForeColor = Theme.Text;
             Size = new Size(1480, 900); MinimumSize = new Size(1000, 620); StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            try { Icon = Theme.AppIcon ?? Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             KeyPreview = true;
             BuildUi(); Diag.Step("window built");
+            ApplyQol(); RestoreWindow();
+            tabs.SelectedIndexChanged += (s, e) => { if (tabs.SelectedTab == tpKeys && keyBinds.Count == 0 && !keysScanning && store != null) ScanKeys(); };
+            FormClosed += (s, e) => SaveWindowState();
             Diag.Watch(this);
             analyzeTimer.Tick += (s, e) => { analyzeTimer.Stop(); Analyze(); };
             watchTimer.Tick += (s, e) => { watchTimer.Stop(); ExternalChange(); };
@@ -83,6 +86,8 @@ namespace LmlSage
                 if (!GameLocator.IsGameDir(g)) { OpenSettings(); g = settings.GameDir; }
                 Diag.Step("game folder: " + g);
                 if (GameLocator.IsGameDir(g)) { settings.GameDir = g; settings.Save(); Safe("loading the game folder", LoadGame); }
+                Safe("start tab", SelectStartTab);
+                Safe("start-up flight", StartupFlourish);
                 if (previousFreeze != null)
                     ShowBanner("Sage stopped responding last time. Where it got stuck was saved to " + Path.GetFileName(previousFreeze) + " — please attach it to a bug report.",
                         new[] { Tuple.Create("Open folder", (Action)(() => OpenPath(dataDir))), Tuple.Create("Report on GitHub", (Action)(() => SettingsDialog.Open("https://github.com/rams95blue/LMLSage/issues/new"))) });
@@ -95,7 +100,7 @@ namespace LmlSage
             };
             KeyDown += (s, e) =>
             {
-                if (e.Control && e.KeyCode == Keys.S) { SaveOrder(); e.Handled = true; }
+                if (e.Control && e.KeyCode == Keys.S) { ApplyClicked(); e.Handled = true; }
                 else if (e.KeyCode == Keys.F5) { ReloadPrompt(); e.Handled = true; }
                 else if (e.Control && e.KeyCode == Keys.F) { tbSearch.Focus(); e.Handled = true; }
                 else if (e.Control && !(ActiveControl is TextBoxBase) && (e.KeyCode == Keys.Z && !e.Shift)) { Undo(); e.Handled = true; e.SuppressKeyPress = true; }
@@ -111,7 +116,7 @@ namespace LmlSage
             logo.MouseEnter += (s, e) => tools.Cursor = Cursors.Hand; logo.MouseLeave += (s, e) => tools.Cursor = Cursors.Default;
             logo.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left) SwitchSkin(Theme.Skins[(Theme.SkinIndex + 1) % Theme.Skins.Count].Name, true); else if (e.Button == MouseButtons.Right) SkinMenu(); };
             if (Theme.Owl != null) { logo.Image = Theme.Owl; logo.ImageScaling = ToolStripItemImageScaling.None; logo.TextImageRelation = TextImageRelation.ImageBeforeText; }
-            btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => SaveOrder());
+            btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => ApplyClicked());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
             var btRefresh = Btn("Refresh", "Re-read mods.xml and every mod folder from disk, then analyze again (F5)", (s, e) => ReloadPrompt());
             var btSort = Btn("Sort", "Sort the load order with the shared rules, Sage's own rules and authors' instructions (preview first)", (s, e) => SortLoadOrder());
@@ -137,7 +142,8 @@ namespace LmlSage
             more.DropDownItems.Add("Reload  (F5)", null, (s, e) => ReloadPrompt());
             var prof = new ToolStripMenuItem("Profiles"); prof.DropDownOpening += (s, e) => { FillProfiles(prof); ThemeMenu(prof); }; prof.DropDownItems.Add("(loading)"); more.DropDownItems.Add(prof);
             more.DropDownItems.Add("Export report…", null, (s, e) => ExportReport());
-            more.DropDownItems.Add("Check for mod updates", null, (s, e) => CheckModUpdates(false));
+            more.DropDownItems.Add("Check for updates (Sage and mods)", null, (s, e) => CheckEverything());
+            more.DropDownItems.Add("Check for mod updates only", null, (s, e) => CheckModUpdates(false));
             more.DropDownItems.Add("Shared rules: update now", null, (s, e) => LoadShared(true, true));
             more.DropDownItems.Add(new ToolStripSeparator());
             more.DropDownItems.Add("Open game folder", null, (s, e) => OpenPath(store != null ? store.GameDir : null));
@@ -238,7 +244,7 @@ namespace LmlSage
             AddHeader(tpGfx, "graphics", "Graphics stack", "Every graphics-related game file, and which mod's copy the game uses.");
             AddHeader(tpAdvisor, "advisor", "Advisor", "Load-order advice from mod authors and the community.");
             AddHeader(tpLog, "activity", "Activity", "What Sage did this session.");
-            BuildPlugins();
+            BuildPlugins(); BuildKeys();
             split.Panel2.Controls.Add(tabs);
 
             banner = new InfoBar();
@@ -456,7 +462,7 @@ namespace LmlSage
                     Safe("session findings", AddSessionFindings); Safe("shared rules", () => MergeShared(false));
                     Safe("categories", () => { cats = Categories.Compute(analysis); FillCatCombo(); });
                     Safe("mod list", FillMods); Safe("Doctor list", FillFindings); Safe("conflicts", FillConflicts); Safe("graphics", FillGraphics);
-                    Safe("advisor", FillRules); Safe("plugins", FillPlugins); Safe("mod card", ShowModDetails);
+                    Safe("advisor", FillRules); Safe("plugins", FillPlugins); Safe("keys", KeysFromAnalysis); Safe("mod card", ShowModDetails);
                     Safe("status", () =>
                     {
                         stLeft.Text = string.Format("{0} critical · {1} high · {2} medium   │", analysis.Count(Severity.Critical), analysis.Count(Severity.High), analysis.Count(Severity.Medium));
@@ -499,7 +505,8 @@ namespace LmlSage
             {
                 var m = store.Mods[i];
                 if (catFilter != null && (!cats.ContainsKey(m) || !cats[m].Member.Contains(catFilter))) continue;
-                if (q.Length > 0 && m.DisplayName.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && m.Folder.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && (m.Info == null || m.Info.Author.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                bool cm; if (ColorSearch(q, m, out cm)) { if (!cm) continue; }
+                else if (q.Length > 0 && m.DisplayName.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && m.Folder.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && (m.Info == null || m.Info.Author.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)) continue;
                 var st = analysis != null && analysis.Store.Root == store ? analysis.StatsOf(m) : null;
                 var it = new ListViewItem((i + 1).ToString()) { Tag = m, UseItemStyleForSubItems = true };
                 it.SubItems.Add(m.Enabled ? "✓" : "–");
@@ -510,8 +517,9 @@ namespace LmlSage
                 it.SubItems.Add(Notes(m, st));
                 it.SubItems.Add(m.Overwrite ? "✓" : "");
                 it.ForeColor = !m.Enabled ? Theme.Muted : m.FolderMissing || (m.Info != null && m.Info.ParseError != null) ? Theme.Bad : Theme.Text;
-                it.BackColor = Theme.Panel;
-                it.ToolTipText = m.Folder + (m.Info != null && m.Info.Author.Length > 0 ? "\nby " + m.Info.Author : "");
+                it.BackColor = ModRowBack(m);
+                int mc = ColorOf(m);
+                it.ToolTipText = m.Folder + (m.Info != null && m.Info.Author.Length > 0 ? "\nby " + m.Info.Author : "") + (mc >= 0 ? "\ncolour: " + ColorName(mc) : "");
                 if (selected.Contains(m.Folder)) it.Selected = true;
                 lvMods.Items.Add(it);
             }
@@ -548,7 +556,7 @@ namespace LmlSage
             foreach (ListViewItem it in lvMods.Items)
             {
                 var m = (ModEntry)it.Tag;
-                Color bg = Theme.Panel;
+                Color bg = ModRowBack(m);
                 if (st != null && m != cur)
                 {
                     if (st.Beats.Contains(m)) bg = Color.FromArgb(32, 58, 47);      // selected mod overrides this one
@@ -579,6 +587,8 @@ namespace LmlSage
         {
             cmMods.Items.Clear();
             var m = CurrentMod(); if (m == null) { e.Cancel = true; return; }
+            cmMods.Items.Add(ColorMenu(SelectedMods()));
+            cmMods.Items.Add(new ToolStripSeparator());
             cmMods.Items.Add("Open folder", null, (s, a) => OpenPath(m.FullPath(store.LmlDir)));
             cmMods.Items.Add("Open install.xml", null, (s, a) => OpenPath(Util.ResolveCI(m.FullPath(store.LmlDir), "install.xml")));
             var urls = UrlsFor(m);
@@ -911,7 +921,8 @@ namespace LmlSage
                 case "mergeXml": MergeXml(a.Other); return;
                 case "pluginOff": PluginOffAction(a.Other); return;
                 case "iniSet": IniSetAction(a.Other); return;
-                case "iniKey": IniKeyAction(a.Other); return;
+                case "iniKey": case "keyChange": KeyChangeAction(a.Other); return;
+                case "openKeys": OpenKeysTab(a.Other); return;
                 case "excludeMany":
                     {
                         var byMod = (a.Other ?? "").Split('\n').Where(l => l.Contains("\t")).Select(l => l.Split('\t')).GroupBy(p => p[0]).ToList();
@@ -1452,7 +1463,7 @@ namespace LmlSage
             if (!string.IsNullOrWhiteSpace(settings.NexusKey) && (updatesChecked == null || (DateTime.Now - updatesChecked.Value).TotalHours >= 12)) CheckModUpdates(true);
         }
 
-        void CheckModUpdates(bool silent)
+        void CheckModUpdates(bool silent, bool afterSage = false)
         {
             if (store == null || updateCheckRunning) return;
             if (string.IsNullOrWhiteSpace(settings.NexusKey))
@@ -1468,7 +1479,8 @@ namespace LmlSage
             var ids = mods.ToDictionary(m => m, m => NexusIdOf(m));   // read memory on this thread; the check runs in the background
             Log("Checking " + linked + " linked mod(s) for updates on Nexus…");
             int checkedCount = 0; string error = null;
-            Task.Run(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error))
+            bool useCache = silent;   // a check you ask for asks Nexus now
+            Task.Run(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error, useCache))
                 .ContinueWith(t =>
                 {
                     updateCheckRunning = false;
@@ -1478,7 +1490,7 @@ namespace LmlSage
                     Log("Update check: " + checkedCount + " checked, " + modUpdates.Count + " with a newer version" + (error != null ? " (some failed: " + error + ")" : ""));
                     stMid.Text = modUpdates.Count + " mod update(s) on Nexus";
                     AddSessionFindings(); FillMods(); FillFindings(); UpdateHeaders();
-                    if (!silent) MessageBox.Show(this, checkedCount == 0 ? "Couldn't reach Nexus" + (error != null ? ": " + error : ".") : modUpdates.Count == 0 ? "All " + checkedCount + " linked mod(s) are up to date." : modUpdates.Count + " mod(s) have a newer version on Nexus. They're marked ↑ in the list and listed in the Doctor.", "Mod updates");
+                    if (!silent) MessageBox.Show(this, checkedCount == 0 ? "Couldn't check your mods on Nexus" + (error != null ? ": " + error : ".") + (error != null && error.Contains("401") ? "\n\nYour Nexus API key was refused — paste it again in Settings (Test key shows whose it is)." : "") : modUpdates.Count == 0 ? "All " + checkedCount + " linked mod(s) are up to date." : modUpdates.Count + " mod(s) have a newer version on Nexus. They're marked ↑ in the list and listed in the Doctor.", "Mod updates");
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
@@ -1531,12 +1543,7 @@ namespace LmlSage
                 if (shared != null) AppendRt(rt, "Shared rules: list of " + shared.Updated + ", " + shared.RuleCount + " rule(s) (" + shared.Origin + ")\n", Theme.UiFont, Theme.Muted);
                 if (gameBuild != null) AppendRt(rt, "Game build: " + gameBuild + "\n", Theme.UiFont, Theme.Muted);
                 AppendRt(rt, "\nSage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
-            }, new string[0], new KeyValuePair<string, Action>("Check for updates", () =>
-            {
-                string tag, url; bool newer = Updates.CheckSage(web, out tag, out url);
-                MessageBox.Show(this, tag == null ? "Couldn't reach GitHub." : newer ? "Sage " + tag + " is available." : "You have the latest version (" + AppInfo.Version + ").", "Sage");
-                if (newer) SettingsDialog.Open(url);
-            }));
+            }, new string[0], new KeyValuePair<string, Action>("Check for updates", CheckEverything));
         }
 
         // ---- share a setup
@@ -1621,37 +1628,12 @@ namespace LmlSage
             Analyze();
         }
 
-        void IniKeyAction(string spec)
+        /// True (after telling the user) when RDR2 is running: settings files must not change under a running game.
+        bool GameRunningWarn(string what)
         {
-            var p = spec.Split('\t'); if (p.Length < 4) return;
-            int line; int.TryParse(p[1], out line);
-            string old = p[3]; int ovk, omods; VKeys.Parse(old, true, out ovk, out omods);
-            var used = new HashSet<int>();
-            if (analysis != null) foreach (var b in analysis.Scripts.Where(s => s.Valid).SelectMany(AsiScan.Bindings)) used.Add(b.Vk * 8 + b.Mods);
-            var free = VKeys.Spare.Where(k => !used.Contains(k * 8 + omods)).ToList();
-            if (free.Count == 0) { MessageBox.Show(this, "No spare key left to offer — edit the INI by hand.", "Change hotkey"); return; }
-            using (var f = new Form { Text = "Change hotkey", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(460, 170), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowIcon = false, BackColor = Theme.Face, Font = Theme.UiFont })
-            {
-                var lbl = new Label { Left = 12, Top = 12, Width = 436, Height = 52, ForeColor = Theme.Text, UseMnemonic = false,
-                    Text = Path.GetFileName(p[0]) + ":  " + p[2] + " = " + old + "  (" + VKeys.Describe(ovk, omods) + ")\nPick a key no other script uses:" };
-                var cb = new ComboBox { Left = 12, Top = 70, Width = 220, DropDownStyle = ComboBoxStyle.DropDownList };
-                foreach (var k in free) cb.Items.Add(VKeys.Describe(k, omods));
-                cb.SelectedIndex = 0;
-                var note = new Label { Left = 12, Top = 100, Width = 436, Height = 20, ForeColor = Theme.Muted, Text = "A copy of the file is kept first. Takes effect next time the game starts." };
-                var okb = MkButton("Change", (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); }); okb.SetBounds(270, 130, 90, 28);
-                var cancel = MkButton("Cancel", (s, e) => f.Close()); cancel.SetBounds(366, 130, 82, 28);
-                f.Controls.AddRange(new Control[] { lbl, cb, note, okb, cancel });
-                Theme.Apply(f);
-                if (f.ShowDialog(this) != DialogResult.OK) return;
-                int vk = free[cb.SelectedIndex];
-                string prefix = old.Contains("+") ? old.Substring(0, old.LastIndexOf('+') + 1) : "";
-                string last = old.Contains("+") ? old.Substring(old.LastIndexOf('+') + 1).Trim() : old;
-                string nv = prefix + VKeys.Format(vk, last);
-                var err = AsiScan.SetIniValue(p[0], line, p[2], nv, dataDir);
-                if (err != null) { MessageBox.Show(this, "Not changed: " + err + ".", "Change hotkey"); return; }
-                Log("Changed " + p[2] + " in " + p[0] + ": " + old + " → " + nv);
-                Analyze();
-            }
+            if (!Plugins.GameRunning()) return false;
+            MessageBox.Show(this, "Red Dead Redemption 2 is running. Close it before " + what + " — mods read their settings when the game starts.", "Sage", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return true;
         }
 
         // ---- plugins tab
@@ -2352,6 +2334,7 @@ namespace LmlSage
         bool PaintModCell(Graphics g, ListViewItem item, int column, Rectangle cell, bool selected)
         {
             // drop indicator line + "changed since last Apply" marker in the # column; never replaces the normal painting
+            if (column == 2) PaintModColor(g, item, cell);
             if (column == 0 && item.Tag is ModEntry && IsChanged((ModEntry)item.Tag))
                 using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, cell.Left, cell.Top + 3, 3, cell.Height - 6);
             if (dropIndex >= 0)
@@ -2382,6 +2365,7 @@ namespace LmlSage
                 if (backups == null) { MessageBox.Show(this, "Backups are not working, so Sage won't write mods.xml. See the Activity tab.", "Apply blocked", MessageBoxButtons.OK, MessageBoxIcon.Warning); return false; }
                 string b = backups.BackupModsXml("apply", string.Join("\n", pendingChanges));   // throws if the backup can't be verified
                 ignoreWatchUntil = DateTime.Now.AddSeconds(3);
+                store.Signature = settings.SignModsXml ? Signature(b) : null;
                 store.Save(null, null);
                 loadedHash = FileHash(store.ModsXmlPath);
                 Log("Wrote mods.xml (verified)" + (b != null ? "; backup " + Path.GetFileName(b) : ""));
@@ -2571,6 +2555,21 @@ namespace LmlSage
             var snd = new ToolStripMenuItem("Hoot when switching skins") { Checked = settings.OwlSound, ForeColor = Theme.Text };
             snd.Click += (s, e) => { settings.OwlSound = !settings.OwlSound; try { settings.Save(); } catch { } if (settings.OwlSound) Hoot.Play(Theme.Flavor); };
             m.Items.Add(snd);
+            var call = new ToolStripMenuItem("Owl call") { ForeColor = Theme.Text };
+            for (int i = 0; i < Hoot.Styles.Length; i++)
+            {
+                string st = Hoot.Styles[i];
+                call.DropDownItems.Add(new ToolStripMenuItem(Hoot.StyleNames[i], null, (s, e) => { settings.HootStyle = st; ApplyQol(); SaveSettingsQuiet(); Hoot.Play(Theme.Flavor); }) { Checked = settings.HootStyle == st, ForeColor = Theme.Text });
+            }
+            m.Items.Add(call);
+            var vol = new ToolStripMenuItem("Owl volume") { ForeColor = Theme.Text };
+            foreach (int v in new[] { 10, 20, 30, 50, 75, 100 })
+            {
+                int vv = v;
+                vol.DropDownItems.Add(new ToolStripMenuItem(v + " %" + (v == 30 ? "  (default)" : ""), null, (s, e) => { settings.OwlVolume = vv; ApplyQol(); SaveSettingsQuiet(); Hoot.Play(Theme.Flavor); }) { Checked = settings.OwlVolume == v, ForeColor = Theme.Text });
+            }
+            m.Items.Add(vol);
+            m.Items.Add(new ToolStripMenuItem("Replay the start-up flight", null, (s, e) => { var r = logoItem.Bounds; OwlFlight.Fly(this, tools.PointToScreen(new Point(r.Left + 10, r.Top + r.Height / 2))); if (settings.OwlSound) Hoot.Play(Theme.Flavor); }) { ForeColor = Theme.Text });
             m.Show(Cursor.Position);
         }
 
@@ -2581,7 +2580,8 @@ namespace LmlSage
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
                     bool gameChanged = store == null || !string.Equals(store.GameDir, settings.GameDir, StringComparison.OrdinalIgnoreCase);
-                    settings.Save(); web.NexusApiKey = settings.NexusKey; UpdateHeaders();
+                    settings.Save(); web.NexusApiKey = settings.NexusKey; web.CacheTtl = TimeSpan.FromHours(Math.Max(0, settings.CacheHours)); UpdateHeaders();
+                    ApplyQol(); FillMods();
                     if (d.SkinChanged) SwitchSkin(settings.Skin, true);
                     if (gameChanged) LoadGame();
                 }

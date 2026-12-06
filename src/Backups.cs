@@ -40,6 +40,8 @@ namespace LmlSage
         public readonly string Root;
         readonly LmlStore store;
         static readonly Dictionary<string, int> Keep = new Dictionary<string, int> { { "session", 30 }, { "apply", 80 }, { "external", 30 }, { "pre-restore", 20 }, { "pre-exclude", 20 }, { "manual", 50 } };
+        /// Backups kept from Apply (Settings → Behaviour); 0 keeps them all.
+        public static int KeepApply = 80;
 
         public BackupManager(string dataDir, LmlStore store)
         {
@@ -175,6 +177,7 @@ namespace LmlSage
             foreach (var g in all.GroupBy(e => e.Kind))
             {
                 int keep; if (g.Key == "original" || !Keep.TryGetValue(g.Key, out keep)) continue;
+                if (g.Key == "apply") { if (KeepApply <= 0) continue; keep = KeepApply; }
                 foreach (var old in g.OrderByDescending(e => e.Time).Skip(keep))
                     try { File.Delete(old.Path); File.Delete(old.Path + ".meta"); } catch { }
             }

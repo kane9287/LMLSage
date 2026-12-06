@@ -60,6 +60,7 @@ namespace LmlSage
 
         public static Color Face, Hilite, Light, Shadow, DkShadow, Bg, Panel, Panel2, RowAlt, Line, Text, Muted, Accent, Good, Bad, Sel, CaptionA, CaptionB;
         public static Color[] Sev;
+        public static bool Compact;   // tighter list rows (Settings → Look)
         public static Font UiFont, UiBold, Mono, Title, TabFont;
 
         static Theme() { SetSkin(SkinNames[0]); }
@@ -300,7 +301,23 @@ namespace LmlSage
             else if (root is CheckBox || root is Label || root is LinkLabel) { root.ForeColor = Text; }
             else if (root is TabPage || root is Panel || root is SplitContainer || root is SplitterPanel || root is FlowLayoutPanel || root is TableLayoutPanel || root is UserControl || root is Form) { if (!(root is Well) && !(root is InfoBar)) root.BackColor = root is Form ? Bg : Face; root.ForeColor = Text; }
             var ll = root as LinkLabel; if (ll != null) { ll.LinkColor = Accent; ll.ActiveLinkColor = Color.White; }
-            var f = root as Form; if (f != null) DarkTitleBar(f);
+            var f = root as Form; if (f != null) { var ic = AppIcon; if (ic != null) try { f.Icon = ic; } catch { } DarkTitleBar(f); }
+        }
+
+        static Icon appIcon; static bool appIconTried;
+        /// The Sage owl icon (embedded), for every window's title bar and taskbar button.
+        public static Icon AppIcon
+        {
+            get
+            {
+                if (!appIconTried)
+                {
+                    appIconTried = true;
+                    try { using (var st = typeof(Theme).Assembly.GetManifestResourceStream("sage.ico")) if (st != null) appIcon = new Icon(st); } catch { }
+                    if (appIcon == null) try { appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+                }
+                return appIcon;
+            }
         }
 
         /// Hosts a list/text box in a well: sunken 3D (Classic) or a 1-px frame (other skins).
@@ -323,7 +340,7 @@ namespace LmlSage
             lv.BackColor = Panel; lv.ForeColor = Text; lv.BorderStyle = BorderStyle.None;
             lv.Font = UiFont; lv.FullRowSelect = true; lv.HideSelection = false;
             try { typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(lv, true, null); } catch { }
-            lv.SmallImageList = new ImageList { ImageSize = new Size(1, Metro ? 26 : 22) };   // row height
+            lv.SmallImageList = new ImageList { ImageSize = new Size(1, Compact ? 18 : Metro ? 26 : 22) };   // row height
             DarkScroll(lv);
             int hot = -1; bool sizing = false;
 

@@ -11,6 +11,8 @@ namespace LmlSage.Tests
     public static class Runner
     {
         static int pass, fail;
+        static uint Joaat(string s) { uint h = 0; foreach (char c in s) { h += (byte)c; h += h << 10; h ^= h >> 6; } h += h << 3; h ^= h >> 11; h += h << 15; return h; }
+
         static void Check(string name, bool ok, string detail = null)
         {
             if (ok) pass++; else fail++;
@@ -69,8 +71,8 @@ namespace LmlSage.Tests
             Check("three scripts controlling the clock found", tod != null && tod.Title.StartsWith("3 scripts"), tod != null ? tod.Title : null);
             Check("…with the INI switch offered", tod != null && tod.Actions.Any(x => x.Kind == "iniSet" && x.Other.Contains("SyncTimeWithPC") && x.Other.EndsWith("\tfalse")));
             Check("a plugin installed twice isn't counted against itself", find("both control the camera") == null);
-            var f5 = find("F5 is the hotkey of 2 scripts");
-            Check("same hotkey in two scripts (F5 and 0x74)", f5 != null && f5.Actions.Count(x => x.Kind == "iniKey") == 2);
+            var f5 = find("F5 is a hotkey in 2 mods");
+            Check("same hotkey in two scripts (F5 and 0x74)", f5 != null && f5.Actions.Count(x => x.Kind == "keyChange") == 2, f5 != null ? f5.Title : string.Join(" | ", a.Findings.Where(x => x.Title.Contains("hotkey")).Select(x => x.Title)));
             var ws = a.Scripts.First(x => x.Name == "WeatherSync.asi");
             Check("natives read from the binary", ws.Natives.ContainsKey("weather") && ws.Natives["weather"].Contains("SET_WEATHER_TYPE") && ws.Is64);
             var kb = AsiScan.Bindings(a.Scripts.First(x => x.RelPath == "PlayerTweaks.asi"));
@@ -85,11 +87,57 @@ namespace LmlSage.Tests
             Check("INI backups kept", Directory.GetFiles(Path.Combine(game, "SageData", "ini-backups"), "*.ini", SearchOption.AllDirectories).Length == 2);
             Check("key names", VKeys.Format(0x77, "VK_F5") == "VK_F8" && VKeys.Format(0x77, "116") == "119" && VKeys.Format(0x62, "f5") == "NUMPAD2" && VKeys.Format(0x77, "F5") == "F8");
 
+            Console.WriteLine("Keys (every format mods use)");
+            {
+                string kd = Path.Combine(Path.GetTempPath(), "sage_keys_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                Directory.CreateDirectory(Path.Combine(kd, "RedLua"));
+                File.WriteAllText(Path.Combine(kd, "RDR2.exe"), "");
+                File.WriteAllText(Path.Combine(kd, "Alpha.ini"), "[General]\r\nAcceptControl=0x760A9C6F\r\nAcceptKey=G\r\nMenuKey=0x76\r\nXKey = 88 \r\nScrubKeys=E,R,Space\r\nRoomKey=0x64BFAACE\r\nRoomKey=\r\nWatchKey = Mouse4\r\nPadControl=0xD51B784F\r\nPromptKey=CUT_FREE\r\nClimbKey=INPUT_JUMP\r\nSkipKey=-1\r\nWatchButton = DpadDown\r\nFlipButton = INSERT\r\nENABLE_CUSTOM_KEYS=0\r\nWhiskey = 3\r\nHumpButton=1\r\n[CUSTOM]   # see https://example.com]\r\nDISABLE_KEY_2=16   # shift\r\n");
+                File.WriteAllBytes(Path.Combine(kd, "Beta.ini"), System.Text.Encoding.GetEncoding(1252).GetBytes("; Configuração — não mexa\r\n[Hotkeys]\r\nToggleKey=F7 ; abre o menú\r\nKeyboardMenuKey = NUMPAD/\r\n"));
+                File.WriteAllText(Path.Combine(kd, "ScriptHookConfig.ini"), "[Open Key]\nHold Key = 16\nPress Key = 45\n");
+                File.WriteAllText(Path.Combine(kd, "RedLua", "Settings.json"), "{\n    \"menu_hotkey\": 118,\n    \"autorun\": true\n}");
+                var kb2 = KeyScan.Scan(kd, new List<PluginInfo>());
+                Func<string, string, ModBinding> kf = (fn, name) => kb2.FirstOrDefault(x => x.File != null && Path.GetFileName(x.File) == fn && x.Name == name);
+                Check("game action by hash (0x760A9C6F = INTERACT_OPTION1)", kf("Alpha.ini", "AcceptControl") != null && kf("Alpha.ini", "AcceptControl").Action != null && kf("Alpha.ini", "AcceptControl").Action.Name == "INPUT_INTERACT_OPTION1");
+                Check("letter, hex, decimal, mouse name", kf("Alpha.ini", "AcceptKey").Vk == 'G' && kf("Alpha.ini", "MenuKey").Vk == 0x76 && kf("Alpha.ini", "XKey").Vk == 88 && kf("Alpha.ini", "WatchKey").Vk == 5);
+                Check("a key list gives one binding per key", kb2.Count(x => x.Name == "ScrubKeys") == 3 && kb2.Any(x => x.Name == "ScrubKeys" && x.Vk == 0x20));
+                Check("hashes that aren't controls are skipped (RoomKey)", !kb2.Any(x => x.Name == "RoomKey"));
+                Check("action names with and without INPUT_", kf("Alpha.ini", "PromptKey").Action.Name == "INPUT_CUT_FREE" && kf("Alpha.ini", "ClimbKey").Action.Name == "INPUT_JUMP");
+                Check("pad settings and buttons", kf("Alpha.ini", "PadControl").PadOnly && kf("Alpha.ini", "WatchButton").Kind == BindKind.Controller && kf("Alpha.ini", "FlipButton").Vk == 0x2D);
+                Check("unset (-1) and switches/words that aren't keys", kf("Alpha.ini", "SkipKey").Kind == BindKind.Unset && kf("Alpha.ini", "ENABLE_CUSTOM_KEYS") == null && kf("Alpha.ini", "Whiskey") == null && kf("Alpha.ini", "HumpButton") == null);
+                Check("section name with a comment, key with a comment", kf("Alpha.ini", "DISABLE_KEY_2") != null && kf("Alpha.ini", "DISABLE_KEY_2").Section == "CUSTOM" && kf("Alpha.ini", "DISABLE_KEY_2").Vk == 0x10);
+                var shk = kf("ScriptHookConfig.ini", "Press Key");
+                Check("ScriptHook's Hold Key + Press Key = Shift+Insert", shk != null && shk.Vk == 0x2D && shk.AllMods == 2 && shk.Owner == "ScriptHookRDR2");
+                Check("JSON hotkey (RedLua menu_hotkey 118 = F7)", kb2.Any(x => x.Owner == "RedLua" && x.Vk == 0x76));
+                Check("ANSI file read (NUMPAD/)", kf("Beta.ini", "KeyboardMenuKey") != null && kf("Beta.ini", "KeyboardMenuKey").Vk == 0x6F);
+                var conf = KeyScan.Conflicts(kb2, 0);
+                Check("F7 clash between three mods found", conf.Any(c => c.BetweenMods && c.Vk == 0x76 && c.Bindings.Count == 3));
+                Check("a key mirroring the mod's own game action isn't a game clash", !conf.Any(c => !c.BetweenMods && c.Vk == 'G'));
+                var bt = kf("Beta.ini", "ToggleKey");
+                string before = System.Text.Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(bt.File));
+                Check("rewrite one value byte-exact (ANSI comment kept)", KeyScan.Rewrite(bt, KeyScan.FormatKey(bt, 0x78, 0), kd) == null &&
+                    System.Text.Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(bt.File)) == before.Replace("ToggleKey=F7", "ToggleKey=F9"));
+                Check("…and refuses after the file changed", KeyScan.Rewrite(bt, "F10", kd) != null);
+                var hx = kf("Alpha.ini", "MenuKey");
+                Check("new key written in the old style (hex) and wheel refused there", KeyScan.FormatKey(hx, 0x77, 0) == "0x77" && KeyScan.FormatKey(hx, 0x100, 0) == null && KeyScan.FormatKey(kf("Alpha.ini", "XKey"), 0x41, 0) == "65");
+                var ac = kf("Alpha.ini", "AcceptControl");
+                Check("game action written back as a hash", KeyScan.FormatAction(ac, GameControls.ByName("INPUT_JUMP")) == "0xD9D0E1C0");
+                Check("every game control hash is right (joaat of its name)", GameControls.All.Count > 600 && GameControls.All.All(g => Joaat(g.Name.ToLowerInvariant()) == g.Hash));
+                try { Directory.Delete(kd, true); } catch { }
+            }
+
             Console.WriteLine("Skins and hoot");
             bool skinsOk = true;
             foreach (var k in Theme.Skins) { Theme.SetSkin(k.Name); skinsOk &= Theme.SkinName == k.Name && Theme.UiFont != null && Theme.Sev.Length == 5; }
             var b0 = Theme.Snapshot(); Theme.SetSkin("Underground"); var b1 = Theme.Snapshot(); Theme.SetSkin(Theme.Skins[0].Name);
             Check("every skin loads; names select by prefix", skinsOk && ((Color)b1["Text"]).ToArgb() != ((Color)b0["Text"]).ToArgb());
+            foreach (var call in Hoot.Natural.Concat(Hoot.Funny))
+            {
+                var wv = Hoot.Wav("", 5, call, 0.3);
+                short mx = 0; for (int i = 44; i + 1 < wv.Length; i += 2) mx = (short)Math.Max(mx, Math.Abs((int)BitConverter.ToInt16(wv, i)));
+                if (!(wv.Length > 22050 && mx > 5000 && mx < 32767 * 0.3)) Check("owl call " + call + " at 30 %", false, "peak " + mx);
+            }
+            Check("every owl call renders, at 30 % volume", true);
             foreach (var fl in new[] { "", "western", "hack" })
             {
                 var wav = Hoot.Wav(fl, 3);
@@ -193,6 +241,11 @@ namespace LmlSage.Tests
             var first = st.Mods[0]; st.Mods.RemoveAt(0); st.Mods.Add(first); st.Save(null, null);
             var st3 = new LmlStore(game); st3.Load();
             Check("save keeps the new order", st3.Mods.Last().Folder == first.Folder);
+            st.Signature = LmlStore.CommentSafe("Written by Sage test -- with dashes\nChanges: a > b"); st.Save(null, null);
+            string mx2 = File.ReadAllText(st.ModsXmlPath);
+            var st4 = new LmlStore(game); st4.Load();
+            Check("mods.xml signature: a comment that LML's format tolerates", mx2.Contains("<!--") && mx2.Contains("Written by Sage test") && !mx2.Substring(mx2.IndexOf("<!--") + 4, mx2.IndexOf("-->") - mx2.IndexOf("<!--") - 4).Contains("--") && st4.Mods.Count == st.Mods.Count && st4.LoadWarnings.Count == 0, string.Join(";", st4.LoadWarnings));
+            st.Signature = null; st.Save(null, null);
             Check("backups listed and verified", bm.List(null).Any(b => b.Kind == "original") && bm.List(null).All(b => BackupManager.IsValidModsXml(File.ReadAllBytes(b.Path)) || b.Path.EndsWith(".zip")));
         }
     }

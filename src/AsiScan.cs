@@ -354,7 +354,7 @@ namespace LmlSage
             return null;
         }
 
-        static Encoding DetectEncoding(string f)
+        internal static Encoding DetectEncoding(string f)
         {
             try
             {
@@ -485,7 +485,29 @@ namespace LmlSage
             N(0xBD, "-", "OEM_MINUS", "MINUS", "OEMMINUS"); N(0xBE, ".", "OEM_PERIOD", "PERIOD", "OEMPERIOD"); N(0xBF, "/", "OEM_2", "OEMQUESTION");
             N(0xC0, "`", "OEM_3", "TILDE", "OEMTILDE", "GRAVE"); N(0xDB, "[", "OEM_4", "OEMOPENBRACKETS"); N(0xDC, "\\", "OEM_5", "OEMPIPE", "BACKSLASH");
             N(0xDD, "]", "OEM_6", "OEMCLOSEBRACKETS"); N(0xDE, "'", "OEM_7", "OEMQUOTES");
+            // mouse buttons (GetAsyncKeyState reads them like keys), the wheel and Numpad Enter (pseudo codes above 0xFF: not writable as a key code)
+            N(0x01, "Mouse Left", "LBUTTON", "MOUSE1", "LEFTMOUSE", "LMB", "LEFTCLICK", "MOUSELEFTBUTTON");
+            N(0x02, "Mouse Right", "RBUTTON", "MOUSE2", "RIGHTMOUSE", "RMB", "RIGHTCLICK", "MOUSERIGHTBUTTON");
+            N(0x04, "Mouse Middle", "MBUTTON", "MOUSE3", "MIDDLEMOUSE", "MMB", "MIDDLECLICK", "MOUSEWHEELCLICK", "MOUSESCROLLCLICK", "WHEELCLICK");
+            N(0x05, "Mouse 4", "XBUTTON1", "MOUSEX1", "MOUSEBUTTON4", "MOUSEBACK", "MB4", "THUMB1");
+            N(0x06, "Mouse 5", "XBUTTON2", "MOUSEX2", "MOUSEBUTTON5", "MOUSEFORWARD", "MB5", "THUMB2");
+            N(0x100, "Wheel Up", "MOUSEWHEELUP", "SCROLLUP", "MOUSESCROLLUP"); N(0x101, "Wheel Down", "MOUSEWHEELDOWN", "SCROLLDOWN", "MOUSESCROLLDOWN");
+            N(0x10D, "Numpad Enter", "NUMPADENTER", "NUMENTER", "KPENTER", "NUMPADRETURN");
+            N(0x5B, "Left Win", "LWIN", "WIN", "WINDOWS"); N(0x5C, "Right Win", "RWIN"); N(0x5D, "Apps", "CONTEXTMENU");
+            foreach (var kv in new Dictionary<string, int> { { "SLASH", 0xBF }, { "FORWARDSLASH", 0xBF }, { "QUESTION", 0xBF }, { "APOSTROPHE", 0xDE }, { "QUOTE", 0xDE },
+                { "LEFTBRACKET", 0xDB }, { "OPENBRACKET", 0xDB }, { "LBRACKET", 0xDB }, { "RIGHTBRACKET", 0xDD }, { "CLOSEBRACKET", 0xDD }, { "RBRACKET", 0xDD },
+                { "EQUALS", 0xBB }, { "EQUAL", 0xBB }, { "DOT", 0xBE }, { "UPARROW", 0x26 }, { "DOWNARROW", 0x28 }, { "LEFTARROW", 0x25 }, { "RIGHTARROW", 0x27 },
+                { "ARROWUP", 0x26 }, { "ARROWDOWN", 0x28 }, { "ARROWLEFT", 0x25 }, { "ARROWRIGHT", 0x27 }, { "NUMPADDIVIDE", 0x6F }, { "NUMPADMULTIPLY", 0x6A },
+                { "NUMPADSUBTRACT", 0x6D }, { "NUMPADMINUS", 0x6D }, { "NUMPADADD", 0x6B }, { "NUMPADPLUS", 0x6B }, { "NUMPADDECIMAL", 0x6E }, { "NUMPADPERIOD", 0x6E },
+                { "NUMPADDOT", 0x6E }, { "PRINTSCREEN", 0x2C }, { "PRINT", 0x2C }, { "BREAK", 0x13 }, { "SCROLLLOCK", 0x91 }, { "CAPSLOCK", 0x14 }, { "BACKTICK", 0xC0 }, { "BACKQUOTE", 0xC0 } })
+                Names[kv.Key] = kv.Value;
         }
+
+        public static bool IsMouse(int vk) { return vk == 1 || vk == 2 || (vk >= 4 && vk <= 6) || vk == 0x100 || vk == 0x101; }
+        /// A key Windows knows by name (anything else is an odd code a mod may not really react to).
+        public static bool IsStandard(int vk) { return Pretty.ContainsKey(vk); }
+        /// Codes above 0xFF are Sage's own (wheel, Numpad Enter): an INI that stores key codes can't hold them.
+        public static bool Writable(int vk) { return vk > 0 && vk <= 0xFE; }
 
         public static int ModOf(int vk) { return vk == 0x11 || vk == 0xA2 || vk == 0xA3 ? 1 : vk == 0x10 || vk == 0xA0 || vk == 0xA1 ? 2 : vk == 0x12 || vk == 0xA4 || vk == 0xA5 ? 4 : 0; }
 
@@ -511,7 +533,7 @@ namespace LmlSage
             vk = 0;
             if (s.StartsWith("VK_", StringComparison.OrdinalIgnoreCase)) s = s.Substring(3);
             if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-                return int.TryParse(s.Substring(2), System.Globalization.NumberStyles.HexNumber, null, out vk) && vk >= 8 && vk <= 0xFE;
+                return int.TryParse(s.Substring(2), System.Globalization.NumberStyles.HexNumber, null, out vk) && (vk >= 8 || (vk >= 1 && vk != 3)) && vk <= 0xFE;
             if (s.Length == 1 && char.IsLetterOrDigit(s[0])) { vk = char.ToUpperInvariant(s[0]); return true; }
             int n;
             if (int.TryParse(s, out n)) { if (!numbersAllowed || n < 8 || n > 0xFE) return false; vk = n; return true; }
@@ -528,6 +550,7 @@ namespace LmlSage
         public static string Format(int vk, string like)
         {
             string l = (like ?? "").Trim();
+            if (vk > 0xFE && (l.StartsWith("0x", StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(l, @"^-?\d+$") || l.StartsWith("VK_", StringComparison.OrdinalIgnoreCase))) return null;
             if (l.StartsWith("0x")) return "0x" + vk.ToString("X2");
             if (l.StartsWith("0X")) return "0X" + vk.ToString("X2");
             int n; if (int.TryParse(l, out n)) return vk.ToString();
@@ -547,6 +570,12 @@ namespace LmlSage
             if (vk >= 0x60 && vk <= 0x69) return "NUMPAD" + (vk - 0x60);
             switch (vk)
             {
+                case 0x01: return "LBUTTON"; case 0x02: return "RBUTTON"; case 0x04: return "MBUTTON"; case 0x05: return "XBUTTON1"; case 0x06: return "XBUTTON2";
+                case 0x08: return "BACK"; case 0x09: return "TAB"; case 0x0D: return "RETURN"; case 0x10: return "SHIFT"; case 0x11: return "CONTROL"; case 0x12: return "MENU";
+                case 0x14: return "CAPITAL"; case 0x1B: return "ESCAPE"; case 0x20: return "SPACE"; case 0x25: return "LEFT"; case 0x26: return "UP"; case 0x27: return "RIGHT"; case 0x28: return "DOWN";
+                case 0xA0: return "LSHIFT"; case 0xA1: return "RSHIFT"; case 0xA2: return "LCONTROL"; case 0xA3: return "RCONTROL"; case 0xA4: return "LMENU"; case 0xA5: return "RMENU";
+                case 0xBA: return "OEM_1"; case 0xBB: return "OEM_PLUS"; case 0xBC: return "OEM_COMMA"; case 0xBD: return "OEM_MINUS"; case 0xBE: return "OEM_PERIOD"; case 0xBF: return "OEM_2";
+                case 0xC0: return "OEM_3"; case 0xDB: return "OEM_4"; case 0xDC: return "OEM_5"; case 0xDD: return "OEM_6"; case 0xDE: return "OEM_7";
                 case 0x2D: return "INSERT"; case 0x2E: return "DELETE"; case 0x24: return "HOME"; case 0x23: return "END";
                 case 0x21: return "PRIOR"; case 0x22: return "NEXT"; case 0x13: return "PAUSE"; case 0x91: return "SCROLL";
                 case 0x6A: return "MULTIPLY"; case 0x6B: return "ADD"; case 0x6D: return "SUBTRACT"; case 0x6E: return "DECIMAL"; case 0x6F: return "DIVIDE";

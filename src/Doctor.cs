@@ -552,22 +552,46 @@ namespace LmlSage
                     fd.Actions.Add(new FixAction { Kind = "iniSet", Other = s.o.Ini + "\t" + s.o.Line + "\t" + s.o.Key + "\t" + s.o.Off, Label = "Set " + s.o.Key + "=" + s.o.Off + " (" + Path.GetFileName(s.o.Ini) + ")" });
                 foreach (var f in light.Where(f => !f.Managed).Take(3)) fd.Actions.Add(PluginOff(f));
             }
+        }
 
-            // the same hotkey in two scripts
-            var binds = ok.SelectMany(AsiScan.Bindings).ToList();
-            if (binds.Count > 0) a.Facts.Add(binds.Count + " script hotkeys found in INI files");
-            foreach (var grp in binds.GroupBy(b => b.Vk * 8 + b.Mods).Where(x => x.Select(b => Path.GetFileName(b.Plugin)).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
+        /// Hotkeys from every mod config (INI/TXT/TOML/JSON): the same key in two mods, and mod keys the game also uses.
+        public static void Keys(Analysis a)
+        {
+            string g = a.Store.GameDir;
+            if (string.IsNullOrEmpty(g) || !Directory.Exists(g)) return;
+            Diag.Step("reading hotkeys");
+            a.Keys = KeyScan.Scan(g, null);
+            Diag.Step("hotkeys read: " + a.Keys.Count);
+            int kb = a.Keys.Count(b => b.OnKeyboard), act = a.Keys.Count(b => b.Active && b.Kind == BindKind.GameAction);
+            if (a.Keys.Count > 0) a.Facts.Add(kb + " mod hotkeys and " + act + " game-action bindings found in " + a.Keys.Select(b => b.Owner).Distinct().Count() + " mods' settings");
+            var conflicts = KeyScan.Conflicts(a.Keys, 0);
+            foreach (var c in conflicts.Where(c => c.BetweenMods))
             {
-                var list = grp.GroupBy(b => Path.GetFileName(b.Plugin), StringComparer.OrdinalIgnoreCase).Select(x => x.First()).ToList();
-                string key = list[0].Display;
-                var fd = Add(a, Severity.Medium, "Plugins", key + " is the hotkey of " + list.Count + " scripts: " + string.Join(", ", list.Select(b => Path.GetFileName(b.Plugin))),
-                    "Pressing " + key + " triggers all of them at once:\n  " + string.Join("\n  ", list.Select(b => Path.GetFileName(b.Plugin) + "  — " + Path.GetFileName(b.Ini) + (b.Section.Length > 0 ? " [" + b.Section + "]" : "") + "  " + b.Key + "=" + b.Value)) +
-                    "\n\nA menu opening together with another script's toggle is the typical symptom.",
-                    "Give each script its own key. Sage can change the key in a script's INI (a backup is kept).");
-                foreach (var b in list.Skip(1).Concat(list.Take(1)).Take(3))
-                    fd.Actions.Add(new FixAction { Kind = "iniKey", Other = b.Ini + "\t" + b.Line + "\t" + b.Key + "\t" + b.Value, Label = "Change " + Path.GetFileNameWithoutExtension(b.Plugin) + "'s " + b.Key + "…" });
+                var fd = Add(a, Severity.Medium, "Plugins", c.Title, c.Detail, "Give each mod its own key. Sage shows the line in each file and changes it for you (a backup is kept) — or open the Keys tab to see the whole keyboard.");
+                foreach (var b in c.Bindings.Where(b => b.File != null).Skip(1).Concat(c.Bindings.Where(b => b.File != null).Take(1)).Take(3))
+                    fd.Actions.Add(new FixAction { Kind = "keyChange", Other = KeyRef(b), Label = "Change " + b.Owner + "'s " + b.Name + "…" });
+                fd.Actions.Add(new FixAction { Kind = "openKeys", Other = c.Vk.ToString(), Label = "Show on the keyboard" });
+            }
+            var game = conflicts.Where(c => !c.BetweenMods).ToList();
+            if (game.Count > 0)
+            {
+                var fd = Add(a, Severity.Low, "Plugins", game.Count + " mod hotkeys are also game controls",
+                    "These mod keys do something in the game too (while playing on foot, on horseback or in a wagon):\n  " +
+                    string.Join("\n  ", game.Take(14).Select(c => c.Title)) + (game.Count > 14 ? "\n  … and " + (game.Count - 14) + " more" : "") +
+                    "\n\nOften that's on purpose (a mod prompt that only shows in its own situation). If pressing one does two things at once, move the mod's key.",
+                    "Open the Keys tab: amber keys are shared with the game; click one to see both sides and change the mod's key.");
+                fd.Actions.Add(new FixAction { Kind = "openKeys", Other = "", Label = "Open the Keys tab" });
+            }
+            var odd = a.Keys.Where(b => b.Active && b.Odd).ToList();
+            foreach (var b in odd.Take(5))
+            {
+                var fd = Add(a, Severity.Low, "Plugins", b.Owner + ": " + b.Name + " = " + b.Raw + " isn't a normal key", b.Where + "  " + b.Setting + " = " + b.Raw + "\n\n" + (b.Note ?? "") + ". The mod may not react to it at all.", "Pick a real key for it.");
+                if (b.File != null) fd.Actions.Add(new FixAction { Kind = "keyChange", Other = KeyRef(b), Label = "Change " + b.Name + "…" });
             }
         }
+
+        /// Identifies a binding across a rescan: file, line, column and the value Sage read there.
+        public static string KeyRef(ModBinding b) { return b.File + "\t" + b.Line + "\t" + b.Start + "\t" + b.Raw; }
 
         /// "?nativeInit@@YAX_K@Z" → "nativeInit"
         static string Demangle(string n) { var m = Regex.Match(n, @"^\?([A-Za-z_][A-Za-z0-9_]*)@@"); return m.Success ? m.Groups[1].Value : n; }

@@ -1,0 +1,10133 @@
+{
+"format": 1,
+"source": "https://github.com/femga/rdr3_discoveries/blob/master/Controls/README.md",
+"controls": [
+{
+"name": "INPUT_ACCURATE_AIM",
+"hash": "0x406ADFAE",
+"keys": [
+256
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_AIM",
+"hash": "0xF84FA74F",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_AIM_IN_AIR",
+"hash": "0xD8F73058",
+"keys": [
+85
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_ANIMAL_EMOTE",
+"hash": "0x02CEC7D5",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_ANIMAL_PLAY_DEAD",
+"hash": "0x81639BEE",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_ARREST",
+"hash": "0xA4F1006B",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_ATTACK",
+"hash": "0x07CE1E61",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_ATTACK2",
+"hash": "0x0283C582",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": []
+},
+{
+"name": "INPUT_BREAK_DOOR_LOCK",
+"hash": "0x77110B0A",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_BREAK_VEHICLE_LOCK",
+"hash": "0x97C71B28",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CAMERA_ADVANCED_SWITCH_CONTROLS",
+"hash": "0xD593C221",
+"keys": [
+70
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"AdvancedPhotoCamera"
+]
+},
+{
+"name": "INPUT_CAMERA_ADVANCED_TAKE_PHOTO",
+"hash": "0xB869EDFE",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"AdvancedPhotoCamera"
+]
+},
+{
+"name": "INPUT_CAMERA_ADVANCED_ZOOM_IN",
+"hash": "0xBF14CFE7",
+"keys": [
+221,
+256
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"AdvancedPhotoCamera"
+]
+},
+{
+"name": "INPUT_CAMERA_ADVANCED_ZOOM_OUT",
+"hash": "0xED7AE13F",
+"keys": [
+219,
+257
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"AdvancedPhotoCamera"
+]
+},
+{
+"name": "INPUT_CAMERA_BACK",
+"hash": "0xA4BD74A5",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_CONTEXT_GALLERY",
+"hash": "0xE8337356",
+"keys": [
+71
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_DOF",
+"hash": "0x3003F9DC",
+"keys": [
+69
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_EXPRESSION_NEXT",
+"hash": "0xCFA703D3",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_EXPRESSION_PREV",
+"hash": "0x07B6435D",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_HANDHELD_USE",
+"hash": "0x776F65E9",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"PhotoCameraOnFoot"
+]
+},
+{
+"name": "INPUT_CAMERA_POSE_NEXT",
+"hash": "0xF810FB35",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_POSE_PREV",
+"hash": "0x8D5BE9D1",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_PUT_AWAY",
+"hash": "0x5FC770EA",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"BinocularsInUse",
+"BinocularsOnFoot",
+"PhotoCameraInUse",
+"PhotoCameraOnFoot"
+]
+},
+{
+"name": "INPUT_CAMERA_SELFIE",
+"hash": "0xAC5922EA",
+"keys": [
+4
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"PhotoCameraOnFoot"
+]
+},
+{
+"name": "INPUT_CAMERA_TAKE_PHOTO",
+"hash": "0x44FA14C2",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMERA_ZOOM",
+"hash": "0x47EC4C22",
+"keys": [
+219,
+221,
+256,
+257
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_CAMP_BED_INSPECT",
+"hash": "0xC67E13BB",
+"keys": [
+70
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_CAMP_SETUP_TENT",
+"hash": "0x0B1BE2E8",
+"keys": [
+17
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_CARRIABLE_BREAK_FREE",
+"hash": "0x295175BF",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CARRIABLE_SUICIDE",
+"hash": "0x6E9734E8",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CAMERA_DOF",
+"hash": "0x593DB489",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CAMERA_EXPRESSION",
+"hash": "0xD7E274E7",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CAMERA_FOCUS_LOCK",
+"hash": "0x5AC1805E",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CAMERA_GRID",
+"hash": "0xE18CC57A",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CAMERA_SELFIE",
+"hash": "0x6A440BFE",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_CANCEL",
+"hash": "0xDD833287",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_DOWN",
+"hash": "0x82196002",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_EXTRA_OPTION",
+"hash": "0xBE354011",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_LEFT",
+"hash": "0x3ABBE990",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_OPTION",
+"hash": "0xD2C28BB4",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_RIGHT",
+"hash": "0xD25EFDCD",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_SCROLL_BACKWARD",
+"hash": "0x47CD0F3B",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_SCROLL_FORWARD",
+"hash": "0xCB4E1798",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_SELECT",
+"hash": "0xDC264018",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CELLPHONE_UP",
+"hash": "0xD2EE3B1E",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CHARACTER_WHEEL",
+"hash": "0x972F8D1E",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM",
+"hash": "0x620A6C5E",
+"keys": [
+86
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_CHANGE_SHOT",
+"hash": "0xA6C67243",
+"keys": [
+67
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_DOWN_ONLY",
+"hash": "0x23AE34A2",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_HOLD",
+"hash": "0xD7E7B375",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_LR",
+"hash": "0x6BC904FC",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_UD",
+"hash": "0x84574AE8",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_CINEMATIC_CAM_UP_ONLY",
+"hash": "0xEFCFE6B7",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_CINEMATIC_SLOWMO",
+"hash": "0x7A9093DE",
+"keys": [],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_CONTEXT",
+"hash": "0xB73BCA77",
+"keys": [],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CONTEXT_A",
+"hash": "0x5181713D",
+"keys": [
+32
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"GenericViewable",
+"Harmonica",
+"InspectItem",
+"InspectItemOutro",
+"MaintainInspectWeapon",
+"MinigameBuildingFences",
+"MinigameDrinkingShooting",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_CONTEXT_ACTION",
+"hash": "0xB28318C0",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"Calderon1ForceDoor",
+"Gang2RopeClimb",
+"Marston53BirthingFoal",
+"MinigameBuildingFences",
+"Mudtown1WheelFixing",
+"ODriscolls3Surgery",
+"Reverend1TrainTrackRescue",
+"Saloon1Drown",
+"Utopia1Jailbreak"
+]
+},
+{
+"name": "INPUT_CONTEXT_B",
+"hash": "0x3B24C470",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"Calderon1ForceDoor",
+"GenericViewable",
+"Harmonica",
+"InspectItem",
+"InspectItemOutro",
+"InteractionMultiInputRightTrigger",
+"InteractionMultiInputRightTriggerActiveUse",
+"MaintainInspectWeapon",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PlayerJournal",
+"PlayerPerfomingChore",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_CONTEXT_LT",
+"hash": "0xC13A6564",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"Harmonica",
+"InspectItem",
+"InspectItemOutro",
+"MinigameFiveFingerFillet",
+"OnlinePhotoStudioShop",
+"PlayerPerfomingChore"
+]
+},
+{
+"name": "INPUT_CONTEXT_RT",
+"hash": "0x07B8BEAF",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"Harmonica",
+"InspectItem",
+"InspectItemOutro",
+"InteractionMultiInputRightTrigger",
+"InteractionMultiInputRightTriggerActiveUse",
+"MaintainInspectWeapon",
+"MinigameFiveFingerFillet",
+"PlayerPerfomingChore"
+]
+},
+{
+"name": "INPUT_CONTEXT_SECONDARY",
+"hash": "0xF19BE385",
+"keys": [],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CONTEXT_X",
+"hash": "0xE3BF959B",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"GenericViewable",
+"InspectItem",
+"InspectItemOutro",
+"MaintainInspectWeapon",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_CONTEXT_Y",
+"hash": "0xD51B784F",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"GenericViewable",
+"InspectItem",
+"InspectItemOutro",
+"MinigameBuildingFences",
+"OnlineIncapacitation",
+"SpectatorCamera",
+"Utopia1Jailbreak"
+]
+},
+{
+"name": "INPUT_COVER",
+"hash": "0xDE794E3E",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_COVER_TRANSITION",
+"hash": "0x750C8010",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CRAFTING_EAT",
+"hash": "0xB99A9CAD",
+"keys": [
+69
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_CREATOR_ACCEPT",
+"hash": "0x2CD5343E",
+"keys": [
+13,
+269
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_DELETE",
+"hash": "0x3F4DC0EF",
+"keys": [
+46
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_DROP",
+"hash": "0x414034D5",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_FUNCTION",
+"hash": "0xB05FDA25",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_GRAB",
+"hash": "0x338A0D45",
+"keys": [
+1
+],
+"pad": [
+"LB",
+"RB"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_LOOK_LR",
+"hash": "0xAEB2A9C7",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_LOOK_UD",
+"hash": "0x55EA24F3",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_LOWER",
+"hash": "0x1BDE2EB3",
+"keys": [],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_LS",
+"hash": "0x339F3730",
+"keys": [
+17
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_LT",
+"hash": "0x446258B6",
+"keys": [
+33
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_ACCEPT",
+"hash": "0xFB9C3231",
+"keys": [
+13,
+269
+],
+"pad": [
+"A"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_CANCEL",
+"hash": "0xBB3FC460",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_DOWN",
+"hash": "0x97410755",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_EXTRA_FUNCTION",
+"hash": "0xE6B8F103",
+"keys": [
+70
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_FUNCTION",
+"hash": "0x5A03B3F3",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_LEFT",
+"hash": "0xEC6A30AA",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_RIGHT",
+"hash": "0x19D8334C",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_SELECT",
+"hash": "0x0984E40A",
+"keys": [
+71
+],
+"pad": [
+"LT",
+"RT"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_TOGGLE",
+"hash": "0x85D24405",
+"keys": [
+9
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_MENU_UP",
+"hash": "0xBCD1444B",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MOVE_LR",
+"hash": "0x59753EDC",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_MOVE_UD",
+"hash": "0x82428676",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_PLACE",
+"hash": "0xD74CACAD",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_RAISE",
+"hash": "0x0D0FB9B1",
+"keys": [],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_ROTATE_LEFT",
+"hash": "0xD41E9C2A",
+"keys": [
+81
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_ROTATE_RIGHT",
+"hash": "0x9D75674E",
+"keys": [
+82
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_RS",
+"hash": "0xD8CF0C95",
+"keys": [
+67
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_RT",
+"hash": "0x3C3DD371",
+"keys": [
+34
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_CREATOR_SEARCH",
+"hash": "0xF55864CD",
+"keys": [
+20
+],
+"pad": [
+"LS Click",
+"RS Click"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_SWITCH_CAM",
+"hash": "0x16CCFEC6",
+"keys": [
+86
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_ZOOM_IN",
+"hash": "0x335D8D76",
+"keys": [
+33
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CREATOR_ZOOM_OUT",
+"hash": "0x24A42F93",
+"keys": [
+34
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_CURSOR_ACCEPT",
+"hash": "0x9D2AEA88",
+"keys": [
+1
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"MinigameDominoes",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_CURSOR_ACCEPT_DOUBLE_CLICK",
+"hash": "0x1C559F2E",
+"keys": [
+1
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_ACCEPT_HOLD",
+"hash": "0xE474F150",
+"keys": [
+1
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_BACKWARD_CLICK",
+"hash": "0x9AF38793",
+"keys": [
+6
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_BACKWARD_DOUBLE_CLICK",
+"hash": "0xA14BA1FC",
+"keys": [
+6
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_BACKWARD_HOLD",
+"hash": "0x01AA9FA1",
+"keys": [
+6
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_CANCEL",
+"hash": "0x27568539",
+"keys": [
+2
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"MinigameDominoes",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_CURSOR_CANCEL_DOUBLE_CLICK",
+"hash": "0x9CB4ECCE",
+"keys": [
+2
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_CANCEL_HOLD",
+"hash": "0xD7F70F36",
+"keys": [
+2
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_FORWARD_CLICK",
+"hash": "0x11DBBAB9",
+"keys": [
+5
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_FORWARD_DOUBLE_CLICK",
+"hash": "0x9805D715",
+"keys": [
+5
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_FORWARD_HOLD",
+"hash": "0x7630C9A1",
+"keys": [
+5
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_SCROLL_CLICK",
+"hash": "0x6AA8A71B",
+"keys": [
+4
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_SCROLL_DOUBLE_CLICK",
+"hash": "0xE1B6ED6D",
+"keys": [
+4
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_SCROLL_DOWN",
+"hash": "0x8BDE7443",
+"keys": [
+257
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"PhotoMode",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_SCROLL_HOLD",
+"hash": "0x5484DBDD",
+"keys": [
+4
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigamePoker",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_SCROLL_UP",
+"hash": "0x62800C92",
+"keys": [
+256
+],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"PhotoMode",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_CURSOR_X",
+"hash": "0xD6C4ECDC",
+"keys": [],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"MinigameDominoes",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_CURSOR_Y",
+"hash": "0xE4130778",
+"keys": [],
+"pad": [],
+"contexts": [
+"FrontendMenu",
+"GameMenuMouse",
+"MinigameDominoes",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"Satchel",
+"SatchelFolder",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_CUT_FREE",
+"hash": "0xD2CC4644",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_DETONATE",
+"hash": "0x73846677",
+"keys": [],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_DISABLE_RADAR",
+"hash": "0x70CBD78D",
+"keys": [
+86
+],
+"pad": [
+"B"
+],
+"contexts": [
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_DIVE",
+"hash": "0x06052D11",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_DOCUMENT_PAGE_NEXT",
+"hash": "0xC97792B7",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"DocumentMenus"
+]
+},
+{
+"name": "INPUT_DOCUMENT_PAGE_PREV",
+"hash": "0x20190AB4",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"DocumentMenus"
+]
+},
+{
+"name": "INPUT_DOCUMENT_SCROLL",
+"hash": "0xAC70F311",
+"keys": [
+38,
+40,
+256,
+257
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"DocumentMenus"
+]
+},
+{
+"name": "INPUT_DOCUMENT_SCROLL_DOWN_ONLY",
+"hash": "0xD72F3E29",
+"keys": [
+40,
+257
+],
+"pad": [],
+"contexts": [
+"DocumentMenus"
+]
+},
+{
+"name": "INPUT_DOCUMENT_SCROLL_UP_ONLY",
+"hash": "0x3D0C19EC",
+"keys": [
+38,
+256
+],
+"pad": [],
+"contexts": [
+"DocumentMenus"
+]
+},
+{
+"name": "INPUT_DROP",
+"hash": "0xD2928083",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_DROP_AMMO",
+"hash": "0x4E42696E",
+"keys": [],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_DROP_WEAPON",
+"hash": "0x7DBCD016",
+"keys": [],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_DUCK",
+"hash": "0xDB096B85",
+"keys": [
+17
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_OnFoot",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_DYNAMIC_SCENARIO",
+"hash": "0x2EAB0795",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"MinigameCleaningStalls",
+"PlayerPerfomingChore"
+]
+},
+{
+"name": "INPUT_EMOTES_FAVORITE",
+"hash": "0xA835261B",
+"keys": [
+1
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTES_MANAGE",
+"hash": "0x7E75F4DC",
+"keys": [
+4
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTES_SLOT_NAV_NEXT",
+"hash": "0xCBB12F87",
+"keys": [
+69
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_ACTION",
+"hash": "0x13C42BB2",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_COMM",
+"hash": "0x661857B3",
+"keys": [
+51
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_DANCE",
+"hash": "0xF311100C",
+"keys": [
+49
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_GREET",
+"hash": "0x72BAD5AA",
+"keys": [
+50
+],
+"pad": [
+"X"
+],
+"contexts": [
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_GROUP_LINK",
+"hash": "0x1C826362",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InteractionLockOn",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_GROUP_LINK_HORSE",
+"hash": "0x4FD1C57B",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InteractionLockOn",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_TAUNT",
+"hash": "0x470DC190",
+"keys": [
+52
+],
+"pad": [
+"B"
+],
+"contexts": [
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_EMOTE_TWIRL_GUN_HOLD",
+"hash": "0x04FB8191",
+"keys": [
+2
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"WeaponEmotes_Simple",
+"WeaponEmotes_WithVariations"
+]
+},
+{
+"name": "INPUT_EMOTE_TWIRL_GUN_VAR_A",
+"hash": "0x6990BDDF",
+"keys": [
+50
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"WeaponEmotes_WithVariations"
+]
+},
+{
+"name": "INPUT_EMOTE_TWIRL_GUN_VAR_B",
+"hash": "0x52D29063",
+"keys": [
+49
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"WeaponEmotes_WithVariations"
+]
+},
+{
+"name": "INPUT_EMOTE_TWIRL_GUN_VAR_C",
+"hash": "0xBC2AE312",
+"keys": [
+52
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"WeaponEmotes_WithVariations"
+]
+},
+{
+"name": "INPUT_EMOTE_TWIRL_GUN_VAR_D",
+"hash": "0xAE69478F",
+"keys": [
+51
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"WeaponEmotes_WithVariations"
+]
+},
+{
+"name": "INPUT_ENTER",
+"hash": "0xCEFD9220",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_ENTER_CHEAT_CODE",
+"hash": "0x7BF65AC8",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_EXPAND_RADAR",
+"hash": "0xCF0B11DE",
+"keys": [
+88
+],
+"pad": [
+"X"
+],
+"contexts": [
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_FEED_INTERACT",
+"hash": "0xA8E3F467",
+"keys": [
+112
+],
+"pad": [
+"Start"
+],
+"contexts": [
+"UIFeedInteractOverride"
+]
+},
+{
+"name": "INPUT_FOCUS_CAM",
+"hash": "0xE72B43F4",
+"keys": [
+86
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameCrackpotRCBoat",
+"PlayerPerfomingChore"
+]
+},
+{
+"name": "INPUT_FRONTEND_ACCEPT",
+"hash": "0xC7B5340A",
+"keys": [
+13,
+269
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"Benchmark",
+"FrontendMenu",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_FRONTEND_AXIS_X",
+"hash": "0xFB56DD5B",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_AXIS_Y",
+"hash": "0x091178D0",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_CANCEL",
+"hash": "0x156F7119",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"Benchmark",
+"FrontendMenu",
+"MinigameDrinkingShooting",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_FRONTEND_DELETE",
+"hash": "0x4AF4D473",
+"keys": [
+46
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_DOWN",
+"hash": "0x05CA7C52",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_FRONTEND_ENDSCREEN_ACCEPT",
+"hash": "0x3E32FCEE",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_ENDSCREEN_EXPAND",
+"hash": "0xC79BDE9F",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_KEYMAPPING_CANCEL",
+"hash": "0x3E89055A",
+"keys": [
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"FrontendMenu"
+]
+},
+{
+"name": "INPUT_FRONTEND_LB",
+"hash": "0xE885EF16",
+"keys": [
+81
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_LEADERBOARD",
+"hash": "0x9EDC8D65",
+"keys": [],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_LEFT",
+"hash": "0xA65EBAB4",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_LS",
+"hash": "0x43CDA5B0",
+"keys": [
+90
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_LT",
+"hash": "0x51104035",
+"keys": [
+34
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_MAP_NAV_DOWN",
+"hash": "0xF8480EED",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_MAP_NAV_LEFT",
+"hash": "0xE0D75B00",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_MAP_NAV_RIGHT",
+"hash": "0x28725E5D",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_MAP_NAV_UP",
+"hash": "0x125A70E5",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_MAP_ZOOM",
+"hash": "0x6B359A27",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_NAV_DOWN",
+"hash": "0x78114AB3",
+"keys": [
+40,
+83
+],
+"pad": [
+"Dpad_Down",
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_FRONTEND_NAV_LEFT",
+"hash": "0x877F1027",
+"keys": [
+65,
+37
+],
+"pad": [
+"Dpad_Left",
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed",
+"SocialClubFeedFilter"
+]
+},
+{
+"name": "INPUT_FRONTEND_NAV_RIGHT",
+"hash": "0x08BD758C",
+"keys": [
+39,
+68
+],
+"pad": [
+"Dpad_Right",
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed",
+"SocialClubFeedFilter"
+]
+},
+{
+"name": "INPUT_FRONTEND_NAV_UP",
+"hash": "0x8CFFE0A1",
+"keys": [
+38,
+87
+],
+"pad": [
+"Dpad_Up",
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_FRONTEND_PAUSE",
+"hash": "0xD82E0BD2",
+"keys": [
+80
+],
+"pad": [
+"Start"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"Calderon1ForceDoor",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"CraftingMenu",
+"CreatorOnFoot",
+"CreatorSkyCam",
+"FrontendMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"Harmonica",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MaintainInspectWeapon",
+"MinigameBlackjack",
+"MinigameBuilding",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameInterrogation",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PhotoFeed",
+"PlayerJournal",
+"Reverend1TrainTrackRescue",
+"ShopCatalogue",
+"SocialClubFeed",
+"Tithing",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_FRONTEND_PAUSE_ALTERNATE",
+"hash": "0x4A903C11",
+"keys": [
+27
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"Calderon1ForceDoor",
+"CraftingMenu",
+"FrontendMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"Harmonica",
+"HorseShopMenu",
+"LobbyMenu",
+"MaintainInspectWeapon",
+"MinigameBlackjack",
+"MinigameBuilding",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameInterrogation",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PhotoFeed",
+"PlayerJournal",
+"Reverend1TrainTrackRescue",
+"ShopCatalogue",
+"SocialClubFeed",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_FRONTEND_PHOTO_MODE",
+"hash": "0x44CD301B",
+"keys": [
+117
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"FrontendMenu"
+]
+},
+{
+"name": "INPUT_FRONTEND_RB",
+"hash": "0x17BEC168",
+"keys": [
+69
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RDOWN",
+"hash": "0x5734A944",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RIGHT",
+"hash": "0xDEB34313",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RIGHT_AXIS_X",
+"hash": "0x3D23549A",
+"keys": [
+219,
+221
+],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RIGHT_AXIS_Y",
+"hash": "0xEB4130DF",
+"keys": [
+256,
+257
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SatchelFolder",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RLEFT",
+"hash": "0x39336A4F",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RRIGHT",
+"hash": "0x5B48F938",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RS",
+"hash": "0x7DA48D2A",
+"keys": [
+88
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"MinigameFishing",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"SatchelFolder",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RT",
+"hash": "0x6FED71BC",
+"keys": [
+33
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_RUP",
+"hash": "0xD7DE6B1E",
+"keys": [
+17
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_SCROLL_AXIS_X",
+"hash": "0x3224BC55",
+"keys": [
+65,
+68,
+37,
+39
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_SCROLL_AXIS_Y",
+"hash": "0x21651AD6",
+"keys": [
+38,
+40,
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_SELECT",
+"hash": "0x171910DC",
+"keys": [
+9
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_SOCIAL_CLUB",
+"hash": "0x064D1698",
+"keys": [
+36
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_SOCIAL_CLUB_SECONDARY",
+"hash": "0xBDB8D6F3",
+"keys": [],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"FrontendMenu",
+"PhotoFeed",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_UP",
+"hash": "0x6319DB71",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions"
+]
+},
+{
+"name": "INPUT_FRONTEND_X",
+"hash": "0x6DB8C62F",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_FRONTEND_Y",
+"hash": "0x7C0162C0",
+"keys": [
+16
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"FrontendMenu",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"SocialClubFeed"
+]
+},
+{
+"name": "INPUT_GAME_MENU_ACCEPT",
+"hash": "0x43DBF61F",
+"keys": [
+13,
+269
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePlayerMenu",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue",
+"Tithing",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_CANCEL",
+"hash": "0x308588E6",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"DocumentMenus",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"InteractionMultiInputRightTrigger",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue",
+"Tithing",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_DOWN",
+"hash": "0x4403F97F",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"Satchel",
+"SatchelFolder",
+"ShopBrowsing",
+"ShopCatalogue",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_EXTRA_OPTION",
+"hash": "0xD596CFB0",
+"keys": [
+70
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue",
+"Wardrobe"
+]
+},
+{
+"name": "INPUT_GAME_MENU_LEFT",
+"hash": "0xAD7FCC5B",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"ShopBrowsing",
+"ShopCatalogue",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_LEFT_AXIS_X",
+"hash": "0xF431D57A",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"CharacterCreator",
+"GameMenu",
+"GameMenuMouse",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_LEFT_AXIS_Y",
+"hash": "0x226EB1EF",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"CharacterCreator",
+"GameMenu",
+"GameMenuMouse",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_LS",
+"hash": "0xA8F6DE66",
+"keys": [
+17
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"OnlineCrafting",
+"OnlineLeaderboardEndScreen",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_GAME_MENU_OPTION",
+"hash": "0xFBD7B3E6",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue",
+"Tithing",
+"Wardrobe"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT",
+"hash": "0x65F9EC5B",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"ShopBrowsing",
+"ShopCatalogue",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_AXIS_X",
+"hash": "0x4685AA33",
+"keys": [
+100,
+102
+],
+"pad": [
+"RS X"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_AXIS_Y",
+"hash": "0x60C65EB4",
+"keys": [
+101,
+104
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_STICK_DOWN",
+"hash": "0xADB78673",
+"keys": [
+101
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_STICK_LEFT",
+"hash": "0x71E38966",
+"keys": [
+100
+],
+"pad": [
+"RS X"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_STICK_RIGHT",
+"hash": "0xE1CECE4B",
+"keys": [
+102
+],
+"pad": [
+"RS X"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RIGHT_STICK_UP",
+"hash": "0xF0232A03",
+"keys": [
+104
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"CharacterCreator",
+"OnlineLeaderboardEndScreen"
+]
+},
+{
+"name": "INPUT_GAME_MENU_RS",
+"hash": "0x89EA3FA5",
+"keys": [
+9
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"MinigameFishing",
+"OnlineLeaderboardEndScreen",
+"OnlinePlayerMenu",
+"Satchel",
+"ShopCatalogue",
+"Wardrobe"
+]
+},
+{
+"name": "INPUT_GAME_MENU_SCROLL_BACKWARD",
+"hash": "0x9DA42644",
+"keys": [
+257
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlinePlayerMenu",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_GAME_MENU_SCROLL_FORWARD",
+"hash": "0x81457A1A",
+"keys": [
+256
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlinePlayerMenu",
+"Satchel",
+"SatchelFolder",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_GAME_MENU_STICK_DOWN",
+"hash": "0x63898D36",
+"keys": [],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_STICK_LEFT",
+"hash": "0x06C089D4",
+"keys": [],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_STICK_RIGHT",
+"hash": "0x5BDBE841",
+"keys": [],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_STICK_UP",
+"hash": "0x9CA97399",
+"keys": [],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HorseShopMenu",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_TAB_LEFT",
+"hash": "0xCBD5B26E",
+"keys": [
+33,
+81
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"Ledger",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"ShopCatalogue",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_TAB_LEFT_SECONDARY",
+"hash": "0x26E9DC00",
+"keys": [
+90
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_GAME_MENU_TAB_RIGHT",
+"hash": "0x110AD1D2",
+"keys": [
+69,
+34
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"Ledger",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"PlayerJournal",
+"Satchel",
+"ShopCatalogue",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_GAME_MENU_TAB_RIGHT_SECONDARY",
+"hash": "0x8CC9CD42",
+"keys": [
+88
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"InspectItem",
+"InspectItemOutro",
+"LobbyMenu",
+"OnlineLeaderboardEndScreen",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_GAME_MENU_UP",
+"hash": "0x911CB09E",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"CharacterCreator",
+"CraftingMenu",
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"Ledger",
+"LobbyMenu",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlineLeaderboardEndScreen",
+"OnlinePhotoStudioShop",
+"OnlinePlayerMenu",
+"Satchel",
+"SatchelFolder",
+"ShopBrowsing",
+"ShopCatalogue",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_HITCH_ANIMAL",
+"hash": "0xA95E1468",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HOGTIE",
+"hash": "0xD9C50532",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_HORSE_AIM",
+"hash": "0x61470051",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnMount",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_ATTACK",
+"hash": "0x60C81CDE",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnMount",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_ATTACK2",
+"hash": "0xC904196D",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_COLLECT",
+"hash": "0x7D5B3717",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnMount",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_COMMAND_FLEE",
+"hash": "0x4216AF06",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"HorseCommands",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_HORSE_COMMAND_FOLLOW",
+"hash": "0x763E4D27",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"HorseCommands",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_HORSE_COMMAND_STAY",
+"hash": "0xAE5DFDED",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"HorseCommands",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_HORSE_COVER_TRANSITION",
+"hash": "0x2996DD15",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_EXIT",
+"hash": "0xCBDB82A8",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnMount",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_GUN_LR",
+"hash": "0x3D99EEC6",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"HandheldCatalogue",
+"PlayerJournal"
+]
+},
+{
+"name": "INPUT_HORSE_GUN_UD",
+"hash": "0xBFF476F9",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_OnMount",
+"HandheldCatalogue",
+"PlayerJournal"
+]
+},
+{
+"name": "INPUT_HORSE_JUMP",
+"hash": "0xE4D2CE1D",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnMount",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_LOOK_BEHIND",
+"hash": "0x81280569",
+"keys": [
+67
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnMount",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_MELEE",
+"hash": "0x1A3EABBB",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnMount",
+"ControlGamePadUI_OnMount",
+"HorseMeleeOverride"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_DOWN_ONLY",
+"hash": "0x56F82045",
+"keys": [
+83
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_LEFT_ONLY",
+"hash": "0x86D773F6",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_LR",
+"hash": "0x126796EB",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"AnimalControlSet"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_RIGHT_ONLY",
+"hash": "0x7E6B8612",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_UD",
+"hash": "0x3BBDEFEF",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_MOVE_UP_ONLY",
+"hash": "0x699487BB",
+"keys": [
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_SPECIAL",
+"hash": "0x70089459",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_SPRINT",
+"hash": "0x5AA007D7",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HORSE_STOP",
+"hash": "0xE16B9AAD",
+"keys": [
+17
+],
+"pad": [
+"B",
+"RB"
+],
+"contexts": [
+"OnMount",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_HUD_SPECIAL",
+"hash": "0x580C4473",
+"keys": [
+18
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_IGNITE",
+"hash": "0xC75C27B0",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_INSPECT_LR",
+"hash": "0x1788C283",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InspectItem"
+]
+},
+{
+"name": "INPUT_INSPECT_OPEN_SATCHEL",
+"hash": "0x9B1CA8DA",
+"keys": [
+66
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"InspectItem",
+"InspectItemOutro"
+]
+},
+{
+"name": "INPUT_INSPECT_UD",
+"hash": "0xF9781997",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"InspectItem"
+]
+},
+{
+"name": "INPUT_INSPECT_ZOOM",
+"hash": "0x53296B75",
+"keys": [
+2
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"CharacterCreator",
+"GameMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"InspectItem",
+"InspectItemOutro",
+"Ledger",
+"OnlinePhotoStudioShop",
+"PlayerJournal",
+"PlayerPerfomingChore",
+"ShopCatalogue"
+]
+},
+{
+"name": "INPUT_INTERACTION_MENU",
+"hash": "0xCC510E59",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnMount"
+]
+},
+{
+"name": "INPUT_INTERACT_ANIMAL",
+"hash": "0xA1ABB953",
+"keys": [
+71
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_INTERACT_HIT_CARRIABLE",
+"hash": "0x0522B243",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_INTERACT_HORSE_BRUSH",
+"hash": "0x63A38F2C",
+"keys": [
+66
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_HORSE_CARE",
+"hash": "0xB0BCE5D6",
+"keys": [],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_INTERACT_HORSE_FEED",
+"hash": "0x0D55A0F0",
+"keys": [
+82
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LEAD_ANIMAL",
+"hash": "0x17D3BFF5",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON",
+"hash": "0xF8982F00",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"InteractionLockOn",
+"MinigameFishing",
+"PlayerPerfomingChore",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_A",
+"hash": "0xD10A3A36",
+"keys": [
+32
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_ANIMAL",
+"hash": "0x5415BE48",
+"keys": [
+71
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_CALL_ANIMAL",
+"hash": "0x71F89BBC",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_DETACH_HORSE",
+"hash": "0xF5C4701B",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_NEG",
+"hash": "0x26A18F47",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"InteractionLockOn",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_POS",
+"hash": "0xF63A17F9",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"InteractionLockOn",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_ROB",
+"hash": "0x9FA5AD07",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"InteractionLockOn",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_STUDY_BINOCULARS",
+"hash": "0xB3F388BC",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_TARGET_INFO",
+"hash": "0x31219490",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"InteractionLockOn",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_TRACK_ANIMAL",
+"hash": "0xE2473BF0",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"InteractionLockOn",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_INTERACT_LOCKON_Y",
+"hash": "0x09A92B8B",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_NEG",
+"hash": "0x424BD2D2",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_INTERACT_OPTION1",
+"hash": "0x760A9C6F",
+"keys": [
+71
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_OPTION2",
+"hash": "0x84543902",
+"keys": [
+72
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_INTERACT_POS",
+"hash": "0xF6BB7378",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_INTERACT_WILD_ANIMAL",
+"hash": "0x89F3D2E0",
+"keys": [
+71
+],
+"pad": [
+"X"
+],
+"contexts": [
+"HorseBreakingOverride"
+]
+},
+{
+"name": "INPUT_INTERROGATE_BEAT",
+"hash": "0x6E1E0D62",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"MinigameInterrogation",
+"ScriptedPunch"
+]
+},
+{
+"name": "INPUT_INTERROGATE_KILL",
+"hash": "0x81B2E311",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"MinigameInterrogation"
+]
+},
+{
+"name": "INPUT_INTERROGATE_QUESTION",
+"hash": "0xA1AA2D8D",
+"keys": [
+1
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameInterrogation"
+]
+},
+{
+"name": "INPUT_INTERROGATE_RELEASE",
+"hash": "0x3C22EF0E",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameInterrogation"
+]
+},
+{
+"name": "INPUT_IRON_SIGHT",
+"hash": "0x841240A9",
+"keys": [
+256
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_JUMP",
+"hash": "0xD9D0E1C0",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_LOOK_BEHIND",
+"hash": "0x9959A6F0",
+"keys": [
+67
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_LOOK_DOWN_ONLY",
+"hash": "0x8ED92E16",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_LOOK_LEFT_ONLY",
+"hash": "0x08F8BC6D",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_LOOK_LR",
+"hash": "0xA987235F",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"CreatorOnFoot",
+"CreatorSkyCam",
+"GenericViewable",
+"HandheldCatalogue",
+"Harmonica",
+"Ledger",
+"MaintainInspectWeapon",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigamePoker",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PhotoMode",
+"PlayerJournal",
+"ShopCatalogue",
+"SpectatorCamera",
+"Tithing",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_LOOK_RIGHT_ONLY",
+"hash": "0xA1EB1353",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_LOOK_UD",
+"hash": "0xD2047988",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_OnFoot",
+"CreatorOnFoot",
+"CreatorSkyCam",
+"GenericViewable",
+"HandheldCatalogue",
+"Harmonica",
+"Ledger",
+"MaintainInspectWeapon",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigamePoker",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PhotoMode",
+"PlayerJournal",
+"ShopCatalogue",
+"SpectatorCamera",
+"Tithing",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_LOOK_UP_ONLY",
+"hash": "0xC0651D40",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"PhotoCameraInUse",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_LOOT",
+"hash": "0x41AC83D1",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_LOOT2",
+"hash": "0x399C6619",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_LOOT3",
+"hash": "0x27D1C284",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_LOOT_ALIVE_COMPONENT",
+"hash": "0xFF8109D8",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_LOOT_VEHICLE",
+"hash": "0x14DB6C5E",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_MAP",
+"hash": "0xE31C6A41",
+"keys": [
+77
+],
+"pad": [
+"Start"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"Calderon1ForceDoor",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"FrontendMenu",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameInterrogation",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl",
+"PhotoCameraInUse",
+"PlayerPerfomingChore",
+"Tithing"
+]
+},
+{
+"name": "INPUT_MAP_POI",
+"hash": "0x9BEE9213",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_MELEE_ATTACK",
+"hash": "0xB2F377E8",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_BLOCK",
+"hash": "0xB5EEEFB7",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE",
+"hash": "0x2277FAE9",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_ATTACK",
+"hash": "0xADEAF48C",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_BREAKOUT",
+"hash": "0xD0C1FEFF",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_CHOKE",
+"hash": "0x018C47CF",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_MOUNT_SWITCH",
+"hash": "0x67ED272E",
+"keys": [
+17
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_REVERSAL",
+"hash": "0x91C9A817",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_GRAPPLE_STAND_SWITCH",
+"hash": "0xBE1F4699",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MELEE_HORSE_ATTACK_PRIMARY",
+"hash": "0x78ED2132",
+"keys": [
+1
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"HorseMeleeOverride"
+]
+},
+{
+"name": "INPUT_MELEE_HORSE_ATTACK_SECONDARY",
+"hash": "0x162AFEB8",
+"keys": [
+2
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"HorseMeleeOverride"
+]
+},
+{
+"name": "INPUT_MELEE_MODIFIER",
+"hash": "0x1E7D7275",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_MERCY_KILL",
+"hash": "0x956C2A0E",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_MINIGAME_ACTION_DOWN",
+"hash": "0xF601BCFC",
+"keys": [
+69
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"Calderon1ForceDoor",
+"Marston53BirthingFoal"
+]
+},
+{
+"name": "INPUT_MINIGAME_ACTION_LEFT",
+"hash": "0x0A1EFC09",
+"keys": [
+69
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"Mudtown1WheelFixing"
+]
+},
+{
+"name": "INPUT_MINIGAME_ACTION_RIGHT",
+"hash": "0x16D70379",
+"keys": [
+69
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"Utopia1Jailbreak"
+]
+},
+{
+"name": "INPUT_MINIGAME_ACTION_UP",
+"hash": "0xF5A13A0D",
+"keys": [
+69
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"Gang2RopeClimb",
+"Marston53BirthingFoal",
+"Mudtown1WheelFixing",
+"ODriscolls3Surgery",
+"Reverend1TrainTrackRescue",
+"Saloon1Drown",
+"Winter4TakingDynamite"
+]
+},
+{
+"name": "INPUT_MINIGAME_ACTION_X",
+"hash": "0x1D927DF2",
+"keys": [
+1
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameCleaningStalls"
+]
+},
+{
+"name": "INPUT_MINIGAME_BARTENDER_POUR",
+"hash": "0xCABC2460",
+"keys": [
+70
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"MinigameBartender"
+]
+},
+{
+"name": "INPUT_MINIGAME_BARTENDER_RAISE_BOTTLE",
+"hash": "0xF0A25112",
+"keys": [
+2
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"MinigameBartender"
+]
+},
+{
+"name": "INPUT_MINIGAME_BARTENDER_RAISE_GLASS",
+"hash": "0xA13460F5",
+"keys": [
+1
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"MinigameBartender"
+]
+},
+{
+"name": "INPUT_MINIGAME_BARTENDER_SERVE",
+"hash": "0xDC03B043",
+"keys": [
+82
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameBartender"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_BET",
+"hash": "0x661D8A31",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_BET_AXIS_Y",
+"hash": "0x3D2EA092",
+"keys": [],
+"pad": [
+"LS Y"
+],
+"contexts": []
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_DECLINE",
+"hash": "0xCD7DDF9B",
+"keys": [
+70
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_DOUBLE",
+"hash": "0x74486CA4",
+"keys": [
+68
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_HAND_VIEW",
+"hash": "0x03F1E7CB",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_HIT",
+"hash": "0xA8142713",
+"keys": [
+72
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_SPLIT",
+"hash": "0x432B111F",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_STAND",
+"hash": "0x31260507",
+"keys": [
+83
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BLACKJACK_TABLE_VIEW",
+"hash": "0xADE09435",
+"keys": [
+32
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameBlackjack"
+]
+},
+{
+"name": "INPUT_MINIGAME_BUILDING_CAMERA_NEXT",
+"hash": "0x16B0EEF8",
+"keys": [
+69
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigameBuilding"
+]
+},
+{
+"name": "INPUT_MINIGAME_BUILDING_CAMERA_PREV",
+"hash": "0x5F97B231",
+"keys": [
+81
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"MinigameBuilding"
+]
+},
+{
+"name": "INPUT_MINIGAME_BUILDING_HAMMER",
+"hash": "0xFA91AECD",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameBuilding"
+]
+},
+{
+"name": "INPUT_MINIGAME_CHANGE_BET_AXIS_Y",
+"hash": "0xBDC733EE",
+"keys": [
+189,
+187,
+38,
+40,
+256,
+257
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"MinigameBlackjack",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_CLEAR_BET",
+"hash": "0x4A21C66B",
+"keys": [],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_CRACKPOT_BOAT_SHOW_CONTROLS",
+"hash": "0x524C3787",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_MINIGAME_DANCE_NEXT",
+"hash": "0x3FEDA104",
+"keys": [
+69
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigameDancing"
+]
+},
+{
+"name": "INPUT_MINIGAME_DANCE_PREV",
+"hash": "0xE8D7D731",
+"keys": [
+81
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"MinigameDancing"
+]
+},
+{
+"name": "INPUT_MINIGAME_DECREASE_BET",
+"hash": "0xD3EBF425",
+"keys": [
+189,
+40,
+257
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFiveFingerFillet",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_MOVE_DOWN_ONLY",
+"hash": "0xFD9FC86D",
+"keys": [
+40,
+83
+],
+"pad": [
+"Dpad_Down",
+"LS Y"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_MOVE_LEFT_ONLY",
+"hash": "0xFDDD89D4",
+"keys": [
+65,
+37
+],
+"pad": [
+"Dpad_Left",
+"LS X"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_MOVE_RIGHT_ONLY",
+"hash": "0x7D5187C9",
+"keys": [
+39,
+68
+],
+"pad": [
+"Dpad_Right",
+"LS X"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_MOVE_UP_ONLY",
+"hash": "0xC6AB8CB3",
+"keys": [
+38,
+87
+],
+"pad": [
+"Dpad_Up",
+"LS Y"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_PLAY_TILE",
+"hash": "0x95F5BB7C",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_SKIP_DEAL",
+"hash": "0xC5E622D7",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_VIEW_DOMINOES",
+"hash": "0x88F8B6B1",
+"keys": [
+86
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_DOMINOES_VIEW_MOVES",
+"hash": "0x7733CF2C",
+"keys": [
+32
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_A",
+"hash": "0x0E717DC6",
+"keys": [
+87
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_B",
+"hash": "0x1BC81873",
+"keys": [
+83
+],
+"pad": [
+"B"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_CYCLE_SEQUENCE_LEFT",
+"hash": "0x29A3550E",
+"keys": [
+81
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_CYCLE_SEQUENCE_RIGHT",
+"hash": "0x7B5B896D",
+"keys": [
+69
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_FLOURISH_CONTINUE",
+"hash": "0x6FC9DE68",
+"keys": [
+70
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_FLOURISH_END",
+"hash": "0xF7750B25",
+"keys": [
+82
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_PRACTICE",
+"hash": "0xCA379F82",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_SKIP_TURN",
+"hash": "0x3073681B",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_X",
+"hash": "0x65F0ACDF",
+"keys": [
+65
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_Y",
+"hash": "0x73AD4858",
+"keys": [
+68
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FFF_ZOOM",
+"hash": "0x61E4CACC",
+"keys": [
+2
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_HOOK",
+"hash": "0xA1CD103A",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_KEEP_FISH",
+"hash": "0x52C5C34A",
+"keys": [
+69
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_LEAN_LEFT",
+"hash": "0x0D4C3ABA",
+"keys": [
+81
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_LEAN_RIGHT",
+"hash": "0x05074A9B",
+"keys": [
+69
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_LEFT_AXIS_X",
+"hash": "0x69B10623",
+"keys": [],
+"pad": [
+"LS X"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_LEFT_AXIS_Y",
+"hash": "0x09BF4645",
+"keys": [],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_MANUAL_REEL_IN",
+"hash": "0xA303F462",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_MANUAL_REEL_OUT_MODIFER",
+"hash": "0x33B2A8CC",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_QUICK_EQUIP",
+"hash": "0x25F525CD",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_REEL_SPEED_AXIS",
+"hash": "0x49C73CB2",
+"keys": [
+256,
+257
+],
+"pad": [],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_REEL_SPEED_DOWN",
+"hash": "0xD7AF56A0",
+"keys": [
+70
+],
+"pad": [],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_REEL_SPEED_UP",
+"hash": "0x2FA915F5",
+"keys": [
+82
+],
+"pad": [],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_RELEASE_FISH",
+"hash": "0xF14FD435",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_RESET_CAST",
+"hash": "0xB40A9BDB",
+"keys": [
+69
+],
+"pad": [
+"B"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_RIGHT_AXIS_X",
+"hash": "0x4FD4E558",
+"keys": [
+65,
+68
+],
+"pad": [
+"RS X"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_FISHING_RIGHT_AXIS_Y",
+"hash": "0x95F2F193",
+"keys": [
+83,
+87
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_MINIGAME_HELP",
+"hash": "0x9384E0A8",
+"keys": [],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_HELP_NEXT",
+"hash": "0x83608AC0",
+"keys": [
+65
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"MinigameDominoes",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_HELP_PREV",
+"hash": "0xC5F53156",
+"keys": [],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"MinigameDominoes",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_INCREASE_BET",
+"hash": "0xC7CB8D5F",
+"keys": [
+187,
+38,
+256
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFiveFingerFillet",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_LEFT_TRIGGER",
+"hash": "0x7EC33553",
+"keys": [
+1
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigameTriggers"
+]
+},
+{
+"name": "INPUT_MINIGAME_MILKING_LEFT_ACTION",
+"hash": "0xFF4B2ADA",
+"keys": [
+1
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"MinigameMilking"
+]
+},
+{
+"name": "INPUT_MINIGAME_MILKING_RIGHT_ACTION",
+"hash": "0x30BE7CF2",
+"keys": [
+2
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"MinigameMilking"
+]
+},
+{
+"name": "INPUT_MINIGAME_NEW_GAME",
+"hash": "0x5D1788FF",
+"keys": [],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_PLACE_BET",
+"hash": "0x410B0B2E",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameDominoes",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_BET",
+"hash": "0xA9883369",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_BOARD_CARDS",
+"hash": "0x03753498",
+"keys": [],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_CALL",
+"hash": "0xDAB9EE72",
+"keys": [],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_CHECK",
+"hash": "0x206B2087",
+"keys": [],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_CHECK_FOLD",
+"hash": "0x72A9D1F7",
+"keys": [
+71
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_COMMUNITY_CARDS",
+"hash": "0xE402B898",
+"keys": [
+32
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_FOLD",
+"hash": "0x49B4AD1E",
+"keys": [
+70
+],
+"pad": [
+"X"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_HOLE_CARDS",
+"hash": "0xC2B1193A",
+"keys": [],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_SHOW_POSSIBLE_HANDS",
+"hash": "0x7765B9D4",
+"keys": [
+72
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_SKIP",
+"hash": "0x646A7792",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_SKIP_TUTORIAL",
+"hash": "0xB568BCD0",
+"keys": [],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_POKER_YOUR_CARDS",
+"hash": "0xF923B337",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_QUIT",
+"hash": "0xE9094BA0",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameBlackjack",
+"MinigameBuilding",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFiveFingerFillet",
+"MinigameMilking",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_MINIGAME_REPLAY",
+"hash": "0x985243B7",
+"keys": [
+13
+],
+"pad": [
+"A"
+],
+"contexts": [
+"MinigameDominoes"
+]
+},
+{
+"name": "INPUT_MINIGAME_RIGHT_TRIGGER",
+"hash": "0xBE78B715",
+"keys": [
+2
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"MinigameTriggers"
+]
+},
+{
+"name": "INPUT_MOVE_DOWN_ONLY",
+"hash": "0xD27782E3",
+"keys": [
+83
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlinePhotoStudioShop"
+]
+},
+{
+"name": "INPUT_MOVE_LEFT_ONLY",
+"hash": "0x7065027D",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing",
+"OnlinePhotoStudioShop"
+]
+},
+{
+"name": "INPUT_MOVE_LR",
+"hash": "0x4D8FB4C1",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"CreatorOnFoot",
+"CreatorSkyCam",
+"Marston53BirthingFoal",
+"MinigameCleaningStalls",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlinePhotoStudioShop",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_MOVE_RIGHT_ONLY",
+"hash": "0xB4E465B4",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing",
+"OnlinePhotoStudioShop"
+]
+},
+{
+"name": "INPUT_MOVE_UD",
+"hash": "0xFDA83190",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_OnFoot",
+"CreatorOnFoot",
+"CreatorSkyCam",
+"Marston53BirthingFoal",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"OnlinePhotoStudioShop",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_MOVE_UP_ONLY",
+"hash": "0x8FD015D8",
+"keys": [
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlinePhotoStudioShop"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_DUEL",
+"hash": "0xF875FC78",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_FEUD",
+"hash": "0xB4A11066",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_INFORM_LAW",
+"hash": "0x6816A38E",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_LEADER_FEUD",
+"hash": "0xCC18F960",
+"keys": [
+32
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_PARLEY",
+"hash": "0x4D11FE01",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_PRESS_CHARGES",
+"hash": "0xE50DCA13",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_RESPAWN",
+"hash": "0x18987353",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_DEAD_SWITCH_RESPAWN",
+"hash": "0xB4F298BA",
+"keys": [
+17
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnlineDeathCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_INFO",
+"hash": "0xE8342FF2",
+"keys": [
+18
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigamePoker",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineLeaderboardEndScreen",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_INFO_PLAYERS",
+"hash": "0x9C68CE34",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigamePoker",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_LEADERBOARD_SCROLL_UD",
+"hash": "0xA917D24B",
+"keys": [
+38,
+40,
+256,
+257
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"MidGameOnlineLeaderboardOverride",
+"OnlineLeaderboardEndScreen",
+"OnlineLeaderboardOverride"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_PREDATOR_ABILITY",
+"hash": "0xC5CF41B2",
+"keys": [
+72
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_RACE_RESPAWN",
+"hash": "0x014CA044",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_SPECTATE_HIDE_HUD",
+"hash": "0x7DBA5D49",
+"keys": [
+72
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_SPECTATE_PLAYER_NEXT",
+"hash": "0xBA065692",
+"keys": [
+68
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_SPECTATE_PLAYER_OPTIONS",
+"hash": "0x4E074EE6",
+"keys": [
+79
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_MULTIPLAYER_SPECTATE_PLAYER_PREV",
+"hash": "0x5092BF47",
+"keys": [
+65
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnlineSpectatorCamera"
+]
+},
+{
+"name": "INPUT_NEXT_CAMERA",
+"hash": "0x7F8D09B8",
+"keys": [
+86
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"GenericViewable",
+"InspectItem",
+"InspectItemOutro",
+"MinigameBlackjack",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigamePoker",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_NEXT_WEAPON",
+"hash": "0xFD0F0C2C",
+"keys": [
+257
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlineIncapacitation",
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_OPEN_EMOTE_WHEEL",
+"hash": "0xE2B557A3",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InteractionLockOn",
+"OnlinePhotoStudioShop",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_OPEN_EMOTE_WHEEL_HORSE",
+"hash": "0x8B3FA65E",
+"keys": [
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InteractionLockOn",
+"UI_EMOTES_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_OPEN_JOURNAL",
+"hash": "0xF3830D8E",
+"keys": [
+74
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_OPEN_SATCHEL_HORSE_MENU",
+"hash": "0x5966D52A",
+"keys": [
+66
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_OPEN_SATCHEL_MENU",
+"hash": "0x4CC0E2FE",
+"keys": [
+66
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_OPEN_WHEEL_MENU",
+"hash": "0xAC4BD4F1",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"QuickEquip",
+"QuickEquipAlt"
+]
+},
+{
+"name": "INPUT_PC_FREE_LOOK",
+"hash": "0x8AAA0AD4",
+"keys": [
+18,
+4
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameBlackjack",
+"MinigameDominoes",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_PHONE",
+"hash": "0x4CF871D0",
+"keys": [],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE",
+"hash": "0x3C0A40F2",
+"keys": [
+117
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"Calderon1ForceDoor",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_BACK",
+"hash": "0x2F13EC9A",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_CHANGE_CAMERA",
+"hash": "0x9F06B29C",
+"keys": [
+86
+],
+"pad": [
+"Select"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_CONTRAST",
+"hash": "0x483F707F",
+"keys": [
+219,
+221
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_CONTRAST_DOWN_ONLY",
+"hash": "0x30811620",
+"keys": [
+219
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_CONTRAST_UP_ONLY",
+"hash": "0x5D2DD717",
+"keys": [
+221
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_DOF",
+"hash": "0x26B9AE6A",
+"keys": [
+34,
+33
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_DOF_DOWN_ONLY",
+"hash": "0x047099F1",
+"keys": [
+34
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_DOF_UP_ONLY",
+"hash": "0x87B07940",
+"keys": [
+33
+],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_EXPOSURE_DOWN",
+"hash": "0xAD07A5A5",
+"keys": [
+75
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_EXPOSURE_LOCK",
+"hash": "0x9DE08D71",
+"keys": [
+76
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_EXPOSURE_UP",
+"hash": "0xC64E2284",
+"keys": [
+74
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FILTER_INTENSITY",
+"hash": "0xFE6DD360",
+"keys": [],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FILTER_INTENSITY_DOWN",
+"hash": "0xB341F407",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FILTER_INTENSITY_UP",
+"hash": "0x2286D46B",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FILTER_NEXT",
+"hash": "0x699F8D08",
+"keys": [
+39
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FILTER_PREV",
+"hash": "0x4F640885",
+"keys": [
+37
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FOCAL_LENGTH",
+"hash": "0x886ABA4E",
+"keys": [
+38,
+40
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FOCAL_LENGTH_DOWN_ONLY",
+"hash": "0x01EBFABD",
+"keys": [
+40
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_FOCAL_LENGTH_UP_ONLY",
+"hash": "0xFAFBD66A",
+"keys": [
+38
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_LENSE_NEXT",
+"hash": "0xB138D899",
+"keys": [
+88
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_LENSE_PREV",
+"hash": "0x06A057F8",
+"keys": [
+90
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_DOWN_ONLY",
+"hash": "0x4EBCC409",
+"keys": [
+83
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_LEFT_ONLY",
+"hash": "0x311353EB",
+"keys": [
+65
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_LR",
+"hash": "0x4F136512",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_RIGHT_ONLY",
+"hash": "0x5357A7F5",
+"keys": [
+68
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_UD",
+"hash": "0xEC001315",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_MOVE_UP_ONLY",
+"hash": "0x315D57E6",
+"keys": [
+87
+],
+"pad": [],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_PC",
+"hash": "0x35957F6C",
+"keys": [
+117
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"Calderon1ForceDoor",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_RESET",
+"hash": "0xA209BD57",
+"keys": [
+82
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_ROTATE_LEFT",
+"hash": "0x2EEA1D2A",
+"keys": [
+81
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_ROTATE_RIGHT",
+"hash": "0x96E70854",
+"keys": [
+69
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_SWITCH_MODE",
+"hash": "0x8F32E2EB",
+"keys": [
+4,
+9
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_TAKE_PHOTO",
+"hash": "0xA190AAC7",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_TOGGLE_HUD",
+"hash": "0x7F9055F5",
+"keys": [
+72
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_VIEW_PHOTOS",
+"hash": "0xDCE96D67",
+"keys": [
+71
+],
+"pad": [
+"X"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_ZOOM_IN",
+"hash": "0x5B843BC9",
+"keys": [
+221
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PHOTO_MODE_ZOOM_OUT",
+"hash": "0x2354D2E6",
+"keys": [
+219
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"PhotoMode"
+]
+},
+{
+"name": "INPUT_PICKUP",
+"hash": "0xE6360A8E",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_PICKUP_CARRIABLE",
+"hash": "0xEB2AC491",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_PICKUP_CARRIABLE2",
+"hash": "0xBE8593AF",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_PICKUP_CARRIABLE_FROM_PARENT",
+"hash": "0xA1202C7B",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_PLACE_CARRIABLE_ONTO_PARENT",
+"hash": "0x7D326951",
+"keys": [
+82
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_PLAYER_MENU",
+"hash": "0x80F28E95",
+"keys": [
+76
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"AnimalControlSet",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameBlackjack",
+"MinigameBuildingFences",
+"MinigameDominoes",
+"MinigameDrinkingShooting",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameMilking",
+"MinigamePoker",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PlayerPerfomingChore",
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_PREV_WEAPON",
+"hash": "0xCC1075A7",
+"keys": [
+256
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlineIncapacitation",
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_PROMPT_PAGE_NEXT",
+"hash": "0x8CF90A9D",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"InteractionLockOn",
+"MidGameOnlineLeaderboardOverride",
+"OnlineLeaderboardOverride",
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_PUSH_TO_TALK",
+"hash": "0x4BC9DABB",
+"keys": [
+78
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"Calderon1ForceDoor",
+"DocumentMenus",
+"FrontendMenu",
+"GameMenuMouse",
+"GenericViewable",
+"HandheldCatalogue",
+"Harmonica",
+"InspectItem",
+"InspectItemOutro",
+"Ledger",
+"LobbyMenu",
+"MaintainInspectWeapon",
+"MinigameBlackjack",
+"MinigameBuilding",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameDominoes",
+"MinigameFishing",
+"MinigameFiveFingerFillet",
+"MinigameMilking",
+"MinigamePoker",
+"NoPlayerControl",
+"OnlineDeathCamera",
+"OnlineIncapacitation",
+"OnlineLeaderboardEndScreen",
+"OnlineLeaderboardOverride",
+"OnlinePhotoStudioShop",
+"OnlineSpectatorCamera",
+"PhotoCameraInUse",
+"PhotoCameraOnFoot",
+"PhotoFeed",
+"PhotoFeedFullscreen",
+"PhotoFeedOptions",
+"PlayerJournal",
+"Reverend1TrainTrackRescue",
+"Satchel",
+"SatchelFolder",
+"ShopBrowsing",
+"ShopCatalogue",
+"SocialClubFeed",
+"SocialClubFeedFilter",
+"SocialClubFeedOptions",
+"SpectatorCamera",
+"StickyFeed",
+"Tithing",
+"Wardrobe",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_QUICK_EQUIP_ITEM",
+"hash": "0x6070D032",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"QuickEquip",
+"QuickEquipAlt"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_INSPECT",
+"hash": "0xF09866F3",
+"keys": [
+70,
+4
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_PUT_AWAY_ROD",
+"hash": "0x253FEC09",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_SECONDARY_NAV_NEXT",
+"hash": "0xF1421CF5",
+"keys": [
+88
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_SECONDARY_NAV_PREV",
+"hash": "0xD9F9F017",
+"keys": [
+90
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_SET_FOR_SWAP",
+"hash": "0xD45EC04F",
+"keys": [
+2
+],
+"pad": [
+"X"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SELECT_TOGGLE_SHORTCUT_ITEM",
+"hash": "0xFA0B29CD",
+"keys": [],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_SHORTCUT_ABILITIES_MENU",
+"hash": "0x9CC7A1A4",
+"keys": [
+32
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_QUICK_USE_ITEM",
+"hash": "0xC1989F95",
+"keys": [
+73
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_QUIT",
+"hash": "0x8E90C7BB",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"PlayerPerfomingChore"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_NAV_LR",
+"hash": "0x390948DC",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing",
+"UI_EMOTES_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_NAV_UD",
+"hash": "0xBA60039F",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameFishing",
+"UI_EMOTES_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_SLOT_NAV_NEXT",
+"hash": "0xE71F89B8",
+"keys": [
+69
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_SLOT_NAV_NEXT_ALTERNATE",
+"hash": "0x9E6A9358",
+"keys": [
+256
+],
+"pad": [],
+"contexts": [
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_SLOT_NAV_PREV",
+"hash": "0x93D6723F",
+"keys": [
+81
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_RADIAL_MENU_SLOT_NAV_PREV_ALTERNATE",
+"hash": "0xD33B28BE",
+"keys": [
+257
+],
+"pad": [],
+"contexts": [
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_REGULAR_RADAR",
+"hash": "0x51AA7A35",
+"keys": [
+67
+],
+"pad": [
+"A"
+],
+"contexts": [
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_RELOAD",
+"hash": "0xE30CD707",
+"keys": [
+82
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_REVEAL_HUD",
+"hash": "0xCF8A4ECA",
+"keys": [
+18
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameBuildingFences",
+"MinigameCleaningStalls",
+"MinigameCrackpotRCBoat",
+"MinigameFishing",
+"MinigamePoker",
+"PlayerPerfomingChore",
+"Reverend1TrainTrackRescue"
+]
+},
+{
+"name": "INPUT_REVIVE",
+"hash": "0x43F2959C",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SADDLE_TRANSFER",
+"hash": "0x73A8FD83",
+"keys": [
+72
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SCRIPTED_FLY_LR",
+"hash": "0xF1111E4A",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_SCRIPTED_FLY_UD",
+"hash": "0xAEB4B1DE",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_SCRIPTED_FLY_ZDOWN",
+"hash": "0x9C5E030C",
+"keys": [
+17
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_SCRIPTED_FLY_ZUP",
+"hash": "0x639B9FC9",
+"keys": [
+16
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"CreatorOnFoot",
+"CreatorSkyCam"
+]
+},
+{
+"name": "INPUT_SCRIPT_LB",
+"hash": "0xE624C062",
+"keys": [],
+"pad": [
+"LB"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_LEFT_AXIS_X",
+"hash": "0x1F8EEF84",
+"keys": [],
+"pad": [
+"LS X"
+],
+"contexts": [
+"CreatorSkyCam",
+"Harmonica",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SCRIPT_LEFT_AXIS_Y",
+"hash": "0x5418D8AB",
+"keys": [],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"CreatorSkyCam",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SCRIPT_LS",
+"hash": "0xAADDC975",
+"keys": [],
+"pad": [
+"LS Click"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_LT",
+"hash": "0x2B314A1E",
+"keys": [],
+"pad": [
+"LT"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_PAD_DOWN",
+"hash": "0xB1DA5574",
+"keys": [],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"MinigameFiveFingerFillet"
+]
+},
+{
+"name": "INPUT_SCRIPT_PAD_LEFT",
+"hash": "0x1AF81D9E",
+"keys": [],
+"pad": [
+"Dpad_Left"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_PAD_RIGHT",
+"hash": "0x82A9B758",
+"keys": [],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_PAD_UP",
+"hash": "0x0DC15ADD",
+"keys": [],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_RB",
+"hash": "0x91E9231C",
+"keys": [],
+"pad": [
+"RB"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_RDOWN",
+"hash": "0x37933367",
+"keys": [],
+"pad": [
+"A"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_RIGHT_AXIS_X",
+"hash": "0xA6B769E9",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"CreatorSkyCam",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SCRIPT_RIGHT_AXIS_Y",
+"hash": "0x27A5EBC0",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"CreatorSkyCam",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SCRIPT_RLEFT",
+"hash": "0xA4DB0458",
+"keys": [],
+"pad": [
+"X"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_RRIGHT",
+"hash": "0x22A3B800",
+"keys": [],
+"pad": [
+"B"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_RS",
+"hash": "0xD04E9FE2",
+"keys": [],
+"pad": [
+"RS Click"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_RT",
+"hash": "0x26E9CD17",
+"keys": [],
+"pad": [
+"RT"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SCRIPT_RUP",
+"hash": "0x771D6E13",
+"keys": [],
+"pad": [
+"Y"
+],
+"contexts": []
+},
+{
+"name": "INPUT_SCRIPT_SELECT",
+"hash": "0xC8722109",
+"keys": [],
+"pad": [
+"Select"
+],
+"contexts": [
+"SpectatorCamera"
+]
+},
+{
+"name": "INPUT_SECONDARY_SPECIAL_ABILITY_SECONDARY",
+"hash": "0x811F4A1A",
+"keys": [
+20,
+4
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SELECT_ITEM_WHEEL",
+"hash": "0x1F6D95E5",
+"keys": [
+115
+],
+"pad": [
+"LB",
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"QuickEquip"
+]
+},
+{
+"name": "INPUT_SELECT_NEXT_WEAPON",
+"hash": "0xD0842EDF",
+"keys": [
+257
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlineIncapacitation"
+]
+},
+{
+"name": "INPUT_SELECT_NEXT_WHEEL",
+"hash": "0x77E56FB3",
+"keys": [
+82
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"UI_QUICK_SELECT_COMPACT_RADIAL_MENU",
+"UI_QUICK_SELECT_RADIAL_MENU"
+]
+},
+{
+"name": "INPUT_SELECT_PREV_WEAPON",
+"hash": "0xF78D7337",
+"keys": [
+256
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"OnlineIncapacitation"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_DUALWIELD",
+"hash": "0x1CE6D9EB",
+"keys": [
+50
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_MELEE_NO_UNARMED",
+"hash": "0xAB62E997",
+"keys": [
+53
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_PRIMARY_LONGARM",
+"hash": "0x42385422",
+"keys": [
+56
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_SECONDARY_LONGARM",
+"hash": "0xA1FDE2A6",
+"keys": [
+54
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_SIDEARMS_LEFT",
+"hash": "0xE6F612E4",
+"keys": [
+49
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_SIDEARMS_RIGHT",
+"hash": "0x4F49CC4C",
+"keys": [
+51
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_THROWN",
+"hash": "0xB03A913B",
+"keys": [
+55
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_QUICKSELECT_UNARMED",
+"hash": "0x8F9F9E58",
+"keys": [
+52
+],
+"pad": [],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SELECT_RADAR_MODE",
+"hash": "0x0F39B3D4",
+"keys": [
+18
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MidGameOnlineLeaderboardOverride",
+"MinigameFishing",
+"OnlineLeaderboardOverride",
+"OnlineSpectatorCamera",
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_SHOP_BOUNTY",
+"hash": "0xD3ECF82F",
+"keys": [
+66
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SHOP_BUY",
+"hash": "0xDFF812F9",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SHOP_CHANGE_CURRENCY",
+"hash": "0x90FA19AB",
+"keys": [
+16
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"GameMenu",
+"GameMenuMouse",
+"HandheldCatalogue",
+"HorseShopMenu",
+"ShopCatalogue",
+"WildernessSuppliesShop"
+]
+},
+{
+"name": "INPUT_SHOP_INSPECT",
+"hash": "0x5E723D8C",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SHOP_SELL",
+"hash": "0x6D1319BE",
+"keys": [
+82
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SHOP_SPECIAL",
+"hash": "0xEA150E72",
+"keys": [
+70
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"InteractionLockOn"
+]
+},
+{
+"name": "INPUT_SIMPLE_RADAR",
+"hash": "0x5FEF1B6D",
+"keys": [
+90
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"UI_RADAR_EDIT_MODE"
+]
+},
+{
+"name": "INPUT_SKIP_CUTSCENE",
+"hash": "0xCDC4E4E9",
+"keys": [
+13,
+1,
+32
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AnimalControlSet",
+"ControlGamePadUI_OnFoot",
+"MinigameFishing",
+"MinigamePoker"
+]
+},
+{
+"name": "INPUT_SNIPER_ZOOM",
+"hash": "0x7ABC6A66",
+"keys": [
+219,
+221,
+256,
+257
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"BinocularsInUse",
+"ControlGamePadUI_OnFoot"
+]
+},
+{
+"name": "INPUT_SNIPER_ZOOM_IN_ONLY",
+"hash": "0xA5BDCD3C",
+"keys": [
+221,
+256
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SNIPER_ZOOM_IN_SECONDARY",
+"hash": "0x6BE9C207",
+"keys": [],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SNIPER_ZOOM_OUT_ONLY",
+"hash": "0x430593AA",
+"keys": [
+219,
+257
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SNIPER_ZOOM_OUT_SECONDARY",
+"hash": "0x8A7B8833",
+"keys": [],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SPECIAL_ABILITY",
+"hash": "0xCEE12B50",
+"keys": [
+20,
+4
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SPECIAL_ABILITY_ACTION",
+"hash": "0x1ECA87D4",
+"keys": [
+81
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameDrinkingShooting"
+]
+},
+{
+"name": "INPUT_SPECIAL_ABILITY_SECONDARY",
+"hash": "0x6328239B",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"MinigameDrinkingShooting",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_SPRINT",
+"hash": "0x8FFC75D6",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_OnFoot",
+"CreatorSkyCam",
+"MinigameFishing",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_STICKY_FEED_ACCEPT",
+"hash": "0xF4DD4C67",
+"keys": [
+13,
+269
+],
+"pad": [
+"A"
+],
+"contexts": [
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_STICKY_FEED_CANCEL",
+"hash": "0x0CFB963F",
+"keys": [
+8,
+27
+],
+"pad": [
+"B"
+],
+"contexts": [
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_STICKY_FEED_X",
+"hash": "0xBD1D94A1",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_STICKY_FEED_Y",
+"hash": "0xC85BAB1D",
+"keys": [
+161
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"StickyFeed"
+]
+},
+{
+"name": "INPUT_STOP_LEADING_ANIMAL",
+"hash": "0x7914A3DD",
+"keys": [
+70
+],
+"pad": [
+"B"
+],
+"contexts": [
+"OnFoot"
+]
+},
+{
+"name": "INPUT_SURRENDER",
+"hash": "0xDB8D69B8",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_SWITCH_FIRING_MODE",
+"hash": "0xEED15F18",
+"keys": [
+66
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_SWITCH_SHOULDER",
+"hash": "0x827E9EE8",
+"keys": [
+88
+],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_TALK",
+"hash": "0x7DCA9C75",
+"keys": [],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_THROW_GRENADE",
+"hash": "0x0AF99998",
+"keys": [],
+"pad": [
+"Dpad_Left"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_TITHING_DECREASE_AMOUNT",
+"hash": "0xCEFF5C13",
+"keys": [
+40
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"Tithing"
+]
+},
+{
+"name": "INPUT_TITHING_INCREASE_AMOUNT",
+"hash": "0x24F37AB5",
+"keys": [
+38
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"Tithing"
+]
+},
+{
+"name": "INPUT_TOGGLE_HOLSTER",
+"hash": "0xB238FE0B",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount",
+"MinigameFishing"
+]
+},
+{
+"name": "INPUT_TOGGLE_WEAPON_SCOPE",
+"hash": "0x3076E97C",
+"keys": [
+256
+],
+"pad": [
+"Dpad_Down"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"ControlGamePadUI_OnFoot",
+"ControlGamePadUI_OnMount"
+]
+},
+{
+"name": "INPUT_TWIRL_PISTOL",
+"hash": "0x938D4071",
+"keys": [
+9
+],
+"pad": [
+"LB"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle",
+"QuickEquip"
+]
+},
+{
+"name": "INPUT_VEH_ACCELERATE",
+"hash": "0x5B9FD4E2",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle",
+"CreatorOnFoot"
+]
+},
+{
+"name": "INPUT_VEH_AIM",
+"hash": "0xD7CAFCEF",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_ATTACK",
+"hash": "0xF4330038",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_ATTACK2",
+"hash": "0xF1C341BA",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_ACCELERATE",
+"hash": "0xB341E812",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_AIM",
+"hash": "0x92F5F01E",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_ATTACK",
+"hash": "0x6866FA3A",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_ATTACK2",
+"hash": "0x876096E9",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_BRAKE",
+"hash": "0x428D5F39",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_TURN_LEFT_ONLY",
+"hash": "0x5BED7C91",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_TURN_LR",
+"hash": "0xD8DFCAB3",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BOAT_TURN_RIGHT_ONLY",
+"hash": "0xF9780DFB",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle",
+"MinigameCrackpotRCBoat"
+]
+},
+{
+"name": "INPUT_VEH_BRAKE",
+"hash": "0x6E1F639B",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle",
+"CreatorOnFoot"
+]
+},
+{
+"name": "INPUT_VEH_CAR_ACCELERATE",
+"hash": "0xB9F544B0",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_AIM",
+"hash": "0x6777B840",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_ATTACK",
+"hash": "0x5572F386",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_ATTACK2",
+"hash": "0x5B763AD7",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_BRAKE",
+"hash": "0xD1887B3F",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_TURN_LEFT_ONLY",
+"hash": "0x07D1654C",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_TURN_LR",
+"hash": "0x3BD38D43",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CAR_TURN_RIGHT_ONLY",
+"hash": "0x6E3C3649",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_CIN_CAM_CHANGE_SHOT",
+"hash": "0x7CB55776",
+"keys": [],
+"pad": [
+"RS Click"
+],
+"contexts": []
+},
+{
+"name": "INPUT_VEH_DRAFT_ACCELERATE",
+"hash": "0xE99D2B05",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_AIM",
+"hash": "0xBDD5830D",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_ATTACK",
+"hash": "0xF40AB198",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_ATTACK2",
+"hash": "0x886F12DD",
+"keys": [
+1
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_BRAKE",
+"hash": "0xD648E48D",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_MOVE_DOWN_ONLY",
+"hash": "0x25493EB3",
+"keys": [
+83
+],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_MOVE_UD",
+"hash": "0x23595CEA",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_MOVE_UP_ONLY",
+"hash": "0x29A5E51E",
+"keys": [
+87
+],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_SWITCH_DRIVERS",
+"hash": "0x70B87844",
+"keys": [
+90
+],
+"pad": [
+"X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_TURN_LEFT_ONLY",
+"hash": "0x198AFC64",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_TURN_LR",
+"hash": "0xA7DFAE8A",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRAFT_TURN_RIGHT_ONLY",
+"hash": "0x5E371EA7",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRIVE_LOOK",
+"hash": "0xA2117C9A",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DRIVE_LOOK2",
+"hash": "0x55AC04E5",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DROP_PROJECTILE",
+"hash": "0xC61611E6",
+"keys": [],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_DUCK",
+"hash": "0x5B3690F2",
+"keys": [],
+"pad": [
+"Select"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_EXIT",
+"hash": "0xFEFAB9B4",
+"keys": [
+69
+],
+"pad": [
+"Y"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ATTACK",
+"hash": "0x1D71D7AA",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ATTACK2",
+"hash": "0x4D83147C",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ATTACK_CAMERA",
+"hash": "0x2FBA3F0B",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_DUCK",
+"hash": "0x378A10F7",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_MOUSE_CONTROL_OVERRIDE",
+"hash": "0x6C9810A5",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_PITCH_DOWN_ONLY",
+"hash": "0x0F4E369F",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_PITCH_UD",
+"hash": "0xE67E1E57",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_PITCH_UP_ONLY",
+"hash": "0x6280BA1A",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ROLL_LEFT_ONLY",
+"hash": "0x56F84EA0",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ROLL_LR",
+"hash": "0x3C8AB570",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_ROLL_RIGHT_ONLY",
+"hash": "0x876B3361",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_SELECT_NEXT_WEAPON",
+"hash": "0x24E94299",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_SELECT_PREV_WEAPON",
+"hash": "0xC0D874E5",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_SELECT_TARGET_LEFT",
+"hash": "0x307FC4C1",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_SELECT_TARGET_RIGHT",
+"hash": "0x52F25C96",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_THROTTLE_DOWN",
+"hash": "0x084DFF95",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_THROTTLE_UP",
+"hash": "0x7232BAB3",
+"keys": [
+16
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_UNDERCARRIAGE",
+"hash": "0xFE0FE518",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_VERTICAL_FLIGHT_MODE",
+"hash": "0xE3238029",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_YAW_LEFT",
+"hash": "0x31589AD1",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_FLY_YAW_RIGHT",
+"hash": "0xBD143FC6",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_GRAPPLING_HOOK",
+"hash": "0xB985AA5E",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_GUN_LR",
+"hash": "0xB6F3E4FE",
+"keys": [],
+"pad": [
+"RS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_GUN_UD",
+"hash": "0x482560EE",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_HANDBRAKE",
+"hash": "0x65D24C98",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_HANDCART_ACCELERATE",
+"hash": "0xFF3626FC",
+"keys": [
+16
+],
+"pad": [
+"A"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_HANDCART_BRAKE",
+"hash": "0x2D79D80A",
+"keys": [
+17
+],
+"pad": [
+"RB"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_HEADLIGHT",
+"hash": "0xF1301666",
+"keys": [
+79
+],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_HORN",
+"hash": "0x63A0D258",
+"keys": [
+71
+],
+"pad": [
+"LS Click"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_JUMP",
+"hash": "0xAA56B926",
+"keys": [],
+"pad": [
+"X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_LOOK_BEHIND",
+"hash": "0xCAE9B017",
+"keys": [
+67
+],
+"pad": [
+"RS Click"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOUSE_CONTROL_OVERRIDE",
+"hash": "0x39CCABD5",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_DOWN_ONLY",
+"hash": "0x16D73E1D",
+"keys": [
+83
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_LEFT_ONLY",
+"hash": "0x9DF54706",
+"keys": [
+65
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_LR",
+"hash": "0xF1E2852C",
+"keys": [
+65,
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_RIGHT_ONLY",
+"hash": "0x97A8FD98",
+"keys": [
+68
+],
+"pad": [
+"LS X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_UD",
+"hash": "0x8A81C00C",
+"keys": [
+83,
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_MOVE_UP_ONLY",
+"hash": "0xDEBD7EF6",
+"keys": [
+87
+],
+"pad": [
+"LS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_NEXT_RADIO",
+"hash": "0x22E0F7E7",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_NEXT_RADIO_TRACK",
+"hash": "0xF7FA2DDC",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PASSENGER_AIM",
+"hash": "0xEE2804D0",
+"keys": [
+2
+],
+"pad": [
+"LT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PASSENGER_ATTACK",
+"hash": "0x27AD4433",
+"keys": [
+1
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PREV_RADIO",
+"hash": "0x9785CE13",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PREV_RADIO_TRACK",
+"hash": "0x0A94C4FF",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PUSHBIKE_FRONT_BRAKE",
+"hash": "0x585E942D",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PUSHBIKE_PEDAL",
+"hash": "0xFD8D64A7",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PUSHBIKE_REAR_BRAKE",
+"hash": "0xF8CBAFB5",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_PUSHBIKE_SPRINT",
+"hash": "0xF03EE151",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_ROOF",
+"hash": "0x3E7CF9A4",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SELECT_NEXT_WEAPON",
+"hash": "0x889A626F",
+"keys": [],
+"pad": [
+"X"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SELECT_PREV_WEAPON",
+"hash": "0x0C97BAC7",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SHUFFLE",
+"hash": "0xC7083798",
+"keys": [
+90
+],
+"pad": [
+"X"
+],
+"contexts": [
+"InVehicle",
+"ControlGamePadUI_InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SLOWMO_DOWN_ONLY",
+"hash": "0x642DE054",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SLOWMO_UD",
+"hash": "0xF1F9CD26",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SLOWMO_UP_ONLY",
+"hash": "0x2B981F4F",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SPECIAL",
+"hash": "0x493919DB",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_SPECIAL_ABILITY_FRANKLIN",
+"hash": "0x5EC33578",
+"keys": [],
+"pad": [],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_STUNT_UD",
+"hash": "0x4AA1560E",
+"keys": [],
+"pad": [
+"RS Y"
+],
+"contexts": [
+"InVehicle"
+]
+},
+{
+"name": "INPUT_VEH_TRAVERSAL",
+"hash": "0x739D6261",
+"keys": [
+32
+],
+"pad": [
+"X"
+],
+"contexts": [
+"OnFoot",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_WEAPON_INSPECT_ZOOM",
+"hash": "0xC511543B",
+"keys": [
+90
+],
+"pad": [
+"RT"
+],
+"contexts": [
+"InspectItem",
+"InspectItemOutro"
+]
+},
+{
+"name": "INPUT_WEAPON_SPECIAL",
+"hash": "0x733901F3",
+"keys": [],
+"pad": [
+"Y"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_WEAPON_SPECIAL_TWO",
+"hash": "0x50BA1A77",
+"keys": [],
+"pad": [
+"Dpad_Right"
+],
+"contexts": [
+"OnFoot",
+"OnMount",
+"InVehicle"
+]
+},
+{
+"name": "INPUT_WHISTLE",
+"hash": "0x24978A28",
+"keys": [
+72
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnFoot",
+"InVehicle",
+"AdvancedPhotoCamera",
+"ControlGamePadUI_InVehicle",
+"ControlGamePadUI_OnFoot",
+"MinigameFishing",
+"PhotoCameraInUse"
+]
+},
+{
+"name": "INPUT_WHISTLE_HORSEBACK",
+"hash": "0xE7EB9185",
+"keys": [
+72
+],
+"pad": [
+"Dpad_Up"
+],
+"contexts": [
+"OnMount",
+"AnimalControlSet",
+"ControlGamePadUI_OnMount"
+]
+}
+]
+}

@@ -35,6 +35,8 @@
     <!-- built-in copy of the shared load-order rules (used offline) -->
     <EmbeddedResource Include="rules\lml-rules.json" LogicalName="lml-rules.json" />
     <EmbeddedResource Include="rules\asi-natives.json" LogicalName="asi-natives.json" />
+    <EmbeddedResource Include="rules\game-controls.json" LogicalName="game-controls.json" />
+    <EmbeddedResource Include="assets\sage.ico" LogicalName="sage.ico" />
   </ItemGroup>
 
   <ItemGroup>

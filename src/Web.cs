@@ -74,6 +74,8 @@ namespace LmlSage
             }
         }
 
+        public static string Describe(Exception ex) { return ErrText(ex); }
+
         static string ErrText(Exception ex)
         {
             var we = ex as WebException;
@@ -145,6 +147,7 @@ namespace LmlSage
                 fr.Links.AddRange(Regex.Matches(part, @"href=""(https?://[^""]+)""").Cast<Match>().Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)));
                 fr.Text = TextTools.HtmlToText(part);
                 if (fr.Text.Length < 200 && html.IndexOf("challenge", StringComparison.OrdinalIgnoreCase) >= 0) { fr.Error = (fr.Error == null ? "" : fr.Error + " | ") + "Nexus returned a browser check page; set a Nexus API key in Settings."; fr.Text = ""; }
+                else if (fr.Version == null && fr.Error != null) { }   // keep the API's reason (e.g. a bad key): the page gave no version either
                 else fr.Error = null;
             }
             catch (Exception ex) { fr.Error = (fr.Error == null ? "" : fr.Error + " | ") + "Page: " + ErrText(ex); }
