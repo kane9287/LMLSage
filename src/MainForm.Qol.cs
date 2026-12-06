@@ -295,44 +295,17 @@ namespace LmlSage
             return LmlStore.CommentSafe(string.Join("\n", lines));
         }
     
-        // ------------------------------------------------------------------ game session: the Rockstar launcher gets less CPU
-        readonly Dictionary<int, System.Diagnostics.ProcessPriorityClass> launcherWas = new Dictionary<int, System.Diagnostics.ProcessPriorityClass>();
-        int launcherTick;
-        static readonly string[] LauncherProcs = { "Launcher", "LauncherPatcher", "RockstarService", "SocialClubHelper", "RockstarErrorHandler" };
+    
+        string IgnoredUpdatesPath { get { return Path.Combine(dataDir, "updates-ignore.txt"); } }
 
-        /// While RDR2 runs (and the setting is on), the Rockstar Games Launcher's processes run at below-normal priority;
-        /// when the game closes they get their old priority back. Nothing is closed or bypassed: the launcher keeps doing its job.
-        void LauncherTickOnce()
+        /// "My copy is current": this mod's flagged Nexus version (and anything older) won't be reported again.
+        void MarkUpToDate(string folder, string version)
         {
-            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return;
-            if (++launcherTick % 2 != 0) return;   // every ~5 s
-            bool game = false;
-            try { game = System.Diagnostics.Process.GetProcessesByName("RDR2").Length > 0; } catch { }
-            if (game && settings.LauncherLowPriority)
-            {
-                foreach (var name in LauncherProcs)
-                    foreach (var p in SafeProcs(name))
-                        try
-                        {
-                            if (launcherWas.ContainsKey(p.Id)) continue;
-                            string path = null; try { path = p.MainModule.FileName; } catch { }
-                            if (path != null && path.IndexOf("Rockstar Games", StringComparison.OrdinalIgnoreCase) < 0) continue;   // some other program's "Launcher"
-                            launcherWas[p.Id] = p.PriorityClass;
-                            p.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
-                        }
-                        catch { }
-                if (launcherWas.Count > 0 && !launcherLogged) { launcherLogged = true; Log("Game session: " + launcherWas.Count + " Rockstar launcher process(es) set to below-normal priority while RDR2 runs"); }
-            }
-            else if (launcherWas.Count > 0)
-            {
-                foreach (var kv in launcherWas.ToList())
-                    try { var p = System.Diagnostics.Process.GetProcessById(kv.Key); p.PriorityClass = kv.Value; } catch { }
-                launcherWas.Clear(); launcherLogged = false;
-                Log("Game session ended: the Rockstar launcher's priority is back to normal");
-            }
+            var d = Updates.LoadIgnored(IgnoredUpdatesPath); d[folder] = version ?? ""; Updates.SaveIgnored(IgnoredUpdatesPath, d);
+            modUpdates.RemoveAll(u => u.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
+            if (backups != null) try { Updates.Save(Path.Combine(backups.Root, "updates.txt"), modUpdates, 0); } catch { }
+            Log("Marked " + folder + " as up to date (Nexus says " + version + ")");
+            AddSessionFindings(); FillFindings(); FillMods();
         }
-        bool launcherLogged;
-
-        static System.Diagnostics.Process[] SafeProcs(string n) { try { return System.Diagnostics.Process.GetProcessesByName(n); } catch { return new System.Diagnostics.Process[0]; } }
     }
 }

@@ -14,7 +14,6 @@
 - **Wise fix.** One button gathers the fixes Sage is sure about (missing entries, crashing duplicate gameconfig.xml merged, sorting by trusted rules, Doctor fixes that aren't a matter of taste) into a checklist; riskier ones (turning mods off, new hotkeys) are listed unticked. A full backup comes first; then the ticked fixes are done and mods.xml is written.
 - **Plugins tab.** Search, sortable columns, a details pane (what the plugin needs, what's missing, game systems it controls, its settings files, hotkeys and Doctor findings), open its INI or folder, find it on Nexus, plugin profiles (save and switch sets), "only essentials on" for crash hunting, copy the list.
 - **More Doctor checks.** Plugins' own logs with recent errors, the same mod installed in two folders, and a Sage merged mod that isn't below the mods it merged.
-- **Game session.** Optional: while RDR2 runs, the Rockstar Games Launcher's processes run at below-normal priority, and get their priority back when the game closes.
 - **Check for updates** works again: More → Check for updates asks GitHub (release or VERSION file) and Nexus now, skipping the cache, and says why when it can't; mod checks no longer report "up to date" when Nexus gave no version; Settings can test the Nexus API key.
 
 ## 0.2

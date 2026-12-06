@@ -56,7 +56,7 @@ namespace LmlSage
         {
             var r = new Random(seed);
             bool hack = flavor == "hack", west = flavor == "western";
-            double f = (west ? 0.9 : 1.0) * (hack ? 1.6 : 1.0) * (300 + r.NextDouble() * 24);
+            double f = (west ? 0.9 : 1.0) * (hack ? 1.25 : 1.0) * (300 + r.NextDouble() * 24);
             var notes = new System.Collections.Generic.List<Note>();
             double t = 0.04;
             Action<double, double, double, double, int> add = (len, f0, f1, amp, kind) => { notes.Add(new Note { Start = t, Len = len, F0 = f0, F1 = f1, Amp = amp, Kind = kind }); };
@@ -129,13 +129,13 @@ namespace LmlSage
 
             // place: woods at night (short diffuse tail); Frontier: a canyon
             if (west) { Echo(y, 0.21, 0.32); Echo(y, 0.43, 0.17); Echo(y, 0.05, 0.2); }
-            else if (hack) Echo(y, 0.125, 0.3);
+            else if (hack) { Echo(y, 0.125, 0.22); Echo(y, 0.25, 0.1); }
             else { Echo(y, 0.031, 0.22); Echo(y, 0.047, 0.18); Echo(y, 0.071, 0.14); Echo(y, 0.113, 0.1); Echo(y, 0.173, 0.07); }
 
             double hpIn = 0, hpOut = 0;                                                   // gentle high-pass: no DC, no rumble
             for (int i = 0; i < n; i++) { double v = y[i]; hpOut = 0.995 * (hpOut + v - hpIn); hpIn = v; y[i] = hpOut; }
             double peak = 1e-9; foreach (var v in y) peak = Math.Max(peak, Math.Abs(v));
-            double g = 0.72 / peak * Math.Max(0, Math.Min(1, volume));
+            double g = (hack ? 0.55 : 0.72) / peak * Math.Max(0, Math.Min(1, volume));   // the 8-bit voice sounds louder than it measures
             int fade = Rate / 20;
             var pcm = new short[n];
             for (int i = 0; i < n; i++)
@@ -231,25 +231,29 @@ namespace LmlSage
         }
 
         /// The Underground voice: a pulse wave with a fast arpeggio slide, 4-bit steps and a low sample rate.
+        /// The Underground skin's owl: a soft 8-bit voice — the NES triangle channel (4-bit stepped, mellow) with a hint of
+        /// 50 % pulse, rounded off by a low-pass so it stays easy on the ears.
         static void Chip(double[] y, System.Collections.Generic.List<Note> notes, Random r)
         {
             foreach (var nt in notes)
             {
-                int s0 = (int)(nt.Start * Rate), len = (int)(nt.Len * Rate), rel = (int)(0.06 * Rate);
-                double ph = 0, hold = 0;
+                int s0 = (int)(nt.Start * Rate), len = (int)(nt.Len * Rate), rel = (int)(0.09 * Rate), att = (int)(0.012 * Rate);
+                double ph = 0, lp = 0, lp2 = 0;
                 for (int i = 0; i < len + rel; i++)
                 {
                     int k = s0 + i; if (k >= y.Length) break;
                     double u = i / (double)len;
-                    double fr = (nt.F0 * 2) + (nt.F1 * 2 - nt.F0 * 2) * Math.Min(1, u);
-                    if (i < 0.04 * Rate) fr *= new[] { 1.0, 1.26, 1.5 }[(i / 300) % 3];      // arpeggio blip on the attack
-                    fr *= 1 + 0.012 * Math.Sign(Math.Sin(2 * Math.PI * 7 * i / Rate));   // 8-bit vibrato
+                    double fr = nt.F0 + (nt.F1 - nt.F0) * Math.Min(1, u);
+                    if (i < 0.03 * Rate) fr *= new[] { 1.0, 1.19, 1.5 }[(i / 260) % 3];      // a quick arpeggio on the attack
+                    fr *= 1 + 0.008 * Math.Sin(2 * Math.PI * 5.5 * i / Rate);            // gentle vibrato
                     ph += fr / Rate; ph -= Math.Floor(ph);
-                    double env = i < len ? 1 - 0.3 * u : Math.Max(0, 1 - (i - len) / (double)rel) * 0.7;
-                    env = Math.Round(env * 15) / 15;                                      // 4-bit volume
-                    double sq = ph < 0.25 ? 0.75 : -0.25;                                // 25% pulse, centred on zero
-                    if (i % 3 == 0) hold = sq * env * nt.Amp * 0.6;                       // ~7 kHz sample-and-hold
-                    y[k] += hold;
+                    double tri = Math.Round((ph < 0.5 ? 4 * ph - 1 : 3 - 4 * ph) * 7.5) / 7.5;   // 16-step triangle
+                    double pulse = (ph < 0.5 ? 1 : -1) * 0.18;
+                    double env = i < att ? i / (double)att : i < len ? 1 - 0.25 * u : Math.Max(0, 1 - (i - len) / (double)rel) * 0.75;
+                    env = Math.Round(env * 15) / 15;                                      // 4-bit volume steps
+                    double v = (tri * 0.8 + pulse) * env * nt.Amp * 0.55;
+                    lp += (v - lp) * 0.35; lp2 += (lp - lp2) * 0.35;                      // two-pole low-pass ≈ 2 kHz
+                    y[k] += lp2;
                 }
             }
         }

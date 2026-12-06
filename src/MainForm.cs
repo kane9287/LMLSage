@@ -71,7 +71,7 @@ namespace LmlSage
             Diag.Watch(this);
             analyzeTimer.Tick += (s, e) => { analyzeTimer.Stop(); Analyze(); };
             watchTimer.Tick += (s, e) => { watchTimer.Stop(); ExternalChange(); };
-            procTimer.Tick += (s, e) => { UpdateLmlState(); Safe("game session", LauncherTickOnce); };
+            procTimer.Tick += (s, e) => UpdateLmlState();
             procTimer.Start();
             Shown += (s, e) =>
             {
@@ -929,6 +929,7 @@ namespace LmlSage
                 case "iniSet": IniSetAction(a.Other); return;
                 case "iniKey": case "keyChange": KeyChangeAction(a.Other); return;
                 case "openKeys": OpenKeysTab(a.Other); return;
+                case "updIgnore": MarkUpToDate(a.Mod, a.Other); return;
                 case "excludeMany":
                     {
                         var byMod = (a.Other ?? "").Split('\n').Where(l => l.Contains("\t")).Select(l => l.Split('\t')).GroupBy(p => p[0]).ToList();
@@ -1533,14 +1534,16 @@ namespace LmlSage
             Log("Checking " + linked + " linked mod(s) for updates on Nexus…");
             int checkedCount = 0; string error = null;
             bool useCache = silent;   // a check you ask for asks Nexus now
-            Task.Run(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error, useCache))
+            string lmlDirU = store.LmlDir; var ign = Updates.LoadIgnored(IgnoredUpdatesPath);
+            Task.Run(() => Updates.CheckMods(mods, m => { int? v; return ids.TryGetValue(m, out v) ? v : null; }, web, (i, n, name) => BeginInvoke(new Action(() => stMid.Text = "Updates " + i + "/" + n + ": " + name)), out checkedCount, out error, useCache,
+                m => Updates.InstalledAt(m.FullPath(lmlDirU)), ign))
                 .ContinueWith(t =>
                 {
                     updateCheckRunning = false;
                     if (t.Exception != null) { Log("Update check failed: " + t.Exception.GetBaseException().Message); return; }
                     modUpdates = t.Result; updatesChecked = DateTime.Now;
                     if (backups != null) try { Updates.Save(Path.Combine(backups.Root, "updates.txt"), modUpdates, checkedCount); } catch { }
-                    Log("Update check: " + checkedCount + " checked, " + modUpdates.Count + " with a newer version" + (error != null ? " (some failed: " + error + ")" : ""));
+                    Log("Update check: " + checkedCount + " checked, " + modUpdates.Count + " with a newer version" + (Updates.Trusted > 0 ? ", " + Updates.Trusted + " look older by version but the files in your setup are current (installed after the newest upload, or marked up to date)" : "") + (error != null ? " (some failed: " + error + ")" : ""));
                     stMid.Text = modUpdates.Count + " mod update(s) on Nexus";
                     AddSessionFindings(); FillMods(); FillFindings(); UpdateHeaders();
                     if (!silent) MessageBox.Show(this, checkedCount == 0 ? "Couldn't check your mods on Nexus" + (error != null ? ": " + error : ".") + (error != null && error.Contains("401") ? "\n\nYour Nexus API key was refused — paste it again in Settings (Test key shows whose it is)." : "") : modUpdates.Count == 0 ? "All " + checkedCount + " linked mod(s) are up to date." : modUpdates.Count + " mod(s) have a newer version on Nexus. They're marked ↑ in the list and listed in the Doctor.", "Mod updates");
@@ -1566,9 +1569,10 @@ namespace LmlSage
                 {
                     Sev = Severity.Info, Area = "Mod files", Title = modUpdates.Count + " mod(s) have a newer version on Nexus",
                     Detail = string.Join("\n", modUpdates.Select(u => "  " + u.Name + ":  " + u.Installed + " → " + u.Latest)) + (updatesChecked.HasValue ? "\n\nChecked " + updatesChecked.Value.ToString("g") + "." : ""),
-                    Fix = "Update them with LML's Mod Manager. An update can add or remove files, so look at the Doctor again afterwards."
+                    Fix = "Update them with LML's Mod Manager. An update can add or remove files, so look at the Doctor again afterwards. Already have the latest? Authors often forget to raise the version number: \"Mine is current\" stops Sage flagging that version."
                 };
                 foreach (var u in modUpdates) f.Mods.Add(u.Folder);
+                foreach (var u in modUpdates.Take(8)) f.Actions.Add(new FixAction { Kind = "updIgnore", Mod = u.Folder, Other = u.Latest, Label = "Mine is current: " + u.Name });
                 sessionFindings.Add(f);
             }
             var off = plugins.Where(p => !p.Enabled).ToList();

@@ -21,7 +21,11 @@ namespace LmlSage
         public string Url, Text, Title, Error, Version, Author, Name, Updated;
         public bool FromCache;
         public List<string> Links = new List<string>();
+        public long UpdatedTs;                                   // Nexus: last upload (unix seconds)
+        public List<NexusFile> Files = new List<NexusFile>();    // Nexus: current files (main, optional, update…)
     }
+
+    public class NexusFile { public string Name, FileName, Version, Category; public long Uploaded; }
 
     public class WebFetcher
     {
@@ -106,6 +110,7 @@ namespace LmlSage
                     var d = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json);
                     fr.Name = S(d, "name"); fr.Version = S(d, "version"); fr.Author = S(d, "author");
                     fr.Updated = S(d, "updated_time");
+                    long ts; if (long.TryParse(S(d, "updated_timestamp"), out ts)) fr.UpdatedTs = ts;
                     fr.Title = fr.Name;
                     string desc = S(d, "description");
                     fr.Links.AddRange(Regex.Matches(desc, @"https?://[^\s\]\[""<>]+").Cast<Match>().Select(m => m.Value));
@@ -122,6 +127,8 @@ namespace LmlSage
                             {
                                 string cat = S(f, "category_name");
                                 if (cat == "OLD_VERSION" || cat == "ARCHIVED" || cat == "DELETED") continue;
+                                long up; long.TryParse(S(f, "uploaded_timestamp"), out up);
+                                fr.Files.Add(new NexusFile { Name = S(f, "name"), FileName = S(f, "file_name"), Version = S(f, "version"), Category = cat, Uploaded = up });
                                 string fdesc = TextTools.BbToText(S(f, "description"));
                                 if (fdesc.Length > 0) sb.AppendLine("Installation:\n" + S(f, "name") + ": " + fdesc);
                             }

@@ -36,9 +36,15 @@ namespace LmlSage
         }
 
         // ---------------------------------------------------------------- mod updates (needs a Nexus API key)
-        public static List<ModUpdate> CheckMods(IList<ModEntry> mods, Func<ModEntry, int?> nexusId, WebFetcher web, Action<int, int, string> progress, out int checkedCount, out string error, bool useCache = true)
+        /// Mods whose Nexus page shows a newer version. A version mismatch alone isn't trusted when the files in the setup
+        /// say otherwise: authors often forget to raise the version in install.xml or on the page, so a mod is treated as
+        /// current when (1) it was installed after the newest upload on Nexus, (2) its folder name carries the latest
+        /// version or that upload's archive name, (3) its version matches any current (non-archived) file on Nexus,
+        /// or (4) you marked that version as up to date.
+        public static List<ModUpdate> CheckMods(IList<ModEntry> mods, Func<ModEntry, int?> nexusId, WebFetcher web, Action<int, int, string> progress, out int checkedCount, out string error, bool useCache = true,
+            Func<ModEntry, DateTime?> installedAt = null, Dictionary<string, string> ignored = null)
         {
-            var res = new List<ModUpdate>(); checkedCount = 0; error = null;
+            var res = new List<ModUpdate>(); checkedCount = 0; error = null; Trusted = 0;
             var todo = mods.Where(m => !m.FolderMissing && nexusId(m).HasValue).GroupBy(m => nexusId(m).Value).ToList();
             int i = 0;
             foreach (var g in todo)
@@ -51,11 +57,64 @@ namespace LmlSage
                 foreach (var mm in g)
                 {
                     string inst = mm.Info != null ? mm.Info.Version : "";
-                    if (IsNewer(fr.Version, inst))
-                        res.Add(new ModUpdate { Folder = mm.Folder, Name = mm.DisplayName, Installed = inst, Latest = fr.Version, Url = fr.Url, Updated = fr.Updated });
+                    if (!IsNewer(fr.Version, inst)) continue;
+                    string why = CurrentAnyway(mm, inst, fr, installedAt, ignored);
+                    if (why != null) { Trusted++; continue; }
+                    res.Add(new ModUpdate { Folder = mm.Folder, Name = mm.DisplayName, Installed = inst, Latest = fr.Version, Url = fr.Url, Updated = fr.Updated });
                 }
             }
             return res;
+        }
+
+        /// Mods a version mismatch flagged but the setup shows to be current (last check).
+        public static int Trusted;
+
+        static string CurrentAnyway(ModEntry m, string inst, FetchResult fr, Func<ModEntry, DateTime?> installedAt, Dictionary<string, string> ignored)
+        {
+            string ig;
+            if (ignored != null && ignored.TryGetValue(m.Folder, out ig) && !IsNewer(fr.Version, ig)) return "marked up to date";
+            string esc = Regex.Escape((fr.Version ?? "").Trim().TrimStart('v', 'V'));
+            if (esc.Length > 0 && Regex.IsMatch(m.Folder ?? "", @"(^|[^0-9.])v?" + esc.Replace("\\.", "[._-]") + @"($|[^0-9])", RegexOptions.IgnoreCase)) return "folder name has the latest version";
+            if (fr.Files.Any(f => f.Category == "MAIN" && !string.IsNullOrEmpty(f.Version) && !IsNewer(f.Version, inst) && !IsNewer(inst, f.Version))) return "the installed version is a current main file on Nexus";
+            long newest = Math.Max(fr.UpdatedTs, fr.Files.Count > 0 ? fr.Files.Max(f => f.Uploaded) : 0);
+            if (newest > 0)
+            {
+                string stamp = newest.ToString();
+                if ((m.Folder ?? "").Contains(stamp)) return "folder name carries the upload's timestamp";
+                if (installedAt != null)
+                {
+                    var at = installedAt(m);
+                    var up = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(newest).ToLocalTime();
+                    if (at.HasValue && at.Value >= up.AddHours(-6)) return "installed after the newest upload";
+                }
+            }
+            return null;
+        }
+
+        /// When the mod landed in the setup: the newest creation time of its folder and its install.xml/top files.
+        public static DateTime? InstalledAt(string folder)
+        {
+            try
+            {
+                if (!Directory.Exists(folder)) return null;
+                var t = Directory.GetCreationTime(folder);
+                foreach (var f in Directory.GetFiles(folder).Take(40)) { var c = File.GetCreationTime(f); if (c > t) t = c; }
+                return t;
+            }
+            catch { return null; }
+        }
+
+        // ---- "this version is up to date" (per mod folder)
+        public static Dictionary<string, string> LoadIgnored(string file)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try { if (File.Exists(file)) foreach (var l in File.ReadAllLines(file, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length >= 2 && p[0].Length > 0) d[p[0]] = p[1]; } } catch { }
+            return d;
+        }
+
+        public static void SaveIgnored(string file, Dictionary<string, string> d)
+        {
+            try { File.WriteAllLines(file, d.Select(kv => kv.Key + "\t" + kv.Value), Encoding.UTF8); } catch { }
         }
 
         public static void Save(string file, List<ModUpdate> list, int checkedCount)
