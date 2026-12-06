@@ -61,6 +61,20 @@ namespace LmlSage
             if (cbFindFilter != null && settings.DoctorFilter > 0 && settings.DoctorFilter < cbFindFilter.Items.Count) cbFindFilter.SelectedIndex = settings.DoctorFilter;
         }
 
+        /// Where the owl lands: the Sage box in the toolbar (screen coordinates; asked again as she flies, the window may move).
+        Point SageBoxPoint()
+        {
+            var r = logoItem != null ? logoItem.Bounds : new Rectangle(10, 10, 20, 20);
+            return tools.PointToScreen(new Point(r.Left + 10, r.Top + r.Height / 2));
+        }
+
+        /// Caught her while she flew: she hoots and settles in the corner.
+        void OwlCaught()
+        {
+            if (settings.OwlSound) Hoot.Play(Theme.Flavor);
+            Log("You caught the owl: she's resting in the corner. Click her to send her back to the Sage box.");
+        }
+
         /// The owl's loop over the window, landing on the Sage box, with a hoot.
         void StartupFlourish()
         {
@@ -68,9 +82,7 @@ namespace LmlSage
             if (!settings.StartupFlight || WindowState == FormWindowState.Minimized) return;
             try
             {
-                var r = logoItem != null ? logoItem.Bounds : new Rectangle(10, 10, 20, 20);
-                var pt = tools.PointToScreen(new Point(r.Left + 10, r.Top + r.Height / 2));
-                OwlFlight.Fly(this, pt);
+                OwlFlight.Fly(this, SageBoxPoint, OwlCaught);
             }
             catch { }
         }

@@ -1,0 +1,31 @@
+name: "#SAGE-TIP# advice for Sage users"
+description: Load-order or compatibility advice that Sage shows in every user's Advisor (each player keeps or rejects it).
+title: "#SAGE-TIP# "
+labels: ["sage-tip"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sage reads every issue whose title starts with `#SAGE-TIP#` and shows it in the Advisor of everyone who has the mod.
+        A tip must point at a mod: paste the link to the mod's page (Nexus, GitHub, rdr2mods.com…). Tips without one are skipped.
+  - type: input
+    id: mod_link
+    attributes:
+      label: Mod link
+      description: The page of the mod the advice is about.
+      placeholder: https://www.nexusmods.com/reddeadredemption2/mods/…
+    validations:
+      required: true
+  - type: input
+    id: other_link
+    attributes:
+      label: Other mod link (if the advice is about two mods)
+      placeholder: https://www.nexusmods.com/reddeadredemption2/mods/…
+  - type: textarea
+    id: advice
+    attributes:
+      label: Advice
+      description: Name the mods as they're called on their pages, and say which goes below/above the other, or that they don't work together.
+      placeholder: Weather Pack B must be below Lighting Pack A, otherwise the sky flickers at dawn.
+    validations:
+      required: true

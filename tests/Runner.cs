@@ -104,6 +104,27 @@ namespace LmlSage.Tests
                 Check("tip names two mods and their order, keeps its link", t1 != null && t1.Mod == "Weather Pack B" && t1.Other == "Lighting Pack A" && t1.Kind == "below" && t1.Links.Contains("https://example.com/guide"), t1 == null ? "" : t1.Mod + "/" + t1.Other + "/" + t1.Kind + "/" + string.Join(",", t1.Links));
                 var t2 = tp.FirstOrDefault(x => x.Author == "Sadie");
                 Check("a plain tip about one mod", t2 != null && t2.Mod == "Perf Booster" && t2.Kind == "tip");
+                var tv = MainForm.ParseTips(new[]
+                {
+                    new ForumPost { Author = "Micah", Text = "#SAGE-TIP# always back up your saves before modding" },
+                    new ForumPost { Author = "Bill", Text = "#SAGE-TIP# lower the grass draw distance with https://www.nexusmods.com/reddeadredemption2/mods/999 for fps" },
+                    new ForumPost { Author = "Hosea", Text = "#SAGE-TIP# put this one [https://www.nexusmods.com/reddeadredemption2/mods/12] below Lighting Pack A" },
+                }, new Miner(tm), l => l.Contains("/mods/12") ? "Weather Pack B" : null);
+                Check("a tip that points at no mod (no mod link, no known mod) is skipped", !tv.Any(x => x.Author == "Micah"));
+                Check("a tip with a link to a mod's page counts, even for a mod you don't have", tv.Any(x => x.Author == "Bill" && x.Mod == null));
+                var th = tv.FirstOrDefault(x => x.Author == "Hosea");
+                Check("a mod link is matched to your mod; with a named mod it becomes an order rule", th != null && th.Mod == "Lighting Pack A" && th.Other == "Weather Pack B" || th != null && th.Mod == "Weather Pack B" && th.Other == "Lighting Pack A", th == null ? "" : th.Mod + "/" + th.Other + "/" + th.Kind);
+                Check("mod links: Nexus, GitHub, rdr2mods yes; a random page no", MainForm.IsModLink("https://www.nexusmods.com/reddeadredemption2/mods/1") && MainForm.IsModLink("https://github.com/a/b") && MainForm.IsModLink("https://www.rdr2mods.com/downloads/rdr2/x/") && !MainForm.IsModLink("https://example.com/guide"));
+                string issues = "[{\"title\":\"#SAGE-TIP# Weather Pack B below Lighting Pack A\",\"body\":\"### Mod link\\n\\nhttps://www.nexusmods.com/reddeadredemption2/mods/12\\n\\n### Other mod link (if the advice is about two mods)\\n\\n_No response_\\n\\n### Advice\\n\\nOtherwise the sky flickers\",\"user\":{\"login\":\"kieran\"}}," +
+                    "{\"title\":\"Crash on start\",\"body\":\"help\",\"user\":{\"login\":\"x\"}},{\"title\":\"#SAGE-TIP# a PR\",\"body\":\"\",\"pull_request\":{},\"user\":{\"login\":\"y\"}}]";
+                string comments = "[{\"body\":\"Agreed. #SAGE-TIP# Perf Booster needs ScriptHook 1.0.1491\",\"user\":{\"login\":\"sean\"}}]";
+                var gp = TextTools.GitHubPosts(issues, comments);
+                Check("GitHub: tip issues and comments read; other issues and pull requests left out", gp.Count == 2 && gp[0].Author == "kieran (GitHub)" && gp[0].Text.Contains("mods/12") && !gp[0].Text.Contains("No response") && !gp[0].Text.Contains("###"), string.Join(" | ", gp.Select(x => x.Author + ": " + x.Text)));
+                var gt = MainForm.ParseTips(gp, new Miner(tm));
+                Check("GitHub tips parse like Nexus posts", gt.Count == 2 && gt.Any(x => x.Mod == "Weather Pack B" && x.Other == "Lighting Pack A" && x.Kind == "below") && gt.Any(x => x.Mod == "Perf Booster"), string.Join(" | ", gt.Select(x => x.Mod + "/" + x.Other + "/" + x.Kind)));
+                bool isHtml;
+                var pp = MainForm.PostsFromPaste("<html><body><ol><li class=\"comment\"><span class=\"comment-name\">Arthur</span><div>#SAGE-TIP# Weather Pack B must be below Lighting Pack A, see the guide</div></li><li class=\"comment\"><span class=\"comment-name\">Dutch</span><div>I have a plan, just need more money</div></li></ol></body></html>", out isHtml);
+                Check("pasted page source / saved page: split into posts, only tip posts kept, authors kept", isHtml && pp.Count == 1 && pp[0].Author == "Arthur" && MainForm.ParseTips(pp, new Miner(tm)).Count == 1, string.Join(" | ", pp.Select(x => x.Author + ": " + x.Text)));
             }
 
             Console.WriteLine("Sage Watcher");

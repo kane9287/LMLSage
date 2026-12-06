@@ -199,6 +199,19 @@ namespace LmlSage
             return res;
         }
 
+        /// #SAGE-TIP# advice left as issues (and issue comments) on Sage's GitHub repo. GitHub's API is open (no key,
+        /// 60 requests an hour), so this works even when Nexus refuses to let programs read its posts.
+        public List<ForumPost> FetchGitHubTips(string repo, bool useCache, out string note)
+        {
+            note = null; string issues = null, comments = null;
+            var h = new Dictionary<string, string> { { "Accept", "application/vnd.github+json" } };
+            try { bool c; issues = Get("https://api.github.com/repos/" + repo + "/issues?state=all&per_page=100", h, useCache, out c); }
+            catch (Exception ex) { note = "GitHub issues: " + ErrText(ex); }
+            try { bool c; comments = Get("https://api.github.com/repos/" + repo + "/issues/comments?per_page=100&sort=updated&direction=desc", h, useCache, out c); }
+            catch (Exception ex) { if (note == null) note = "GitHub comments: " + ErrText(ex); }
+            return TextTools.GitHubPosts(issues, comments);
+        }
+
         /// Any page (forum thread, rdr2mods.com, GitHub readme, Nexus forum topic…).
         public FetchResult FetchPage(string url, bool useCache)
         {
@@ -336,6 +349,42 @@ namespace LmlSage
                 first = false;
             }
             return res;
+        }
+
+        /// GitHub issues and issue comments (API JSON) as posts. An issue whose title carries #SAGE-TIP# keeps the title as
+        /// the start of the tip and its body (issue-form headings and "No response" dropped) as the rest.
+        public static List<ForumPost> GitHubPosts(string issuesJson, string commentsJson)
+        {
+            var res = new List<ForumPost>();
+            var js = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 };
+            Func<object, string, string> str = (o, k) => { var d = o as Dictionary<string, object>; object v; return d != null && d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; };
+            Func<object, string> login = o => { var d = o as Dictionary<string, object>; object u; return d != null && d.TryGetValue("user", out u) ? str(u, "login") : ""; };
+            var tag = new Regex(@"#\s*SAGE[\s_-]*TIP\s*#", RegexOptions.IgnoreCase);
+            foreach (var json in new[] { issuesJson, commentsJson })
+            {
+                if (string.IsNullOrWhiteSpace(json)) continue;
+                object[] items; try { items = js.DeserializeObject(json) as object[]; } catch { continue; }
+                if (items == null) continue;
+                foreach (var it in items)
+                {
+                    var d = it as Dictionary<string, object>; if (d == null || d.ContainsKey("pull_request")) continue;
+                    string title = str(it, "title"), body = CleanIssueBody(str(it, "body"));
+                    string text;
+                    if (tag.IsMatch(title)) text = title.Trim() + (body.Length > 0 ? ". " + tag.Replace(body, " ").Trim() : "");
+                    else text = (title.Length > 0 ? title + "\n" : "") + body;
+                    if (!tag.IsMatch(text)) continue;
+                    var who = login(it);
+                    res.Add(new ForumPost { Author = (who.Length > 0 ? who : "a GitHub user") + " (GitHub)", Text = text });
+                }
+            }
+            return res;
+        }
+
+        static string CleanIssueBody(string b)
+        {
+            if (string.IsNullOrEmpty(b)) return "";
+            var lines = b.Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("###") && !l.Equals("_No response_", StringComparison.OrdinalIgnoreCase) && !l.StartsWith("<!--"));
+            return string.Join(" ", lines).Trim();
         }
 
         public static string BbToText(string bb)

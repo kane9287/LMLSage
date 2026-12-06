@@ -14,6 +14,7 @@ namespace LmlSage
     public static class SharedRules
     {
         public const string RepoUrl = "https://github.com/rams95blue/LMLSage";
+        public const string RepoSlug = "rams95blue/LMLSage";
         public const string RawUrl = "https://raw.githubusercontent.com/rams95blue/LMLSage/main/rules/lml-rules.json";
 
         public class Loaded

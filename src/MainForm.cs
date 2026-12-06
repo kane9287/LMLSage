@@ -1619,7 +1619,7 @@ namespace LmlSage
         {
             string exe = Application.ExecutablePath, hash = "";
             try { using (var sha = System.Security.Cryptography.SHA256.Create()) using (var fs = File.OpenRead(exe)) hash = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant(); } catch { }
-            TextReport("About Sage", rt =>
+            var about = TextReport("About Sage", rt =>
             {
                 AppendRt(rt, "Sage " + AppInfo.Version + "\n", Theme.Title, Theme.Accent);
                 AppendRt(rt, "Doctor · Advisor · Troubleshooter — an addon for Lenny's Mod Loader (Red Dead Redemption 2)\n\n", Theme.UiFont, Theme.Text);
@@ -1630,6 +1630,24 @@ namespace LmlSage
                 if (gameBuild != null) AppendRt(rt, "Game build: " + gameBuild + "\n", Theme.UiFont, Theme.Muted);
                 AppendRt(rt, "\nSage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
             }, new string[0], new KeyValuePair<string, Action>("Check for updates", CheckEverything));
+            // the owl idles in the corner of the About page (unless she's resting in the main window's corner)
+            try
+            {
+                var rt = AllControls(about).OfType<RichTextBox>().FirstOrDefault();
+                if (rt != null)
+                {
+                    var owl = new OwlIdle { BackColor = rt.BackColor, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+                    owl.Location = new Point(rt.ClientSize.Width - owl.Width - 14, rt.ClientSize.Height - owl.Height - 8);
+                    owl.Click += (s, e) => { if (settings.OwlSound) Hoot.Play(Theme.Flavor); };
+                    rt.Controls.Add(owl);
+                }
+            }
+            catch { }
+        }
+
+        static IEnumerable<Control> AllControls(Control c)
+        {
+            foreach (Control x in c.Controls) { yield return x; foreach (var y in AllControls(x)) yield return y; }
         }
 
         // ---- share a setup
@@ -2679,7 +2697,7 @@ namespace LmlSage
                 vol.DropDownItems.Add(new ToolStripMenuItem(v + " %" + (v == 10 ? "  (default)" : ""), null, (s, e) => { settings.OwlVolume = vv; ApplyQol(); SaveSettingsQuiet(); Hoot.Play(Theme.Flavor); }) { Checked = settings.OwlVolume == v, ForeColor = Theme.Text });
             }
             m.Items.Add(vol);
-            m.Items.Add(new ToolStripMenuItem("Replay the start-up flight", null, (s, e) => { var r = logoItem.Bounds; OwlFlight.Fly(this, tools.PointToScreen(new Point(r.Left + 10, r.Top + r.Height / 2))); if (settings.OwlSound) Hoot.Play(Theme.Flavor); }) { ForeColor = Theme.Text });
+            m.Items.Add(new ToolStripMenuItem("Replay the start-up flight", null, (s, e) => { OwlFlight.Fly(this, SageBoxPoint, OwlCaught); if (settings.OwlSound) Hoot.Play(Theme.Flavor); }) { ForeColor = Theme.Text });
             m.Show(Cursor.Position);
         }
 

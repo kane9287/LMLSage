@@ -50,21 +50,33 @@ def rule(d,x0,x1,y,col=INKC,w=3):
 logo=owl("base_none" if False else "x",1024)   # base owl with branch (theme with no accessory)
 logo.save(f"{OUT}/sage_logo_1024.png"); logo.resize((512,512),Image.LANCZOS).save(f"{OUT}/sage_logo_512.png")
 
-# 2) main image 1920x1080 — journal page
+# 2) main image 1920x1080 — journal page: the owl, the name, and five strong points in large type (readable as a thumbnail)
 W,H=1920,1080; im=paper(W,H); d=ImageDraw.Draw(im)
 d.rectangle([28,28,W-29,H-29],outline=INKC,width=4); d.rectangle([42,42,W-43,H-43],outline=INKC,width=1)
-o=owl("plain",620); im.paste(o,(110,230),o)
-cx=1260
-wf=mont(170,300); tw=tracked_width(d,"SAGE",wf,48); tracked(d,cx-tw/2,150,"SAGE",wf,INKC,48)
-rule(d,860,1660,360)
-center(d,cx,390,"Doctor · Advisor · Troubleshooter",gar(64,600),INKC)
-center(d,cx,470,"a wise companion for Lenny's Mod Loader",gar(50,400),(110,80,50))
-feats=["Finds the mod clashes behind graphical bugs and crashes","Warns before the gameconfig.xml \"FFFFFFFF\" crash","Load-order advice, sorting and shared community rules","Script plugin checks: clashes, hotkeys, missing files","Finds the culprit mod in a few rounds, with verified backups"]
-f=gar(40,500); y=580
-for t in feats:
-    d.ellipse([880,y+15,894,y+29],fill=RED); d.text((914,y),t,font=f,fill=INKC); y+=62
-center(d,cx,H-120,"Red Dead Redemption 2  ·  addon for LML  ·  doesn't modify LML",gar(34,500),(110,80,50))
+o=owl("plain",560); im.paste(o,(80,250),o)
+X0,X1=720,1850; cx=(X0+X1)//2
+wf=mont(150,300); tw=tracked_width(d,"SAGE",wf,44); tracked(d,cx-tw/2,88,"SAGE",wf,INKC,44)
+center(d,cx,262,"Doctor · Advisor · Troubleshooter",gar(66,700),INKC)
+center(d,cx,346,"for Lenny's Mod Loader  ·  Red Dead Redemption 2",gar(44,500),(110,80,50))
+rule(d,X0+60,X1-60,422)
+feats=[("Finds the conflicts","behind crashes, glitches"),
+       ("Fixes the load order:","Sort, advice, Wise fix"),
+       ("Every mod hotkey","on one keyboard"),
+       ("Finds the culprit mod","in a few rounds"),
+       ("Safe:","backups first, LML untouched")]
+y=462; size=60
+def fits(sz):
+    fb,fr=gar(sz,700),gar(sz,480)
+    return all(X0+70+d.textlength(k+" ",font=fb)+d.textlength(r,font=fr)<=X1 for k,r in feats)
+while not fits(size): size-=2
+fb,fr=gar(size,700),gar(size,480)
+for k,r in feats:
+    d.ellipse([X0+18,y+size*0.42,X0+40,y+size*0.42+22],fill=RED)
+    x=X0+70; d.text((x,y),k,font=fb,fill=INKC); x+=d.textlength(k+" ",font=fb); d.text((x,y),r,font=fr,fill=(88,62,38))
+    y+=int(size*1.55)
+center(d,cx,H-122,"Free and open source  ·  one small exe  ·  works on any LML setup",gar(38,600),(110,80,50))
 im.save(f"{OUT}/sage_nexus_main_1920x1080.png")
+print("main image: points at", size, "px")
 
 # 3) header 1920x550 — the coloured Sage owl and name on the left, the cast of themed owls on the right.
 #    Nexus crops headers to ~3.49:1 on narrow screens, so everything sits inside a 60 px safe margin.

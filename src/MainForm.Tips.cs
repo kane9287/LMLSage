@@ -67,40 +67,66 @@ namespace LmlSage
         void ScanCommunityTips(bool quiet)
         {
             if (store == null) return;
-            stMid.Text = "Reading #SAGE-TIP# posts on Sage's Nexus page…";
+            stMid.Text = "Reading #SAGE-TIP# advice on Sage's Nexus page and GitHub…";
             var w = web; var mods = store.Mods.ToList();
             Task.Run(() =>
             {
-                string note; var posts = w.FetchNexusComments(Updates.NexusModId, null, !quiet ? false : true, out note);
-                return Tuple.Create(posts, note);
+                string nNote, gNote;
+                var nexus = w.FetchNexusComments(Updates.NexusModId, null, quiet, out nNote);
+                var gh = w.FetchGitHubTips(SharedRules.RepoSlug, quiet, out gNote);
+                return Tuple.Create(nexus, nNote, gh, gNote);
             }).ContinueWith(t =>
             {
                 stMid.Text = "";
                 if (t.Exception != null) { Log("Community tips: " + t.Exception.GetBaseException().Message); return; }
-                var posts = t.Result.Item1; string note = t.Result.Item2;
-                var found = ParseTips(posts, new Miner(mods, memory.Aliases));
-                int added = 0;
-                foreach (var f in found) if (!Tips.Any(x => x.Id == f.Id)) { Tips.Add(f); added++; }
-                if (added > 0) SaveTips();
+                var nexus = t.Result.Item1; string nNote = t.Result.Item2; var gh = t.Result.Item3; string gNote = t.Result.Item4;
+                var found = ParseTips(nexus.Concat(gh), new Miner(mods, memory.Aliases), FolderByLink);
+                int added = AddFoundTips(found);
                 var relevant = found.Where(f => f.Mod != null).ToList();
-                Log("Community tips: " + posts.Count + " post(s) read, " + found.Count + " " + TipTag + " tip(s), " + added + " new" + (note != null && posts.Count == 0 ? " (" + note + ")" : ""));
-                if (added > 0) { RebuildRules(); }
-                if (!quiet && posts.Count == 0)
+                Log("Community tips: Nexus " + (nexus.Count > 0 ? nexus.Count + " post(s)" : "not readable" + (nNote != null ? " (" + nNote + ")" : "")) + ", GitHub " + (gNote == null ? gh.Count + " tip post(s)" : "not readable (" + gNote + ")") + "; " + found.Count + " valid " + TipTag + " tip(s), " + added + " new");
+                if (quiet) return;
+                string summary = found.Count == 0 ? "No " + TipTag + " advice found yet." : found.Count + " tip(s) found, " + added + " new" + (relevant.Count > 0 ? ", " + relevant.Count + " about mods you have" : "") + ". They're in the Advisor marked " + TipTag + ": tick the ones you want to keep, untick to reject.";
+                summary += "\n\nGitHub issues: " + (gNote == null ? "read." : "couldn't be read (" + gNote + ").");
+                if (nexus.Count == 0)
                 {
-                    if (MessageBox.Show(this, "Sage couldn't read the posts on its Nexus page" + (note != null ? ":\n" + note : ".") + "\n\nOpen the page in your browser, select the posts (Ctrl+A, Ctrl+C) and paste them into Sage? It picks up every " + TipTag + " in the text.", "Community tips", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (MessageBox.Show(this, summary + "\nSage's Nexus page: Nexus doesn't let programs read its posts" + (nNote != null ? " (" + nNote + ")" : "") + ".\n\nRead them through your browser instead? You can paste the posts, the page source, or open a saved copy of the page.", "Community tips", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         PasteTips();
                     return;
                 }
-                if (!quiet)
-                    MessageBox.Show(this, posts.Count == 0 ? "Couldn't read the posts on Sage's Nexus page" + (note != null ? " (" + note + ")" : "") + "." :
-                        found.Count == 0 ? "No " + TipTag + " posts yet on Sage's Nexus page. Be the first: Advisor → Add advice… → Share." :
-                        found.Count + " tip(s) found, " + added + " new" + (relevant.Count > 0 ? ", " + relevant.Count + " about mods you have" : "") + ".\n\nThey're in the Advisor marked " + TipTag + ": tick the ones you want to keep, untick to reject. Links in a tip open from its card.", "Community tips");
+                MessageBox.Show(this, summary + "\nSage's Nexus page: " + nexus.Count + " post(s) read.", "Community tips");
             }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        int AddFoundTips(List<SageTip> found)
+        {
+            int added = 0;
+            foreach (var f in found) if (!Tips.Any(x => x.Id == f.Id)) { Tips.Add(f); added++; }
+            if (added > 0) { SaveTips(); RebuildRules(); }
+            return added;
+        }
+
+        /// A mod-page link in a tip → the mod you have with that page (Nexus mods by their id).
+        string FolderByLink(string url)
+        {
+            if (store == null) return null;
+            int? id = Util.NexusModId(url);
+            foreach (var m in store.Mods)
+                foreach (var u in UrlsFor(m))
+                    if (id.HasValue ? Util.NexusModId(u) == id : u.TrimEnd('/').Equals(url.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return m.Folder;
+            return null;
         }
 
         /// Every "#SAGE-TIP# …" in the posts: the text after the tag (up to the next tag), its links, the installed mods it
         /// names, and — when it names two — whether it says one goes below/above the other or that they clash.
-        public static List<SageTip> ParseTips(IEnumerable<ForumPost> posts, Miner miner)
+        /// A link to a mod's page: Nexus, GitHub, rdr2mods.com, GameBanana or ModDB.
+        public static bool IsModLink(string url)
+        {
+            return url != null && Regex.IsMatch(url, @"^https?://(www\.)?(nexusmods\.com/[^/\s]+/mods/\d+|github\.com/[\w.-]+/[\w.-]+|rdr2mods\.com/downloads/\S+|gamebanana\.com/mods/\d+|moddb\.com/mods/\S+)", RegexOptions.IgnoreCase);
+        }
+
+        /// A tip counts only when it points at a mod: a link to a mod's page, or the name of a mod Sage knows.
+        /// folderByLink maps a mod-page link to one of your mods (by its Nexus page), when you have it.
+        public static List<SageTip> ParseTips(IEnumerable<ForumPost> posts, Miner miner, Func<string, string> folderByLink = null)
         {
             var found = new List<SageTip>();
             foreach (var p in posts)
@@ -115,9 +141,16 @@ namespace LmlSage
                     tip.Links.AddRange(Regex.Matches(rest, @"https?://[^\s\]\[""<>)]+").Cast<Match>().Select(x => x.Value.TrimEnd('.', ',')).Distinct());
                     var ments = miner.FindMentions(rest, null).OrderBy(x => x.Pos).Select(x => x.Mod).Distinct().ToList();
                     if (ments.Count > 0) tip.Mod = ments[0].Folder;
+                    if (folderByLink != null)
+                        foreach (var l in tip.Links)
+                        {
+                            var f = folderByLink(l); if (f == null) continue;
+                            if (tip.Mod == null) tip.Mod = f; else if (tip.Other == null && f != tip.Mod) { tip.Other = f; ments.Add(null); }
+                        }
+                    if (tip.Mod == null && !tip.Links.Any(IsModLink)) continue;   // not about any mod: not a tip Sage can use
                     if (ments.Count > 1)
                     {
-                        tip.Other = ments[1].Folder;
+                        if (tip.Other == null && ments[1] != null) tip.Other = ments[1].Folder;
                         if (Regex.IsMatch(rest, @"\b(incompatible|conflicts? with|don'?t (use|mix)|not compatible)\b", RegexOptions.IgnoreCase)) tip.Kind = "incompatible";
                         else if (Regex.IsMatch(rest, @"\b(below|after|lower than|under|overwrites?)\b", RegexOptions.IgnoreCase)) tip.Kind = "below";
                         else if (Regex.IsMatch(rest, @"\b(above|before|higher than)\b", RegexOptions.IgnoreCase)) tip.Kind = "above";
@@ -128,27 +161,56 @@ namespace LmlSage
             return found;
         }
 
-        /// Opens the posts tab and takes the text you copy from it: every #SAGE-TIP# in it becomes a tip to keep or reject.
+        /// Reads the posts through your browser: paste the posts as text, paste the page source (view-source:), or open a
+        /// saved copy of the page (Ctrl+S). Every #SAGE-TIP# that points at a mod becomes a tip to keep or reject.
         void PasteTips()
         {
-            SettingsDialog.Open(Updates.NexusPage + "?tab=posts");
-            using (var f = new Form { Text = "Paste the posts from Sage's Nexus page", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 480), Font = Theme.UiFont, MinimizeBox = false, Padding = new Padding(12) })
+            string posts = Updates.NexusPage + "?tab=posts";
+            SettingsDialog.Open(posts);
+            using (var f = new Form { Text = "Read the posts from Sage's Nexus page", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(800, 520), Font = Theme.UiFont, MinimizeBox = false, Padding = new Padding(12) })
             {
-                var l = new Label { Dock = DockStyle.Top, Height = 44, UseMnemonic = false, Text = "The Posts tab is opening in your browser. Select the posts (Ctrl+A), copy (Ctrl+C) and paste them here (Ctrl+V). Sage keeps only the " + TipTag + " parts, with their links and the mods they name." };
-                var tb = new TextBox { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, Font = Theme.Mono };
+                var l = new Label { Dock = DockStyle.Top, Height = 92, UseMnemonic = false, Text =
+                    "The Posts tab is opening in your browser. Any of these works:\n" +
+                    "•  Select the posts (Ctrl+A), copy (Ctrl+C) and paste them here (Ctrl+V).\n" +
+                    "•  Or view the page source (Ctrl+U, or paste the view-source address Sage copies for you into the address bar), then Ctrl+A, Ctrl+C and paste it here.\n" +
+                    "•  Or save the page (Ctrl+S, \"Webpage, Complete\") and open the saved file here: it holds the posts as your browser shows them." };
+                var tb = new TextBox { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, Font = Theme.Mono, MaxLength = 0 };
                 var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0) };
                 var cancel = new RetroButton { Text = "Cancel", AutoSize = true }; cancel.Click += (s, e) => f.Close();
                 var ok = new RetroButton { Text = "Read the tips", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 8, 0) }; ok.Click += (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); };
-                bar.Controls.Add(cancel); bar.Controls.Add(ok);
+                var open = new RetroButton { Text = "Open saved page…", AutoSize = true, Margin = new Padding(0, 0, 8, 0) };
+                open.Click += (s, e) =>
+                {
+                    using (var d = new OpenFileDialog { Filter = "Saved web page (*.html;*.htm;*.mhtml)|*.html;*.htm;*.mhtml|All files|*.*" })
+                        if (d.ShowDialog(f) == DialogResult.OK) try { tb.Text = File.ReadAllText(d.FileName); } catch (Exception ex) { MessageBox.Show(f, "Couldn't read it: " + ex.Message, "Community tips"); }
+                };
+                var vs = new RetroButton { Text = "Copy view-source address", AutoSize = true, Margin = new Padding(0, 0, 8, 0) };
+                vs.Click += (s, e) => { try { Clipboard.SetText("view-source:" + posts); } catch { } vs.Text = "Copied: paste it in the address bar"; };
+                bar.Controls.Add(cancel); bar.Controls.Add(ok); bar.Controls.Add(open); bar.Controls.Add(vs);
                 f.Controls.Add(tb); f.Controls.Add(l); f.Controls.Add(bar);
                 Theme.Apply(f); f.CancelButton = cancel;
                 if (f.ShowDialog(this) != DialogResult.OK || tb.Text.Trim().Length == 0) return;
-                // the pasted page: each tip's author is usually on a line just above it; keep it simple and credit "Nexus post"
-                var found = ParseTips(new[] { new ForumPost { Author = "a Nexus post", Text = tb.Text } }, new Miner(store.Mods, memory.Aliases));
-                int added = 0; foreach (var t in found) if (!Tips.Any(x => x.Id == t.Id)) { Tips.Add(t); added++; }
-                if (added > 0) { SaveTips(); RebuildRules(); }
-                MessageBox.Show(this, found.Count == 0 ? "No " + TipTag + " found in the pasted text." : found.Count + " tip(s) found, " + added + " new. They're in the Advisor marked " + TipTag + ".", "Community tips");
+                bool html;
+                var read = PostsFromPaste(tb.Text, out html);
+                var found = ParseTips(read, new Miner(store.Mods, memory.Aliases), FolderByLink);
+                int added = AddFoundTips(found);
+                string msg = found.Count > 0 ? found.Count + " tip(s) found, " + added + " new. They're in the Advisor marked " + TipTag + "." :
+                    html && !TipRx.IsMatch(tb.Text) ? "That page source doesn't hold the posts: Nexus loads them after the page opens. Save the page instead (Ctrl+S, \"Webpage, Complete\") and open the saved file, or copy the posts as text." :
+                    TipRx.IsMatch(tb.Text) ? "The " + TipTag + " posts found don't point at a mod (no link to a mod page, no mod Sage knows), so they were skipped." :
+                    "No " + TipTag + " found in it.";
+                MessageBox.Show(this, msg, "Community tips");
             }
+        }
+
+        /// Pasted text, page source or a saved page → posts (one per comment when the HTML has them, else the whole text).
+        public static List<ForumPost> PostsFromPaste(string text, out bool html)
+        {
+            html = Regex.IsMatch(text, @"<(html|body|div|article|li)\b", RegexOptions.IgnoreCase);
+            if (!html) return new List<ForumPost> { new ForumPost { Author = "a Nexus post", Text = text } };
+            var posts = TextTools.SplitPosts(text).Where(p => TipRx.IsMatch(p.Text)).ToList();
+            foreach (var p in posts) if (string.IsNullOrWhiteSpace(p.Author)) p.Author = "a Nexus post";
+            if (posts.Count == 0) posts.Add(new ForumPost { Author = "a Nexus post", Text = TextTools.HtmlToText(text) });
+            return posts;
         }
 
         void RebuildRules()
@@ -184,18 +246,26 @@ namespace LmlSage
                 if (cur != null) ca.SelectedIndex = store.Mods.IndexOf(cur) + 1;
                 var lt = new Label { Left = 12, Top = 124, Width = 150, Text = "Advice:" };
                 var tt = new TextBox { Left = 160, Top = 120, Width = 520, Height = 130, Multiline = true, ScrollBars = ScrollBars.Vertical };
-                var ll = new Label { Left = 12, Top = 264, Width = 150, Text = "Link (optional):" };
+                var ll = new Label { Left = 12, Top = 264, Width = 150, Text = "Mod link:" };
                 var tl = new TextBox { Left = 160, Top = 260, Width = 520 };
-                var share = new CheckBox { Left = 160, Top = 296, Width = 520, Height = 40, Text = "Share it on Sage's Nexus page as a " + TipTag + " post (Sage copies the post and opens the page; you paste it and post)" };
+                string autoLink = "";
+                ca.SelectedIndexChanged += (s, e) => { if (tl.Text == autoLink) { autoLink = ca.SelectedIndex > 0 ? LinkOf(store.Mods[ca.SelectedIndex - 1]) : ""; tl.Text = autoLink; } };
+                if (cur != null) { autoLink = LinkOf(cur); tl.Text = autoLink; }
+                var lsh = new Label { Left = 12, Top = 300, Width = 150, Text = "Share it:" };
+                var share = new ComboBox { Left = 160, Top = 296, Width = 520, DropDownStyle = ComboBoxStyle.DropDownList };
+                share.Items.AddRange(new object[] { "No, just for me", "As a GitHub issue on Sage's repo (a form opens, filled in)", "As a post on Sage's Nexus page (Sage copies it; you paste and post)" });
+                share.SelectedIndex = 0;
+                var lnote = new Label { Left = 160, Top = 326, Width = 520, Height = 40, ForeColor = Theme.Muted, Text = "Shared advice must point at a mod: Sage fills in the mod's page when it knows it. Other players' Sage skips tips without one." };
                 var ok = new RetroButton { Text = "Add", AutoSize = true, Primary = true, Left = 520, Top = 380 };
                 var cancel = new RetroButton { Text = "Cancel", AutoSize = true, Left = 600, Top = 380 }; cancel.Click += (s, e) => f.Close();
                 ok.Click += (s, e) =>
                 {
                     if (tt.Text.Trim().Length < 4 && kind.SelectedIndex == 0) { MessageBox.Show(f, "Write the advice first.", "Add advice"); return; }
                     if (kind.SelectedIndex > 0 && (ca.SelectedIndex <= 0 || cb.SelectedIndex <= 0 || ca.SelectedIndex == cb.SelectedIndex)) { MessageBox.Show(f, "Pick two different mods.", "Add advice"); return; }
+                    if (share.SelectedIndex > 0 && !IsModLink(tl.Text.Trim())) { MessageBox.Show(f, "To share it, add a link to the mod's page (Nexus, GitHub, rdr2mods.com…), so players can tell which mod you mean.", "Add advice"); tl.Focus(); return; }
                     f.DialogResult = DialogResult.OK; f.Close();
                 };
-                f.Controls.AddRange(new Control[] { lk, kind, la, ca, lb, cb, lt, tt, ll, tl, share, ok, cancel });
+                f.Controls.AddRange(new Control[] { lk, kind, la, ca, lb, cb, lt, tt, ll, tl, lsh, share, lnote, ok, cancel });
                 Theme.Apply(f); f.CancelButton = cancel;
                 if (f.ShowDialog(this) != DialogResult.OK) return;
                 var A = ca.SelectedIndex > 0 ? store.Mods[ca.SelectedIndex - 1] : null; var B = cb.SelectedIndex > 0 ? store.Mods[cb.SelectedIndex - 1] : null;
@@ -206,13 +276,49 @@ namespace LmlSage
                 tip.Id = Util.Sha1Hex("me|" + tip.Text + DateTime.Now.Ticks).Substring(0, 16);
                 Tips.Add(tip); SaveTips(); RebuildRules();
                 Log("Advice added: " + tip.Text);
-                if (share.Checked) ShareTip(tip);
+                if (share.SelectedIndex == 1) ShareTipGitHub(tip); else if (share.SelectedIndex == 2) ShareTip(tip);
             }
         }
 
         /// Copies a ready "#SAGE-TIP# …" post and opens the posts tab of Sage's Nexus page (posting needs your Nexus login).
+        /// The mod links for a tip: its own, plus the pages Sage knows for the mods it names. Empty → ask for one.
+        List<string> ModLinksFor(SageTip t, IWin32Window owner)
+        {
+            var links = t.Links.Where(IsModLink).ToList();
+            foreach (var f in new[] { t.Mod, t.Other })
+            {
+                var m = f != null && store != null ? store.Mods.FirstOrDefault(x => x.Folder == f) : null;
+                var u = m != null ? LinkOf(m) : null;
+                if (IsModLink(u) && !links.Contains(u)) links.Add(u);
+            }
+            if (links.Count == 0)
+            {
+                var u = Prompt.Text(this, "Share a tip", "Shared tips must point at a mod. Paste the link to the mod's page (Nexus, GitHub, rdr2mods.com…):", "");
+                if (u == null) return null;
+                u = u.Trim(); if (!IsModLink(u)) { MessageBox.Show(this, "That isn't a link to a mod's page, so the tip wasn't shared.", "Share a tip"); return null; }
+                links.Add(u); if (!t.Links.Contains(u)) { t.Links.Add(u); SaveTips(); }
+            }
+            return links;
+        }
+
+        /// Opens Sage's "#SAGE-TIP#" issue form on GitHub, filled in (posting needs your GitHub login).
+        void ShareTipGitHub(SageTip t)
+        {
+            var links = ModLinksFor(t, this); if (links == null) return;
+            Func<string, string> nm = f => { var m = store != null ? store.Mods.FirstOrDefault(x => x.Folder == f) : null; return m != null ? m.DisplayName : f; };
+            string title = TipTag + " " + Util.Clip(t.Text, 90);
+            string advice = t.Text + (t.Mod != null && t.Text.IndexOf(nm(t.Mod), StringComparison.OrdinalIgnoreCase) < 0 ? " (mod: " + nm(t.Mod) + ")" : "");
+            var extra = t.Links.Where(l => !links.Contains(l)).ToList(); if (extra.Count > 0) advice += "\n" + string.Join("\n", extra);
+            string url = SharedRules.RepoUrl + "/issues/new?template=sage-tip.yml&title=" + Uri.EscapeDataString(title) +
+                "&mod_link=" + Uri.EscapeDataString(links[0]) + (links.Count > 1 ? "&other_link=" + Uri.EscapeDataString(links[1]) : "") + "&advice=" + Uri.EscapeDataString(advice);
+            SettingsDialog.Open(url);
+            Log("Opened a " + TipTag + " issue form on GitHub for: " + t.Text);
+        }
+
         void ShareTip(SageTip t)
         {
+            var links = ModLinksFor(t, this); if (links == null) return;
+            foreach (var l in links) if (!t.Links.Contains(l)) t.Links.Add(l);
             Func<string, string> nm = f => { var m = store != null ? store.Mods.FirstOrDefault(x => x.Folder == f) : null; return m != null ? m.DisplayName : f; };
             string text = TipTag + " " + t.Text + (t.Links.Count > 0 ? " " + string.Join(" ", t.Links) : "");
             if (t.Mod != null && t.Text.IndexOf(nm(t.Mod), StringComparison.OrdinalIgnoreCase) < 0) text += " (mod: " + nm(t.Mod) + ")";
@@ -240,6 +346,7 @@ namespace LmlSage
                 btn("Keep", x => x.Decision = true);
                 btn("Reject", x => x.Decision = false);
                 btn("Open link", x => { if (x.Links.Count > 0) SettingsDialog.Open(x.Links[0]); });
+                btn("Share on GitHub", x => ShareTipGitHub(x));
                 btn("Share on Nexus", x => ShareTip(x));
                 btn("Delete", x => Tips.Remove(x));
                 f.Controls.Add(Theme.Sunk(lv)); f.Controls.Add(bar);
