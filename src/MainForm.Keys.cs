@@ -20,8 +20,6 @@ namespace LmlSage
 
         void BuildKeys()
         {
-            tpKeys = new TabPage("Keys") { BackColor = Theme.Face, ForeColor = Theme.Text, Font = Theme.UiFont, Padding = new Padding(8) };
-            int at = tabs.TabPages.IndexOf(tpPlugins); tabs.TabPages.Insert(at < 0 ? tabs.TabPages.Count : at + 1, tpKeys);
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, BackColor = Theme.Face, Padding = new Padding(0, 2, 0, 4) };
             bar.Controls.Add(new Label { Text = "While:", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });

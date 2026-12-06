@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/sage_nexus_header_1920x550.png" alt="Sage" width="100%"></p>
 
+<p align="center"><img src="art/owl_hover.gif" alt="the Sage owl" width="150"></p>
+
 <h3 align="center">Doctor · Advisor · Troubleshooter — a wise companion for Lenny's Mod Loader (Red Dead Redemption 2)</h3>
 
 <p align="center">

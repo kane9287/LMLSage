@@ -19,8 +19,8 @@ namespace LmlSage
 
         public static readonly string[] Natural = { "great-horned", "barred", "tawny", "screech", "saw-whet", "long-eared" };
         public static readonly string[] Funny = { "hiccup", "yawn", "kazoo", "boing", "doorbell", "cuckoo", "slide-whistle", "chipmunk", "opera", "sneeze" };
-        public static readonly string[] Styles = { "classic", "natural", "funny", "surprise" };
-        public static readonly string[] StyleNames = { "Classic great horned owl", "Random real owls", "Random funny owls", "Surprise me (mostly real, sometimes silly)" };
+        public static readonly string[] Styles = { "classic", "natural", "funny", "surprise", "everything" };
+        public static readonly string[] StyleNames = { "Classic great horned owl", "Random real owls", "Random funny owls", "Surprise me (mostly real, sometimes silly)", "Random — every call, real and funny alike" };
 
         public static string PickCall()
         {
@@ -29,6 +29,7 @@ namespace LmlSage
                 case "natural": return Natural[rnd.Next(Natural.Length)];
                 case "funny": return Funny[rnd.Next(Funny.Length)];
                 case "surprise": return rnd.Next(10) < 3 ? Funny[rnd.Next(Funny.Length)] : Natural[rnd.Next(Natural.Length)];
+                case "everything": { int i = rnd.Next(Natural.Length + Funny.Length); return i < Natural.Length ? Natural[i] : Funny[i - Natural.Length]; }
                 default: return "great-horned";
             }
         }

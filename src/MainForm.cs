@@ -223,7 +223,10 @@ namespace LmlSage
             mb("▲", 30, "Move selected mods up one place  (Ctrl+↑ or Alt+↑)", (s, e) => MoveSel(-1));
             mb("▼", 30, "Move selected mods down one place — higher priority  (Ctrl+↓ or Alt+↓)", (s, e) => MoveSel(1));
             mb("Bottom", 60, "Move selected mods to the bottom — highest priority, wins conflicts  (Ctrl+Shift+↓)", (s, e) => MoveSel(int.MaxValue));
-            mb("#…", 34, "Move selected mods to position number…  (Ctrl+G)", (s, e) => MoveToPosition()).Margin = new Padding(0, 0, 12, 0);
+            mb("#…", 34, "Move selected mods to position number…  (Ctrl+G)", (s, e) => MoveToPosition());
+            Button btColour = null;
+            btColour = mb("Colour", 62, "Colour-tag the selected mods, name the colours, or set rules that colour mods by name", (s, e) => ShowColourMenu(btColour));
+            btColour.Margin = new Padding(0, 0, 12, 0);
             btUndo = mb("Undo", 50, "Undo  (Ctrl+Z)", (s, e) => Undo());
             btRedo = mb("Redo", 50, "Redo  (Ctrl+Y)", (s, e) => Redo());
             btRevert = mb("Revert", 60, "Drop every change not yet applied to mods.xml", (s, e) => RevertUnapplied());
@@ -234,8 +237,9 @@ namespace LmlSage
 
             // ---- right: tabs
             tabs = new DarkTabs { Dock = DockStyle.Fill };
-            tpDoctor = new TabPage("Doctor"); tpDetails = new TabPage("Mod details"); tpConf = new TabPage("Conflicts"); tpGfx = new TabPage("Graphics stack"); tpAdvisor = new TabPage("Advisor"); tpPlugins = new TabPage("Plugins"); tpLog = new TabPage("Activity");
-            foreach (var tp in new[] { tpDoctor, tpDetails, tpConf, tpGfx, tpAdvisor, tpPlugins, tpLog }) { tp.BackColor = Theme.Face; tp.ForeColor = Theme.Text; tp.Font = Theme.UiFont; tp.Padding = new Padding(8); tabs.TabPages.Add(tp); }
+            tpDoctor = new TabPage("Doctor"); tpDetails = new TabPage("Mod details"); tpConf = new TabPage("Conflicts"); tpGfx = new TabPage("Graphics stack"); tpAdvisor = new TabPage("Advisor"); tpPlugins = new TabPage("Plugins"); tpKeys = new TabPage("Keys"); tpLog = new TabPage("Activity");
+            // all pages are added here, in order (TabPages.Insert before the window exists puts a page at the end on Windows)
+            foreach (var tp in new[] { tpDoctor, tpDetails, tpConf, tpGfx, tpAdvisor, tpPlugins, tpKeys, tpLog }) { tp.BackColor = Theme.Face; tp.ForeColor = Theme.Text; tp.Font = Theme.UiFont; tp.Padding = new Padding(8); tabs.TabPages.Add(tp); }
             BuildDoctor(); BuildDetails(); BuildConflicts(); BuildGraphics(); BuildAdvisor();
             rtLog = MkRich(); rtLog.Font = Theme.Mono; tpLog.Controls.Add(Theme.Sunk(rtLog));
             AddHeader(tpDoctor, "doctor", "Doctor", "Checks your setup for conflicts, broken files, graphics mix-ups and crash clues.");
@@ -2535,7 +2539,7 @@ namespace LmlSage
             SuspendLayout();
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) Theme.Remap(f, before, after);
             UpdateLogo();
-            FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); ShowModDetails(); UpdateHeaders();
+            FillMods(); FillFindings(); FillConflicts(); FillGraphics(); FillRules(); FillPlugins(); FillKeys(); ShowModDetails(); UpdateHeaders();
             ResumeLayout(true); Invalidate(true);
             Log("Skin: " + Theme.SkinName);
             if (hoot && settings.OwlSound) Hoot.Play(Theme.Flavor);

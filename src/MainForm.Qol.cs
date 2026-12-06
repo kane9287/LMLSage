@@ -199,6 +199,20 @@ namespace LmlSage
             return root;
         }
 
+        /// The Colour button under the mod list: the same menu as right-click → Colour tag.
+        void ShowColourMenu(Control under)
+        {
+            var sel = SelectedMods();
+            var cm = new ContextMenuStrip { Renderer = Theme.Renderer(), Font = Theme.UiFont, BackColor = Theme.Panel };
+            if (sel.Count == 0)
+            {
+                cm.Items.Add(new ToolStripMenuItem("Select one or more mods first, then pick a colour") { Enabled = false, ForeColor = Theme.Muted });
+                cm.Items.Add(new ToolStripMenuItem("Colour rules and names…", null, (s, e) => EditColorRules()) { ForeColor = Theme.Text });
+            }
+            else foreach (var it in ColorMenu(sel).DropDownItems.Cast<ToolStripItem>().ToList()) cm.Items.Add(it);
+            cm.Show(under, new Point(0, -cm.GetPreferredSize(Size.Empty).Height));
+        }
+
         /// Name each colour (Graphics, Weapons…) and colour mods automatically by name, folder or author.
         void EditColorRules()
         {

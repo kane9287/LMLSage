@@ -1,6 +1,8 @@
 # The start-up flight as animated GIFs (for the Nexus page / README): the owl glides in, loops once and lands.
 #   art/owl_flight.gif        transparent background (square canvas)
 #   art/owl_flight_paper.gif  on the journal-paper colour of the Nexus header
+# …and a stationary loop: the owl hovers in place, flapping, bobbing gently (seamless, endless).
+#   art/owl_hover.gif         transparent        art/owl_hover_paper.gif  on paper
 import math, os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +29,7 @@ def frames(bg):
     for _ in range(14):   # perched for a moment before the loop restarts
         im = Image.new("RGBA", (W, H), bg); im.alpha_composite(perch, (int(land[0] - BOX / 2), int(land[1] - BOX / 2))); out.append(im)
     return out
-def save(fr, path, transparent):
+def save(fr, path, transparent, durs=None):
     # one palette for every frame (so the transparent index is the same everywhere)
     rgbs = []
     for f in fr:
@@ -40,7 +42,7 @@ def save(fr, path, transparent):
         if k < 8: sheet.paste(rgbs[i], (0, k * H))
     master = sheet.quantize(colors=255, method=Image.MEDIANCUT)
     pal = [r.quantize(palette=master, dither=Image.Dither.NONE) for r in rgbs]
-    durs = [40] * 48 + [70] * 14
+    durs = durs or ([40] * 48 + [70] * 14)
     kw = dict(save_all=True, append_images=pal[1:], duration=durs, loop=0, disposal=2, optimize=False)
     if transparent:
         flat = master.getpalette()[:765]
@@ -49,4 +51,22 @@ def save(fr, path, transparent):
     pal[0].save(path, **kw)
 save(frames((0, 0, 0, 0)), os.path.join(HERE, "owl_flight.gif"), True)
 save(frames((233, 223, 200, 255)), os.path.join(HERE, "owl_flight_paper.gif"), False)
+# stationary loop
+HW = 300
+def hover(bg):
+    out = []
+    seq = [0, 0, 1, 2, 2, 1]   # wings up, down
+    N = 24
+    for i in range(N):
+        t = i / N
+        y = HW / 2 + 10 * math.sin(2 * math.pi * t) - 4
+        sp = sprites[seq[i % len(seq)]].resize((200, 200), Image.LANCZOS).rotate(3 * math.sin(2 * math.pi * t), resample=Image.BICUBIC)
+        im = Image.new("RGBA", (HW, HW), bg); im.alpha_composite(sp, (HW // 2 - 100, int(y - 100))); out.append(im)
+    return out
+_W, _H = W, H
+W = H = HW
+save(hover((0, 0, 0, 0)), os.path.join(HERE, "owl_hover.gif"), True, [55] * 24)
+save(hover((233, 223, 200, 255)), os.path.join(HERE, "owl_hover_paper.gif"), False, [55] * 24)
+W, H = _W, _H
+print("art/owl_hover.gif and art/owl_hover_paper.gif written")
 print("art/owl_flight.gif and art/owl_flight_paper.gif written")
