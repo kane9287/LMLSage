@@ -87,6 +87,52 @@ namespace LmlSage.Tests
             Check("INI backups kept", Directory.GetFiles(Path.Combine(game, "SageData", "ini-backups"), "*.ini", SearchOption.AllDirectories).Length == 2);
             Check("key names", VKeys.Format(0x77, "VK_F5") == "VK_F8" && VKeys.Format(0x77, "116") == "119" && VKeys.Format(0x62, "f5") == "NUMPAD2" && VKeys.Format(0x77, "F5") == "F8");
 
+            Console.WriteLine("Community tips (#SAGE-TIP#)");
+            {
+                var tm = new List<ModEntry> { new ModEntry { Folder = "Weather Pack B", Name = "Weather Pack B" }, new ModEntry { Folder = "Lighting Pack A", Name = "Lighting Pack A" }, new ModEntry { Folder = "Perf Booster", Name = "Perf Booster" } };
+                var posts = new List<ForumPost>
+                {
+                    new ForumPost { Author = "Arthur", Text = "Great tool! #SAGE-TIP# Weather Pack B must be below Lighting Pack A, see https://example.com/guide. Thanks" },
+                    new ForumPost { Author = "Sadie", Text = "#sage tip# Perf Booster needs the latest ScriptHook to work well" },
+                    new ForumPost { Author = "Dutch", Text = "no tags here, just a plan" },
+                    new ForumPost { Author = "John", Text = "#SAGE-TIP# ok" },
+                };
+                var tp = MainForm.ParseTips(posts, new Miner(tm));
+                Check("two tips found (tag variants, too-short one skipped)", tp.Count == 2, string.Join(" | ", tp.Select(x => x.Text)));
+                var t1 = tp.FirstOrDefault(x => x.Author == "Arthur");
+                Check("tip names two mods and their order, keeps its link", t1 != null && t1.Mod == "Weather Pack B" && t1.Other == "Lighting Pack A" && t1.Kind == "below" && t1.Links.Contains("https://example.com/guide"), t1 == null ? "" : t1.Mod + "/" + t1.Other + "/" + t1.Kind + "/" + string.Join(",", t1.Links));
+                var t2 = tp.FirstOrDefault(x => x.Author == "Sadie");
+                Check("a plain tip about one mod", t2 != null && t2.Mod == "Perf Booster" && t2.Kind == "tip");
+            }
+
+            Console.WriteLine("Sage Watcher");
+            {
+                string wd = Path.Combine(Path.GetTempPath(), "sage_watch_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                Directory.CreateDirectory(wd); File.WriteAllText(Path.Combine(wd, "RDR2.exe"), "");
+                Check("needs ScriptHookRDR2 to install", Watcher.Install(wd) != null && !Watcher.Installed(wd));
+                File.WriteAllText(Path.Combine(wd, "ScriptHookRDR2.dll"), "");
+                Check("installs the embedded 64-bit plugin", Watcher.Install(wd) == null && Watcher.Installed(wd) && new FileInfo(Watcher.AsiPath(wd)).Length > 10000);
+                var sfw = AsiScan.Get(Watcher.AsiPath(wd), wd);
+                Check("the Watcher is a valid 64-bit ScriptHook script that imports ScriptHook's real (C++) names", sfw.Valid && sfw.Is64 && sfw.Imports.Any(i => i.Dll.Equals("ScriptHookRDR2.dll", StringComparison.OrdinalIgnoreCase) && i.Names.Any(n => n.StartsWith("?scriptRegister@@"))), sfw.Error);
+                string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                File.WriteAllText(Watcher.LogPath(wd),
+                    "[" + now + "] SESSION start sage=0.2 build=x watcher=1 ram=10MB\r\n" +
+                    "[" + now + "] STATE fps=58.5 worst=120ms frames=1700 pos=1.0,2.0,3.0 clock=10:15 weather=0x12345678 onfoot health=100 ram=6000MB commit=9000MB sysfree=800MB load=91%\r\n" +
+                    "[" + now + "] EXC 0xC0000005 access violation at BadMod.asi+0x0012AB reading 0x000000000000 (first chance — the game may handle it)\r\n" +
+                    "[" + now + "] CRASH 0xC0000005 access violation at BadMod.asi+0x0012AB reading 0x000000000010\r\n" +
+                    "[" + now + "] SESSION start sage=0.2 build=x watcher=1\r\n" +
+                    "[" + now + "] STATE fps=60.0 worst=40ms frames=1800 pos=1.0,2.0,3.0 clock=11:00 weather=0x1 onfoot health=100 ram=6000MB commit=9000MB sysfree=4000MB load=50%\r\n" +
+                    "[" + now + "] EXIT after 600 s\r\n");
+                var ss = Watcher.Read(wd);
+                Check("log read into sessions (crash, clean exit, fps, memory)", ss.Count == 2 && ss[0].Crashed && Watcher.ModuleOf(ss[0].Crashes[0]) == "BadMod.asi" && ss[1].Exited && ss[0].MinSysFreeMb == 800 && Math.Abs(ss[1].Fps[0] - 60) < 0.01);
+                var wa = new Analysis { Store = new LmlStore(wd) };
+                DoctorWatcher.Check(wa);
+                Check("Doctor: a crash inside a plugin is critical, with a turn-off fix", wa.Findings.Any(f => f.Sev == Severity.Critical && f.Title.Contains("BadMod.asi") && f.Actions.Any(x => x.Kind == "pluginOff")), string.Join(" | ", wa.Findings.Select(f => f.Title)));
+                Check("Doctor: says the Watcher is on", wa.Findings.Any(f => f.Title == "Sage Watcher is on"));
+                Check("turns off again", Watcher.Remove(wd) == null && !Watcher.Installed(wd));
+                try { Directory.Delete(wd, true); } catch { }
+            }
+
             Console.WriteLine("Keys (every format mods use)");
             {
                 string kd = Path.Combine(Path.GetTempPath(), "sage_keys_" + Guid.NewGuid().ToString("N").Substring(0, 8));

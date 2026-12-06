@@ -1,5 +1,17 @@
 # Sage 0.2
 
+## New in this build (2026.12.06)
+- **Keys tab:** every mod hotkey on a keyboard and mouse, clashes with the game's own controls and between mods, and a wizard that changes any key (shows the line, takes the key you press, checks it live, backup first).
+- **Merge wizard:** each difference between the copies with the line from each mod's file; pick values, type your own, leave entries out; strategies; a complete merged-mod folder with your choices saved for next time. **Merge all** for every duplicate file at once.
+- **Wise fix:** the fixes Sage is sure about, in one checklist, after a full backup.
+- **Plugins tab:** search, sort, details, plugin profiles, "only essentials on".
+- **Community tips (#SAGE-TIP#)** from Sage's Nexus page, and your own advice, shareable.
+- **Sage Watcher** (optional): debug data while you play — crashes, the plugin that crashed, hangs, hitches, memory — read by the Doctor.
+- **Updates:** checking works again (GitHub, the repo's VERSION file and Nexus; never the cache when you ask); mods you already have in their latest version aren't flagged when the author forgot to raise the version number; "Mine is current".
+- Colour-coded mods, one Sage at a time, settings in tabs, remembered window, start tab, a note in mods.xml on Apply, random owl calls (volume 30 %), a start-up owl flight, transparent owls everywhere.
+
+## 0.2
+
 - **Renamed to Sage** (was LML Sage). The program is now `Sage.exe`; settings and backups in `SageData` carry over.
 - **Crash-causing quirks.** The Doctor now checks for setups that are known to break the game:
   - two or more active `gameconfig.xml` files. This is a **critical** warning, because the game typically fails at start-up with *"Unknown error: FFFFFFFF"*. One click merges them, or keeps only the copy that wins.

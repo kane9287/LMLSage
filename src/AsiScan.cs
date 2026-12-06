@@ -56,7 +56,7 @@ namespace LmlSage
             }
             catch (Exception ex) { sf.Error = ex.Message; sf.Skipped = true; return sf; }
             Parse(b, sf);
-            if (sf.Valid && !sf.Packed) AsiScan.ScanNatives(b, sf);
+            if (sf.Valid && !sf.Packed && !sf.Name.Equals(Watcher.FileName, StringComparison.OrdinalIgnoreCase)) AsiScan.ScanNatives(b, sf);   // Sage's own Watcher only reads game state
             if (sf.Managed) sf.UsesDotNetHook = IndexOf(b, Encoding.ASCII.GetBytes("ScriptHookRDR2DotNet")) >= 0 || IndexOf(b, Encoding.Unicode.GetBytes("ScriptHookRDR2DotNet")) >= 0;
             return sf;
         }

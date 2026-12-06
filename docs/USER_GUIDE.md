@@ -152,21 +152,41 @@ The Plugins tab's Notes column shows the same information for each plugin: what 
 ### Texture memory
 Each mod card shows how much replacement texture data (`.ytd`) the mod streams. The Doctor's facts give the total. A Low finding appears above ~1.5 GB, a Medium one above ~3 GB, and any single texture file over 150 MB is called out. Large 4K/8K packs are the usual cause of stutter and of "out of video memory" crashes on 6–8 GB cards.
 
-## Merge duplicate XML files
-When several mods replace the same text XML or `.meta` file, only the bottom one is used. Troubleshoot → **Merge duplicate XML files…** lists those files. A Doctor finding offers the same thing with **Merge**.
+## Merge duplicate XML files (the merge wizard)
+When several mods replace the same text XML or `.meta` file, only the bottom one is used. Troubleshoot → **Merge duplicate XML files…** lists those files; a Doctor finding offers the same with **Merge…**.
 
-How Sage merges:
-1. It starts from the copy the game uses now (the load-order winner).
-2. It adds every entry that only another mod has. Entries are matched by their identity (`PoolName`, `Name`, `Hash`, `modelName`…), not their position.
-3. Where mods disagree on a value, the winner's value stays. In `gameconfig.xml` the **larger** pool size is kept, because pools that are too small crash the game and bigger ones only cost a little memory.
-4. A preview lists every decision before anything is written.
+The wizard starts from the copy the game uses now and lists **every place the copies differ**: values they disagree on (≠) and entries only some mods have (+). Click a row to see **the line from each mod's file**, with its line number, and choose:
+- another mod's value,
+- a **custom value** you type,
+- or, for an added entry, **leave it out**.
 
-**Create the merged mod** writes `lml\Sage Merged - <file>` with its own `install.xml` and adds it at the bottom of the list. Sage then offers to turn the file off in the original mods. For `gameconfig.xml` this is strongly recommended, since two or more active copies crash the game. The original entries are commented out (with backups), and right-click → **Restore excluded files** undoes it. Press **Apply** afterwards.
+At the top, pick the **strategy** for everything you don't pick by hand: the load-order winner's value, the **larger** number (the default for `gameconfig.xml`: pools that are too small crash the game), the **smaller** number, or **your mod priority** (reorder the mods on the left). Untick *Add entries only some mods have* to keep only what the winner has. Rows you changed are highlighted; *Reset my picks* undoes them.
 
-Graphics files (visualsettings, timecycles) aren't offered for merging, because they're tuned as a set. Binary (RSC) files can't be merged.
+**Create the merged mod** writes `lml\Sage Merged - <file>`:
+- `files\…` — the merged file, in folders that mirror where the game loads it
+- `sources\<mod>\` — each mod's original copy, untouched
+- `merge.json` — the strategy and every pick you made; merging the same file again reopens them
+- `merge_report.txt` — every decision, with each mod's line and what was chosen
+- `install.xml` and `readme_sage.txt`
+
+Sage adds it at the bottom of the list and offers to turn the file off in the original mods (strongly recommended for `gameconfig.xml`: two active copies crash the game). An older Sage merge of the same file is turned off. Press **Apply** afterwards.
+
+**Merge all duplicate XML files** does every offered file at once with the default (or last saved) choices into `Sage Merged - XML`. Graphics files (visualsettings, timecycles) aren't offered, because they're tuned as a set. Binary (RSC) files can't be merged.
+
+## Keys tab
+Every hotkey from every mod's settings, on one keyboard. Sage reads the INI, TXT, TOML and JSON files in the game folder (and plugin sub-folders) and understands the ways mods write keys: hex (`0x75`), decimal (`88`), letters and names (`G`, `Space`, `NUMPAD9`, `Mouse4`, `` ` ``), lists (`E,R,Space`), combinations (`Ctrl+F5`, ScriptHook's *Hold Key* + *Press Key*), **game actions** by name (`INPUT_JUMP`, `CUT_FREE`) or by hash (`0x760A9C6F` = Interact option 1), controller buttons (`DpadDown`, `RB`) and "not set" (`-1`, `0`, `None`).
+
+The keyboard (with navigation keys, numpad and the mouse) colours each key: free, used by the game, one mod, **a mod and the game** (amber), **two or more mods** (red). *While:* picks which game controls count (on foot, on horseback, in a wagon, in menus, or everything); the game's 670 controls with their default keys, pad buttons and situations come from femga/rdr3_discoveries. Hover a key to see who uses it; click it to list only its bindings.
+
+**Change a key:** double-click a binding. The wizard shows the line from the file, then lets you **press any key, mouse button or turn the wheel** (or click the small keyboard, or *Suggest a free key*), add Ctrl/Shift/Alt where the setting allows it, pick another **game action** for action settings, a controller button, or type any value. A live check tells you if the new key clashes with the game or another mod; a preview shows the new line. Only that value changes, in the file's own style (hex stays hex), byte for byte; a copy goes to `SageData\ini-backups` first.
+
+**Add hard-coded key…** records a key a mod uses without a setting (for example a quiver editor fixed on F9), so the clash checks know about it. The Doctor reports clashes between mods (with a change button for each) and summarises mod keys the game also uses.
+
+## Wise fix
+The **Wise fix** button lists the fixes Sage is sure about, ticked: removing entries whose folder is gone, merging crashing duplicate `gameconfig.xml` files, sorting by trusted rules (shared rules, Sage's own, the ones you ticked), and Doctor fixes that aren't a matter of taste. Riskier ones — turning mods off, giving clashing hotkeys new keys — are listed unticked. Plain "mod A overrides mod B" conflicts are left to you. A full snapshot (mods.xml and every install.xml) is made first; then the ticked fixes run and mods.xml is written. Backups → "Before Wise fix" undoes it.
 
 ## Surgical exclude
-Keep a mod but drop some of its files: use right-click in **Mod details** or a Doctor action. Sage comments the entries out of that mod's `install.xml` with a `SAGE-EXCLUDED` marker and keeps a backup. Single streamed files are moved to `SageData\excluded`. Undo with right-click on the mod → **Restore excluded files**.
+Keep a mod but drop some of its files: use right-click in **Mod details** or a Doctor action. Sage shows the exact `install.xml` lines it will comment out, each with a tick box. Sage comments the entries out of that mod's `install.xml` with a `SAGE-EXCLUDED` marker and keeps a backup. Single streamed files are moved to `SageData\excluded`. Undo with right-click on the mod → **Restore excluded files**.
 
 ## Advisor
 
@@ -237,17 +257,37 @@ The **shared rule list** lives in the GitHub repo as `rules/lml-rules.json`:
 - Settings → *Use the shared rule list* turns it off.
 
 ## Updates
-- **Mods:** with a Nexus API key (Settings), Sage checks your mods' Nexus pages for newer versions. It checks at most every 12 hours, or on demand with More → **Check for mod updates**. Mods with a newer version get an ↑ in the Notes column and a **Get update** button on their card.
-- **Sage:** a banner appears when a newer release is on GitHub.
+- **Mods:** with a Nexus API key (Settings, *Test key* shows whose it is), Sage checks your mods' Nexus pages for newer versions — at most every 12 hours, or on demand with More → **Check for updates** (asks Nexus now, never the cache). Mods with a newer version get an ↑ in the Notes column and a **Get update** button on their card.
+  Authors often forget to raise the version number. So a mod isn't flagged when it was **installed after the newest upload** on Nexus, its folder name carries the latest version or the upload's timestamp, or its version matches a current main file on Nexus. **Mine is current** (in the Doctor finding) stops Sage flagging that version of that mod.
+- **Sage:** More → **Check for updates** asks GitHub (the release, or the `VERSION` file) and Sage's Nexus page; a banner appears at start-up when there's a newer one.
 - **Game:** when RDR2.exe's version differs from your last session, the Doctor reminds you that script mods, ASI plugins and `gameconfig.xml` often need updating after a game patch.
 
 Settings → *Check for updates* turns all of this off.
 
 ## Plugins tab
-Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`) with version, size and date. LML's `vfs.asi` is locked.
+Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`) with version, size and date. LML's `vfs.asi` is locked. Search with *Find*, sort by any column, and select a plugin to see what it needs (and what's missing), which game systems it controls, its settings files, its hotkeys and its Doctor findings. *Open its INI* (or double-click), *Show in folder*, *Find on Nexus*, *Copy list*.
+- **Profiles ▾** saves which plugins are on and switches between sets.
+- **Only essentials on** turns everything off except LML and memory/limit fixes (PoolManager, PackfileLimitAdjuster, HeapAdjuster…) for crash hunting; your current set is saved as a profile first.
 - **Turn off** moves the file to `Sage_disabled_plugins\` in the game folder. **Turn on** moves it back. Nothing is ever deleted or overwritten, and a journal is kept in that folder.
 - Plugins can't be switched while the game is running.
 - In **Find the culprit**, tick *Also suspect ASI plugins* to bisect plugins along with mods.
+
+## Advice and community tips
+**Add advice…** (Advisor) writes your own advice: a tip about a mod, or "A must be below/above B", or "A and B don't work together". It shows in the Advisor like any rule, and *Share it on Sage's Nexus page* copies a ready `#SAGE-TIP# …` post and opens the page's Posts tab for you to paste.
+
+**Community tips** reads the posts on [Sage's Nexus page](https://www.nexusmods.com/reddeadredemption2/mods/12032?tab=posts) and picks up every `#SAGE-TIP# …`: the text after the tag, its links, the mods it names that you have, and whether it says one goes below/above the other. They appear in the Advisor marked `#SAGE-TIP#`: tick to keep, untick to reject. **Your advice…** lists everything with Keep / Reject / Open link / Share / Delete. Sage reads tips at start-up (Settings → Behaviour can turn that off).
+
+To write a tip on Nexus by hand, start the post with `#SAGE-TIP#`, name the mods as they're called on Nexus, and add a link if it helps, for example: `#SAGE-TIP# Weather Pack B must be below Lighting Pack A, see https://…`
+
+## Sage Watcher (debug data while you play)
+Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`SageWatcher.asi`, built from [`watcher/SageWatcher.c`](../watcher/SageWatcher.c)). It's off by default. While on, the top of the screen says "Sage 0.2 (build …) - Watcher collecting debug data" and `SageWatcher.log` next to RDR2.exe records:
+- the game build and every DLL/ASI loaded (and any loaded later)
+- every 30 s: average frame rate and worst frame, memory (the game's and Windows'), position, in-game time, weather, on foot or mounted, mission, loading or paused
+- hitches (frames over 250 ms outside loading screens) and hangs (scripts stopped for 15 s)
+- serious errors (access violations…) with the module they came from, and crashes with the module and offset that crashed
+- a clean exit, so a session that didn't end cleanly stands out
+
+The Doctor reads it: a crash inside a plugin is critical (with a button to turn it off), a plugin that keeps causing errors, sessions without a clean exit, hangs, Windows running out of memory, frequent hitches. It never changes anything in the game; turn it off when you're done.
 
 ## Share and compare setups
 - Troubleshoot → **Share my setup (file)** writes a `.sage` file: a zip with the mod list, order, enabled state, Nexus links, plugins, game/LML version and the HTML report. Your folder paths are replaced by `<game>`.
@@ -345,7 +385,17 @@ Usually it's on purpose. Many RDR2 mods put every option in one install.xml and 
 
 **Click the blue Sage box** in the toolbar to switch to the next skin. It changes in place, with no restart and no lost work, and the owl hoots. **Right-click** it to pick any skin, or to turn the hoot off.
 
-The hoot is synthesised on the spot, with no sound file: a great horned owl's deep "hoo — h'hoo-hoo — hooo — hooo", a round tone with a short woodland echo, slightly different every time. Frontier hoots into a canyon, and Underground hoots in 8-bit.
+The hoot is synthesised on the spot, with no sound file, and is a little different every time. By default it's a **random call** from all of them: real owls (great horned, barred, tawny, screech, saw-whet, long-eared) and funny ones (hiccup, yawn, kazoo, boing, doorbell, cuckoo, slide whistle, chipmunk, opera, sneeze). Settings → Look and sound (or right-click the Sage box) picks the classic great horned owl, only real owls, only funny ones, or "surprise me", and the **volume** (30 % by default). Frontier hoots into a canyon; Underground hoots in a soft 8-bit voice.
+
+When Sage starts, the owl flies a loop over the window and lands on the Sage box (Settings → Look and sound turns the flight or its hoot off; right-click the Sage box to replay it).
+
+## Colour tags
+Select mods and press **Colour** under the list (or right-click → Colour tag) to colour-code them. *Colour rules and names…* names each colour (Graphics, Weapons…) and colours mods automatically when their name, folder or author matches a rule (`*` and `?` wildcards, or `re:` for a regular expression); a tag set by hand wins. Search the list with `#name` (`#red`, `#graphics`). Colours show as a stripe, or tint the whole row (Settings).
+
+## Settings
+Three tabs. **General:** game folder, LML Mod Manager, Nexus API key (with *Test key*), web cache. **Look and sound:** skin, owl call and volume, start-up flight, row tint, compact rows, tooltips. **Behaviour:** the tab Sage opens on (or the last one used), how many Apply backups to keep, ask before Apply (lists the changes), the note in mods.xml, re-analyze after changes, remember the window, update checks, shared rules, readme scanning, community tips.
+
+Only one Sage runs at a time: starting it again brings the open window to the front.
 
 All skins use a dark title bar and dark scrollbars on Windows 10/11.
 
@@ -359,13 +409,20 @@ Nothing in Sage is specific to one mod list. Every check is computed from the in
 
 ## Command line
 `Sage.exe --analyze "X:\...\Red Dead Redemption 2" [--html report.html] [--local]` prints the diagnosis. **Report** in the UI exports a shareable HTML file.
+`Sage.exe --keys "X:\...\Red Dead Redemption 2" [out.txt]` lists every hotkey Sage finds and the clashes.
+`Sage.exe --hoot out.wav [flavor] [seed] [call]` writes an owl call.
 
 ## Files Sage creates
 In `SageData\` next to the exe: `startup.log` (timed start-up steps) and, if the window ever stopped responding, `freeze_<date>.log` (where it got stuck: attach it to a bug report); settings, backups, INI backups, profiles, web cache, `install.xml` backups, excluded files, the shared-rules copy, update results and the last game build seen.
 
+Also in `SageData\`: `keybinds-manual.json` (hard-coded keys you added), `mod-colors.json`, `plugin-profiles.json`, `advice.json` (your advice and community tips), `updates-ignore.txt` ("Mine is current").
+
 Outside it, only when you ask:
 - `lml\Sage Merged - <file>`, a normal LML mod created by **Merge**
 - `Sage_disabled_plugins\` in the game folder, holding plugins you turned off
+- `SageWatcher.asi` and `SageWatcher.log` next to RDR2.exe, while the Watcher is on
+- mod settings files (INI etc.) you change with the key or setting wizards, each backed up first
+- a comment at the top of `lml\mods.xml` on Apply (Sage version and build, date, changes, backup name; Settings can turn it off)
 
 Sage never creates anything else inside `lml\`, because LML scans that folder.
 

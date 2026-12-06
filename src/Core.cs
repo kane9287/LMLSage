@@ -79,6 +79,12 @@ namespace LmlSage
 
     public static class Util
     {
+        public static string Sha1Hex(string s)
+        {
+            using (var h = System.Security.Cryptography.SHA1.Create())
+                return string.Concat(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(s ?? "")).Select(b => b.ToString("x2")));
+        }
+
         public static string NormGame(string p)
         {
             if (p == null) return "";

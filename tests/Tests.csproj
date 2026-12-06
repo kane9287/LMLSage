@@ -29,6 +29,7 @@
     <EmbeddedResource Include="..\rules\asi-natives.json" LogicalName="asi-natives.json" />
     <EmbeddedResource Include="..\rules\game-controls.json" LogicalName="game-controls.json" />
     <EmbeddedResource Include="..\assets\sage.ico" LogicalName="sage.ico" />
+    <EmbeddedResource Include="..\watcher\prebuilt\SageWatcher.asi" LogicalName="SageWatcher.asi" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(FrameworkPathOverride)' == ''" />
   </ItemGroup>
 

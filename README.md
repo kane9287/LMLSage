@@ -46,10 +46,15 @@ More in [`docs/screenshots`](docs/screenshots).
   - **Which mod provides this file?**
 - **Crash quirks:** warns about two or more active `gameconfig.xml` files (the *FFFFFFFF* start-up crash), a gameconfig written for another game build, the same ASI plugin in two folders, paths too long for Windows, and a read-only `mods.xml`.
 - **Script conflicts:** reads ASI plugins and .NET scripts without running them. It flags scripts that fight over the same thing (weather, time, screen effects, population…), the same hotkey in two scripts, and plugins that can never load (32-bit, missing DLLs, an outdated ScriptHookRDR2). Fixes: change the hotkey or switch the feature off in the script's INI, or turn the plugin off.
-- **Merge duplicate XML files:** when several mods replace the same XML/meta file, Sage combines them entry by entry (the larger pool sizes for `gameconfig.xml`) into a small mod of its own. It shows every decision first.
+- **Keys tab:** every hotkey from every mod's settings (INI, TXT, TOML, JSON; key codes, names, mouse buttons, lists, game actions by name or hash, controller buttons) on a full keyboard and mouse, coloured by who uses each key. The game's own 670 controls come from [femga/rdr3_discoveries](https://github.com/femga/rdr3_discoveries). A wizard changes any binding: it shows the line, takes the key you press, checks it live against the game and the other mods, and rewrites only that value (with a backup).
+- **Merge wizard:** when several mods replace the same XML/meta file, every place their copies differ is listed with the line from each mod's file. Pick a strategy (load-order winner, larger or smaller numbers, your own mod priority) and change any single decision (another mod's value, a custom value, or leave an entry out). The merged mod is a full folder: `files\`, `sources\` (originals), `merge.json` (your choices, reloaded next time) and `merge_report.txt`.
+- **Wise fix:** one button lists the fixes Sage is sure about, makes a full backup, then applies the ones you leave ticked.
+- **Community tips:** reads `#SAGE-TIP#` posts on Sage's Nexus page into the Advisor; you keep or reject each. Write your own advice and share it the same way.
+- **Sage Watcher (optional):** a small ScriptHookRDR2 plugin Sage installs only when you ask. While you play it logs frame times, memory, position, hitches, hangs, serious errors with the plugin they came from, crashes and clean exits, and the Doctor turns that into findings. Source in [`watcher/`](watcher/).
 - **Sort:** one click to order your mods by the [shared rule list](rules/lml-rules.json), Sage's own rules and the authors' instructions, with a preview of every move.
-- **Updates:** newer versions of your mods (Nexus API key), of Sage, and a reminder after a game update.
-- **Plugins tab:** every ASI plugin, safely turned off/on (files are moved, never deleted). The culprit finder can include plugins.
+- **Updates:** newer versions of your mods (Nexus API key), of Sage, and a reminder after a game update. A mod installed after its newest Nexus upload counts as current even if the author forgot to raise the version number; "Mine is current" silences one for good.
+- **Plugins tab:** every ASI plugin, safely turned off/on (files are moved, never deleted), with search, sorting, a details pane (needs, missing DLLs, game systems, settings, hotkeys), plugin profiles and "only essentials on". The culprit finder can include plugins.
+- **Colour tags, comfort settings:** colour-code mods (by hand or by name rules), one Sage at a time, remembered window, start tab, owl calls and volume, a start-up owl flight, a note in `mods.xml` saying what Sage changed.
 - **Share & compare setups:** export a `.sage` file (paths hidden) or forum text, and compare with someone else's setup.
 - **Texture memory:** replacement texture size per mod, with a warning for very large packs.
 - **Load-order editing:** multi-select, keyboard moves, drag and drop, undo/redo, change markers.
@@ -122,9 +127,10 @@ dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Re
 | `src/` | All C# source (one assembly, `LmlSage` namespace) |
 | `assets/` | Icon and owl art embedded in the exe |
 | `docs/` | User guide, screenshots, banner |
-| `art/` | Owl and banner generators (Python + Pillow) and the editable SVG owl |
+| `art/` | Owl and banner generators (Python + Pillow), the editable SVG owl, and the flight/hover GIFs (`owl_flight*.gif`, `owl_hover*.gif`) |
 | `nexus/` | The Nexus page text (BBCode) and page checklist |
-| `rules/` | The shared load-order rule list and the table of contested game functions (both built into the exe) |
+| `rules/` | The shared load-order rule list, the table of contested game functions and the game's controls (`game-controls.json`, from femga/rdr3_discoveries) — all built into the exe |
+| `watcher/` | Sage Watcher, the optional debug plugin: C source, import definitions, `build.sh` (clang + lld-link) and the prebuilt `SageWatcher.asi` embedded in the exe |
 | `tools/` | `make_natives.py`, which builds `rules/asi-natives.json` from the RDR2 native database |
 | `tests/` | Test runner, synthetic fixture, and older developer harnesses in `tests/dev` |
 | `.github/workflows/` | CI build + tests, and tagged releases with checksums |

@@ -135,6 +135,7 @@ namespace LmlSage
             trouble.DropDownItems.Add("Which mod provides this file?…   Ctrl+Shift+F", null, (s, e) => ShowWhoProvides());
             trouble.DropDownItems.Add("Merge duplicate XML files…", null, (s, e) => ShowMergeCandidates());
             trouble.DropDownItems.Add("Merge all duplicate XML files (default choices)…", null, (s, e) => MergeAll());
+            trouble.DropDownItems.Add("Sage Watcher (debug data while you play)…", null, (s, e) => WatcherDialog());
             trouble.DropDownItems.Add(new ToolStripSeparator());
             trouble.DropDownItems.Add("Share my setup (file)…", null, (s, e) => ExportSetup());
             trouble.DropDownItems.Add("Copy my setup as text", null, (s, e) => CopySetupText());
@@ -352,6 +353,9 @@ namespace LmlSage
             ab("Preview reorder", "Show the load order that satisfies the ticked rules", (s, e) => PreviewReorder(false));
             ab("Apply reorder", "Reorder the list to satisfy the ticked rules (what-if until Apply; Undo works)", (s, e) => PreviewReorder(true));
             ab("Share rule…", "Propose the selected rule for the shared rule list on GitHub (opens a prefilled issue)", (s, e) => SuggestRule());
+            ab("Add advice…", "Write your own advice (a tip, or which mod goes below which) — and share it on Sage's Nexus page if you like", (s, e) => AddAdvice());
+            ab("Community tips", "Read the " + TipTag + " posts other players left on Sage's Nexus page; you decide which to keep", (s, e) => ScanCommunityTips(false));
+            ab("Your advice…", "See, keep, reject, share or delete your advice and the community tips", (s, e) => ManageAdvice());
             lblAdvisor = new Label { Dock = DockStyle.Top, Height = 24, ForeColor = Theme.Muted, BackColor = Theme.Face, Text = "Advice from mod authors (pages, readmes, file notes) and the community (Nexus comments, forum threads), merged by consensus. Tick the rules you trust." };
             var sp = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 300, BackColor = Theme.Face, SplitterWidth = 5 };
             sp.Panel1.BackColor = Theme.Face; sp.Panel2.BackColor = Theme.Face;
@@ -363,7 +367,7 @@ namespace LmlSage
                 Theme.Badge(g, r, t, t == "OK" ? Theme.Good : t == "TIP" || t == "CHECK" ? Theme.Accent : Theme.Bad, sel); return true;
             });
             lvRules.Columns.Add("Rule", 430); lvRules.Columns.Add("Now", 80); lvRules.Columns.Add("Conf.", 52); lvRules.Columns.Add("Source", 260);
-            lvRules.ItemChecked += (s, e) => { var r = e.Item.Tag as OrderRule; if (r == null || fillingRules) return; r.Decision = e.Item.Checked; memory.Decisions[r.Id] = e.Item.Checked; SaveMemory(); };
+            lvRules.ItemChecked += (s, e) => { var r = e.Item.Tag as OrderRule; if (r == null || fillingRules) return; r.Decision = e.Item.Checked; memory.Decisions[r.Id] = e.Item.Checked; SaveMemory(); TipDecided(r); };
             lvRules.SelectedIndexChanged += (s, e) => ShowRule();
             rtRule = MkRich();
             rtRule.LinkClicked += (s, e) => SettingsDialog.Open(e.LinkText);
@@ -463,6 +467,7 @@ namespace LmlSage
                     analysis = t.Result; Diag.Step("analysis done: " + analysis.Findings.Count + " findings");
                     Advisor.GameDir = store.GameDir;
                     Safe("rules", () => { rules = Advisor.Consolidate(rules.Concat(Advisor.BuiltinRules(analysis).Where(b => !rules.Any(r => r.Id == b.Id)))); ApplyDecisions(); });
+                    Safe("advice", () => { rules.RemoveAll(r => r.Source == "You" || (r.Source ?? "").StartsWith(TipTag)); rules.AddRange(TipRules()); });
                     Safe("known good", AddKnownGoodFinding);
                     Safe("game build", () => { if (gameBuild == null && analysis.VfsLog != null && !string.IsNullOrEmpty(analysis.VfsLog.GameVersion) && backups != null) { gameBuild = analysis.VfsLog.GameVersion; DateTime? seen; gameChangedFrom = Updates.TrackGameBuild(backups.Root, gameBuild, out seen); } });
                     Safe("session findings", AddSessionFindings); Safe("shared rules", () => MergeShared(false));
@@ -1416,8 +1421,9 @@ namespace LmlSage
         void LoadShared(bool online, bool tell)
         {
             if (!settings.SharedRules && !tell) return;
-            web.CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(24, settings.CacheHours)));
-            Task.Run(() => SharedRules.Load(Util.AppDataDir(), web, online))
+            // the shared list is fetched at most daily, whatever the general cache setting says (a separate fetcher: the shared one's settings stay as they are)
+            var w = new WebFetcher(web.CacheDir) { CacheTtl = TimeSpan.FromHours(Math.Max(1, Math.Min(24, settings.CacheHours))), NexusApiKey = web.NexusApiKey };
+            Task.Run(() => SharedRules.Load(Util.AppDataDir(), w, online))
                 .ContinueWith(t =>
                 {
                     if (t.Exception != null) { Log("Shared rules: " + t.Exception.GetBaseException().Message); return; }
@@ -1501,6 +1507,7 @@ namespace LmlSage
         // ---- updates
         void AutoChecks()
         {
+            if (settings.TipsScan && store != null) Safe("community tips", () => ScanCommunityTips(true));
             if (!settings.CheckUpdates) return;
             Task.Run(() => { string tag, url; bool newer = Updates.CheckSage(web, out tag, out url); return Tuple.Create(newer, tag, url); })
                 .ContinueWith(t =>

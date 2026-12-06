@@ -351,8 +351,15 @@ namespace LmlSage
             test.Click += (a, b) =>
             {
                 if (tbKey.Text.Trim().Length == 0) { MessageBox.Show(this, "Paste your key first.", "Nexus API key"); return; }
-                Cursor = Cursors.WaitCursor; string err; var who = Updates.ValidateNexusKey(new WebFetcher(Path.Combine(Path.GetTempPath(), "sage-keytest")), tbKey.Text, out err); Cursor = Cursors.Default;
-                MessageBox.Show(this, who != null ? "The key works: it belongs to " + who + "." : "Nexus refused the key: " + err, "Nexus API key", MessageBoxButtons.OK, who != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                test.Enabled = false; test.Text = "Testing…"; string key = tbKey.Text;
+                System.Threading.Tasks.Task.Run(() => { string err; var who = Updates.ValidateNexusKey(new WebFetcher(Path.Combine(Path.GetTempPath(), "sage-keytest")), key, out err); return Tuple.Create(who, err); })
+                    .ContinueWith(tk =>
+                    {
+                        test.Enabled = true; test.Text = "Test key";
+                        if (IsDisposed) return;
+                        var who = tk.Exception == null ? tk.Result.Item1 : null; var err = tk.Exception != null ? tk.Exception.GetBaseException().Message : tk.Result.Item2;
+                        MessageBox.Show(this, who != null ? "The key works: it belongs to " + who + "." : "Nexus refused the key: " + err, "Nexus API key", MessageBoxButtons.OK, who != null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
             };
             int r = 0;
             t.Controls.Add(L("Game folder"), 0, r); t.Controls.Add(tbGame, 1, r); t.Controls.Add(browse, 2, r++);

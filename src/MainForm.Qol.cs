@@ -307,5 +307,55 @@ namespace LmlSage
             Log("Marked " + folder + " as up to date (Nexus says " + version + ")");
             AddSessionFindings(); FillFindings(); FillMods();
         }
+    
+        // ------------------------------------------------------------------ Sage Watcher
+        void WatcherDialog()
+        {
+            if (store == null) { MessageBox.Show(this, "Open a game folder first.", "Sage Watcher"); return; }
+            string g = store.GameDir;
+            using (var f = new Form { Text = "Sage Watcher", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 560), Font = Theme.UiFont, MinimizeBox = false, Padding = new Padding(12) })
+            {
+                var head = new TabHeader("watcher", "Sage Watcher", "A small plugin that records what happens while you play, so Sage can tell you what went wrong. Off unless you turn it on.");
+                var rt = MkRich();
+                Action show = () =>
+                {
+                    rt.Clear();
+                    bool on = Watcher.Installed(g);
+                    AppendRt(rt, on ? "ON — SageWatcher.asi is in the game folder.\n" : "OFF\n", Theme.UiBold, on ? Theme.Good : Theme.Muted);
+                    AppendRt(rt, "\nWhen it's on, a line at the top of the screen says \"Sage " + AppInfo.Version + " (build " + AppInfo.Build + ") - Watcher collecting debug data\", and it writes SageWatcher.log next to RDR2.exe: frame rate and the worst frame every 30 s, memory, where you are and the in-game time, long hitches, hangs, serious errors with the plugin they came from, crashes (which module crashed), and whether the game closed normally. It needs ScriptHookRDR2. It never changes anything in the game; turn it off when you're done (it costs a little performance).\n", Theme.UiFont, Theme.Text);
+                    var ss = Watcher.Read(g);
+                    if (ss.Count > 0)
+                    {
+                        AppendRt(rt, "\nSessions logged: " + ss.Count + "\n", Theme.UiBold, Theme.Text);
+                        foreach (var s in ss.AsEnumerable().Reverse().Take(6))
+                            AppendRt(rt, "  " + s.Start.ToString("yyyy-MM-dd HH:mm") + "  " + (int)s.Length.TotalMinutes + " min  " + (s.Fps.Count > 0 ? s.Fps.Average().ToString("0") + " fps  " : "") + (s.Crashed ? "CRASHED: " + s.Crashes[0] : s.Exited ? "closed normally" : "no clean exit") + (s.Exceptions.Count > 0 ? "  · " + s.Exceptions.Count + " errors" : "") + (s.Hitches.Count > 0 ? "  · " + s.Hitches.Count + " hitches" : "") + "\n", Theme.Mono, s.Crashed ? Theme.Bad : Theme.Text);
+                        AppendRt(rt, "\nThe Doctor reads this log on every analysis.\n", Theme.UiFont, Theme.Muted);
+                    }
+                };
+                show();
+                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(0, 6, 0, 0) };
+                var toggle = new RetroButton { Text = Watcher.Installed(g) ? "Turn it off" : "Turn it on", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 6, 0) };
+                toggle.Click += (s, e) =>
+                {
+                    bool on = Watcher.Installed(g);
+                    var err = on ? Watcher.Remove(g) : Watcher.Install(g);
+                    if (err != null) { MessageBox.Show(f, (on ? "Couldn't turn it off: " : "Couldn't turn it on: ") + err, "Sage Watcher"); return; }
+                    settings.Watcher = !on; SaveSettingsQuiet();
+                    Log(on ? "Sage Watcher turned off (SageWatcher.asi removed)" : "Sage Watcher turned on (SageWatcher.asi added next to RDR2.exe)");
+                    toggle.Text = !on ? "Turn it off" : "Turn it on"; show();
+                    plugins = Plugins.Scan(g); FillPlugins();
+                };
+                var open = new RetroButton { Text = "Open the log", AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+                open.Click += (s, e) => { if (File.Exists(Watcher.LogPath(g))) OpenPath(Watcher.LogPath(g)); else MessageBox.Show(f, "No log yet: turn it on and play a while.", "Sage Watcher"); };
+                var clear = new RetroButton { Text = "Clear the log", AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+                clear.Click += (s, e) => { try { if (File.Exists(Watcher.LogPath(g))) File.Delete(Watcher.LogPath(g)); } catch (Exception ex) { MessageBox.Show(f, ex.Message, "Sage Watcher"); } show(); };
+                var close = new RetroButton { Text = "Close", AutoSize = true }; close.Click += (s, e) => f.Close();
+                bar.Controls.AddRange(new Control[] { toggle, open, clear, close });
+                f.Controls.Add(Theme.Sunk(rt)); f.Controls.Add(head); f.Controls.Add(bar);
+                Theme.Apply(f); f.CancelButton = close;
+                f.ShowDialog(this);
+            }
+            Analyze();
+        }
     }
 }

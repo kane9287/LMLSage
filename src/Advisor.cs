@@ -47,7 +47,9 @@ namespace LmlSage
                 case RuleKind.OverwriteOn: return name(Mod) + "  wants LML's Overwrite box ticked";
                 case RuleKind.RequiresTool: return name(Mod) + "  needs  " + Other;
                 case RuleKind.RequiresMissing: return name(Mod) + "  may need  \"" + Other + "\" (not installed)";
-                case RuleKind.Tip: return "Tip for " + name(Mod) + (Other != null && !Other.StartsWith("~") ? " + " + name(Other) : "");
+                case RuleKind.Tip:
+                    if (Mod != null && Mod.StartsWith("~")) { var ev = (Evidence ?? "").Split('\n')[0]; return "Tip: " + (ev.Length > 90 ? ev.Substring(0, 87) + "…" : ev); }
+                    return "Tip for " + name(Mod) + (Other != null && !Other.StartsWith("~") ? " + " + name(Other) : "");
             }
             return Kind.ToString();
         }
