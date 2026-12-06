@@ -25,7 +25,7 @@ namespace LmlSage
         public bool SharedRules = true;      // download the community rule list from GitHub
         public bool OwlSound = true;         // hoot when the skin is switched from the Sage box
         public int OwlVolume = 30;           // percent
-        public string HootStyle = "classic"; // Hoot.Styles
+        public string HootStyle = "everything"; // Hoot.Styles (default: any call, real or funny)
         public bool StartupFlight = true;    // the owl's loop over the window at start-up
         public bool StartupHoot = true;      // … with a hoot
         public bool RememberWindow = true;
@@ -50,9 +50,11 @@ namespace LmlSage
             if (!System.IO.File.Exists(s.File)) return s;
             string[] lines;
             try { lines = System.IO.File.ReadAllLines(s.File); } catch { return s; }   // unreadable: start with defaults, never block start-up
+            int version = 1;
             foreach (var line in lines)
             {
                 int i = line.IndexOf('='); if (i <= 0) continue;
+                if (line.StartsWith("SettingsVersion=")) { int.TryParse(line.Substring(16).Trim(), out version); continue; }
                 string k = line.Substring(0, i).Trim(), v = line.Substring(i + 1).Trim();
                 switch (k)
                 {
@@ -87,12 +89,13 @@ namespace LmlSage
                     case "Watcher": s.Watcher = v == "1"; break;
                 }
             }
+            if (version < 2 && s.HootStyle == "classic") s.HootStyle = "everything";   // the early 0.2 test builds saved the old default
             return s;
         }
         public void Save()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; Sage settings");
+            sb.AppendLine("; Sage settings"); sb.AppendLine("SettingsVersion=2");
             sb.AppendLine("GameDir=" + GameDir);
             sb.AppendLine("LmlManagerExe=" + LmlManagerExe);
             sb.AppendLine("LmlDir=" + LmlDirOverride);

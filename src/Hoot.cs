@@ -14,13 +14,13 @@ namespace LmlSage
 
         /// 0..1, applied to the samples (SoundPlayer has no volume of its own). Default 30 %.
         public static double Volume = 0.30;
-        /// "classic" (the great horned owl), "natural" (a random real owl), "funny", "surprise" (anything, now and then silly).
-        public static string Style = "classic";
+        /// "everything" (default: any call), "classic" (the great horned owl), "natural" (a random real owl), "funny", "surprise" (mostly real, now and then silly).
+        public static string Style = "everything";
 
         public static readonly string[] Natural = { "great-horned", "barred", "tawny", "screech", "saw-whet", "long-eared" };
         public static readonly string[] Funny = { "hiccup", "yawn", "kazoo", "boing", "doorbell", "cuckoo", "slide-whistle", "chipmunk", "opera", "sneeze" };
-        public static readonly string[] Styles = { "classic", "natural", "funny", "surprise", "everything" };
-        public static readonly string[] StyleNames = { "Classic great horned owl", "Random real owls", "Random funny owls", "Surprise me (mostly real, sometimes silly)", "Random — every call, real and funny alike" };
+        public static readonly string[] Styles = { "everything", "classic", "natural", "funny", "surprise" };
+        public static readonly string[] StyleNames = { "Random — every call, real and funny alike (default)", "Classic great horned owl", "Random real owls", "Random funny owls", "Surprise me (mostly real, sometimes silly)" };
 
         public static string PickCall()
         {
