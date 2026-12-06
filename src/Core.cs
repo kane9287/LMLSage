@@ -461,6 +461,31 @@ namespace LmlSage
     {
         public const string Marker = "SAGE-EXCLUDED:";
 
+        /// What Exclude would comment out: per target key, the install.xml line and its XML (for the exclude wizard).
+        public static List<Tuple<string, int, string>> PreviewExclude(ModEntry m, IEnumerable<string> targetKeys, string lmlDir)
+        {
+            var res = new List<Tuple<string, int, string>>();
+            try
+            {
+                string ix = Util.ResolveCI(m.FullPath(lmlDir), "install.xml"); if (ix == null) return res;
+                var doc = XDocument.Load(ix, LoadOptions.SetLineInfo);
+                var keys = new HashSet<string>(targetKeys);
+                foreach (var el in doc.Descendants().ToList())
+                {
+                    string n = el.Name.LocalName, k = null;
+                    if ((n == "FileReplacement" || n == "FileReplacements") && el.Element("GamePath") != null) k = "R|" + Util.NormGame(el.Element("GamePath").Value);
+                    else if (n == "DataFile") k = "D|" + (((string)el.Attribute("type")) ?? "").ToUpperInvariant() + "|" + Path.GetFileName(Util.NormRel(el.Value)).ToLowerInvariant();
+                    else if (n == "StreamingFile") k = "S|" + Path.GetFileName(Util.NormRel(el.Value)).ToLowerInvariant();
+                    if (k == null || !keys.Contains(k)) continue;
+                    var li = (System.Xml.IXmlLineInfo)el;
+                    res.Add(Tuple.Create(k, li.HasLineInfo() ? li.LineNumber : 0, Util.Clip(el.ToString(SaveOptions.DisableFormatting), 200)));
+                }
+                foreach (var k in keys.Where(k => !res.Any(r => r.Item1 == k))) res.Add(Tuple.Create(k, 0, "(streamed file in a folder: moved aside, not commented)"));
+            }
+            catch { }
+            return res;
+        }
+
         public static List<string> Exclude(ModEntry m, IEnumerable<string> targetKeys, string lmlDir, string dataDir)
         {
             var log = new List<string>();

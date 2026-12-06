@@ -558,6 +558,26 @@ namespace LmlSage
             return cand.Where(k => k != 0x7B && !binds.Any(b => b.OnKeyboard && SameKey(b.Vk, k) && b.AllMods == mods) && (mods != 0 || !GameControls.OnKey(k, scope).Any())).ToList();
         }
 
+        /// Any INI-style setting as an editable span (for the setting wizard): the value of `key` on line `line`.
+        public static ModBinding SettingAt(string file, int line, string key)
+        {
+            try
+            {
+                var lines = File.ReadAllText(file, AsiScan.DetectEncoding(file)).Replace("\r\n", "\n").Split('\n');
+                if (line < 0 || line >= lines.Length) return null;
+                string l = lines[line]; int eq = l.IndexOf('='); if (eq <= 0) return null;
+                if (!l.Substring(0, eq).Trim().Trim('"').Equals(key, StringComparison.OrdinalIgnoreCase)) return null;
+                int vs = eq + 1, ve = l.Length;
+                for (int k = vs; k < l.Length; k++)
+                    if ((l[k] == ';' || l[k] == '#') && k > vs && char.IsWhiteSpace(l[k - 1])) { ve = k; break; }
+                while (vs < ve && char.IsWhiteSpace(l[vs])) vs++;
+                while (ve > vs && char.IsWhiteSpace(l[ve - 1])) ve--;
+                if (ve - vs >= 2 && l[vs] == '"' && l[ve - 1] == '"') { vs++; ve--; }
+                return new ModBinding { File = file, Line = line, Start = vs, Length = ve - vs, Raw = l.Substring(vs, ve - vs), Name = key, Owner = Path.GetFileNameWithoutExtension(file) };
+            }
+            catch { return null; }
+        }
+
         // ------------------------------------------------------------------ rewriting a value
         /// Text to write for a new key, in the same style as the old value (hex, decimal, name, VK_ name; same case).
         /// Null when the setting can't hold that key (the wheel in a key-code setting, Ctrl+… in a single-code setting).

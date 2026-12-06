@@ -507,4 +507,54 @@ namespace LmlSage
             Theme.Apply(this); CancelButton = cancel;
         }
     }
+
+    /// Changes one setting in a mod's file, wizard-style: the line as it is, suggested values (and any value you type),
+    /// the line as it will be, a backup first.
+    public class SettingWizard : Form
+    {
+        public string Written;
+        public SettingWizard(ModBinding b, string title, string why, IList<KeyValuePair<string, string>> choices, string backupRoot)
+        {
+            Text = title; StartPosition = FormStartPosition.CenterParent; Font = Theme.UiFont; ClientSize = new Size(760, 420); MinimumSize = new Size(600, 380); MinimizeBox = false; Padding = new Padding(14);
+            string oldLine; KeyScan.Preview(b, b.Raw, out oldLine);
+            var head = new Label { Dock = DockStyle.Top, Height = 24, Font = Theme.UiBold, UseMnemonic = false, Text = b.Where + "   ·   " + b.Name + " = " + b.Raw };
+            var whyL = new Label { Dock = DockStyle.Top, Height = 44, UseMnemonic = false, ForeColor = Theme.Muted, Text = why ?? "" };
+            var l1 = new Label { Dock = DockStyle.Top, Height = 20, Text = "The line in the file:" };
+            var tbOld = new TextBox { Dock = DockStyle.Top, ReadOnly = true, Font = Theme.Mono, Text = oldLine ?? "(couldn't read the line)" };
+            var pick = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, Padding = new Padding(0, 8, 0, 4) };
+            var tbCustom = new TextBox { Width = 260, Font = Theme.Mono, Text = b.Raw };
+            var rbs = new List<RadioButton>();
+            var l2 = new Label { Dock = DockStyle.Top, Height = 20, Text = "After the change:" };
+            var tbNew = new TextBox { Dock = DockStyle.Top, ReadOnly = true, Font = Theme.Mono };
+            RadioButton rbCustom = null;
+            Func<string> value = () => { for (int i = 0; i < rbs.Count; i++) if (rbs[i].Checked) return rbs[i] == rbCustom ? tbCustom.Text : choices[i].Key; return null; };
+            Action upd = () => { string v = value(); string ol; tbNew.Text = v != null ? (KeyScan.Preview(b, v, out ol) ?? "(the file changed — rescan)") : ""; };
+            for (int i = 0; i < choices.Count; i++)
+            {
+                var rb = new RadioButton { AutoSize = true, UseMnemonic = false, Text = choices[i].Key + (string.IsNullOrEmpty(choices[i].Value) ? "" : "   — " + choices[i].Value), Checked = i == 0 };
+                rb.CheckedChanged += (s, e) => upd(); rbs.Add(rb); pick.Controls.Add(rb);
+            }
+            var crow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            rbCustom = new RadioButton { AutoSize = true, Text = "Another value:", Margin = new Padding(3, 5, 6, 0) };
+            rbCustom.CheckedChanged += (s, e) => upd(); tbCustom.TextChanged += (s, e) => { rbCustom.Checked = true; upd(); };
+            crow.Controls.Add(rbCustom); crow.Controls.Add(tbCustom); rbs.Add(rbCustom); choices = choices.Concat(new[] { new KeyValuePair<string, string>("", "") }).ToList();
+            pick.Controls.Add(crow);
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0) };
+            var cancel = new RetroButton { Text = "Cancel", AutoSize = true }; cancel.Click += (s, e) => Close();
+            var ok = new RetroButton { Text = "Change it", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 8, 0) };
+            ok.Click += (s, e) =>
+            {
+                string v = value(); if (v == null || v == b.Raw) { Close(); return; }
+                var err = KeyScan.Rewrite(b, v, backupRoot);
+                if (err != null) { MessageBox.Show(this, "Not changed: " + err + ".", Text); return; }
+                Written = v; DialogResult = DialogResult.OK; Close();
+            };
+            var note = new Label { AutoSize = false, Width = 480, Height = 30, ForeColor = Theme.Muted, Text = "A copy of the file goes to SageData\\ini-backups first. Takes effect the next time the game starts." };
+            bar.Controls.AddRange(new Control[] { cancel, ok, note });
+            foreach (var c in new Control[] { tbNew, l2, pick, tbOld, l1, whyL, head }) Controls.Add(c);
+            Controls.Add(bar);
+            Theme.Apply(this); CancelButton = cancel;
+            upd();
+        }
+    }
 }

@@ -226,6 +226,7 @@ namespace LmlSage
             Doctor.Quirks(a);
             try { Doctor.Scripts(a); } catch (Exception ex) { a.Facts.Add("Script check failed: " + ex.Message); }
             try { Doctor.Keys(a); } catch (Exception ex) { a.Facts.Add("Hotkey check failed: " + ex.Message); }
+            try { Doctor.Extra(a); } catch (Exception ex) { a.Facts.Add("Extra checks failed: " + ex.Message); }
             Doctor.LogFindings(a);
             var areaRank = new List<string> { "Graphics", "Logs", "Load order", "Conflict", "Environment", "Mod files" };
             a.Findings = a.Findings.OrderByDescending(f => f.Sev).ThenBy(f => areaRank.IndexOf(f.Area) < 0 ? 99 : areaRank.IndexOf(f.Area)).ToList();

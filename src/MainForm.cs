@@ -71,7 +71,7 @@ namespace LmlSage
             Diag.Watch(this);
             analyzeTimer.Tick += (s, e) => { analyzeTimer.Stop(); Analyze(); };
             watchTimer.Tick += (s, e) => { watchTimer.Stop(); ExternalChange(); };
-            procTimer.Tick += (s, e) => UpdateLmlState();
+            procTimer.Tick += (s, e) => { UpdateLmlState(); Safe("game session", LauncherTickOnce); };
             procTimer.Start();
             Shown += (s, e) =>
             {
@@ -119,6 +119,7 @@ namespace LmlSage
             btSave = Btn("Apply", "Write Sage's fixes to lml\\mods.xml (Ctrl+S). Backed up and verified first.", (s, e) => ApplyClicked());
             var btAnalyze = Btn("Analyze", "Run the doctor again", (s, e) => Analyze());
             var btRefresh = Btn("Refresh", "Re-read mods.xml and every mod folder from disk, then analyze again (F5)", (s, e) => ReloadPrompt());
+            var btWise = Btn("Wise fix", "One click: the fixes Sage is sure about, after a full backup (you see the list first)", (s, e) => WiseFix());
             var btSort = Btn("Sort", "Sort the load order with the shared rules, Sage's own rules and authors' instructions (preview first)", (s, e) => SortLoadOrder());
             var btLml = Btn("LML Manager", "Open Lenny's Mod Manager to install, update and reorder mods. Sage refreshes when it saves.", (s, e) => OpenLmlManager());
             var btBackups = Btn("Backups", "Restore, compare or make backups", (s, e) => ShowBackups());
@@ -133,6 +134,7 @@ namespace LmlSage
             trouble.DropDownItems.Add(new ToolStripSeparator());
             trouble.DropDownItems.Add("Which mod provides this file?…   Ctrl+Shift+F", null, (s, e) => ShowWhoProvides());
             trouble.DropDownItems.Add("Merge duplicate XML files…", null, (s, e) => ShowMergeCandidates());
+            trouble.DropDownItems.Add("Merge all duplicate XML files (default choices)…", null, (s, e) => MergeAll());
             trouble.DropDownItems.Add(new ToolStripSeparator());
             trouble.DropDownItems.Add("Share my setup (file)…", null, (s, e) => ExportSetup());
             trouble.DropDownItems.Add("Copy my setup as text", null, (s, e) => CopySetupText());
@@ -154,7 +156,7 @@ namespace LmlSage
             more.DropDownItems.Add("Settings…", null, (s, e) => OpenSettings());
             more.DropDownItems.Add("About Sage…", null, (s, e) => ShowAbout());
             foreach (ToolStripItem i in more.DropDownItems) i.ForeColor = Theme.Text;
-            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more });
+            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btWise, btSort, btSave, btBackups, trouble, more });
             ThemeMenu(trouble); ThemeMenu(more);
             foreach (ToolStripItem it in tools.Items) it.ForeColor = Theme.Text;
             UpdateLogo();
@@ -917,8 +919,8 @@ namespace LmlSage
                     if (m != null && a.Other != null)
                     {
                         var keys = a.Other.Split('\n').Where(k => k.Length > 0).ToList();
-                        if (MessageBox.Show(this, "Comment out these entries in " + m.DisplayName + "'s install.xml?\n\n" + string.Join("\n", keys.Select(Analyzer.Display)) + "\n\nThe mod keeps working for everything else. Reversible (right-click the mod → Restore excluded files).", "Exclude files", MessageBoxButtons.OKCancel) == DialogResult.OK)
-                            DoExclude(m, keys);
+                        var chosen = ExcludeWizard(m, keys);
+                        if (chosen != null && chosen.Count > 0) DoExclude(m, chosen);
                         return;
                     }
                     break;
@@ -943,6 +945,26 @@ namespace LmlSage
                     }
             }
             FillMods(); Analyze();
+        }
+
+        /// Shows the exact install.xml lines that would be commented out, each with a tick box. Null = cancelled.
+        List<string> ExcludeWizard(ModEntry m, List<string> keys)
+        {
+            var prev = ModEditor.PreviewExclude(m, keys, store.LmlDir);
+            using (var f = new Form { Text = "Exclude files — " + m.DisplayName, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(900, 440), Font = Theme.UiFont, MinimizeBox = false, Padding = new Padding(12) })
+            {
+                var l = new Label { Dock = DockStyle.Top, Height = 48, UseMnemonic = false, Text = "These lines of " + m.DisplayName + "'s install.xml will be turned into comments, so LML skips them. The rest of the mod keeps working. A copy of install.xml is kept; right-click the mod → Restore excluded files to undo." };
+                var cl = new CheckedListBox { Dock = DockStyle.Fill, CheckOnClick = true, Font = Theme.Mono, HorizontalScrollbar = true };
+                foreach (var p in prev) cl.Items.Add(Analyzer.Display(p.Item1) + (p.Item2 > 0 ? "   — install.xml line " + p.Item2 + ":  " : "   — ") + p.Item3, true);
+                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0) };
+                var cancel = new RetroButton { Text = "Cancel", AutoSize = true }; cancel.Click += (s, e) => f.Close();
+                var ok = new RetroButton { Text = "Exclude the ticked lines", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 8, 0) }; ok.Click += (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); };
+                bar.Controls.Add(cancel); bar.Controls.Add(ok);
+                f.Controls.Add(Theme.Sunk(cl)); f.Controls.Add(l); f.Controls.Add(bar);
+                Theme.Apply(f); f.CancelButton = cancel;
+                if (f.ShowDialog(this) != DialogResult.OK) return null;
+                return prev.Where((p, i) => cl.GetItemChecked(i)).Select(p => p.Item1).ToList();
+            }
         }
 
         // ================================================================== conflicts & graphics
@@ -1268,67 +1290,94 @@ namespace LmlSage
         DropButton cbCat; bool suppressCat;
 
         // ---- merge duplicate XML files
+        /// The copies of one file to merge: one per enabled mod, highest priority first; Sage's own merged mods aren't sources.
+        List<MergeSource> MergeSources(Target t)
+        {
+            return t.Providers.Where(p => p.Mod.Enabled && p.Source != null && File.Exists(p.Source) && !p.Mod.Folder.StartsWith("Sage Merged", StringComparison.OrdinalIgnoreCase)).GroupBy(p => p.Mod)
+                    .Select(g => g.Last()).OrderByDescending(p => store.Mods.IndexOf(p.Mod))
+                    .Select(p => new MergeSource { Mod = p.Mod, File = p.Source }).ToList();
+        }
+
         void MergeXml(string targetKey)
         {
             if (analysis == null || store == null) return;
             var t = analysis.Targets.FirstOrDefault(x => x.Key == targetKey);
             if (t == null) { MessageBox.Show(this, "That file isn't in the current analysis any more. Analyze again.", "Merge"); return; }
-            // one copy per enabled mod, highest priority (lowest in the list) first
-            var src = t.Providers.Where(p => p.Mod.Enabled && p.Source != null && File.Exists(p.Source)).GroupBy(p => p.Mod)
-                       .Select(g => g.Last()).OrderByDescending(p => store.Mods.IndexOf(p.Mod))
-                       .Select(p => new MergeSource { Mod = p.Mod, File = p.Source }).ToList();
+            var src = MergeSources(t);
             if (src.Count < 2) { MessageBox.Show(this, "Fewer than two enabled mods provide this file, so there's nothing to merge.", "Merge"); return; }
             var notXml = src.Where(x => !XmlMerge.IsTextXml(x.File)).ToList();
             if (notXml.Count > 0) { MessageBox.Show(this, "These copies aren't text XML (binary RSC files can't be merged):\n" + string.Join("\n", notXml.Select(x => x.Mod.DisplayName)), "Merge"); return; }
-            string gamePath = Analyzer.Display(t.Key), file = Path.GetFileName(gamePath);
-            bool max = XmlMerge.PrefersMax(gamePath);
-            var res = XmlMerge.Merge(src, max);
-            if (res.Error != null) { MessageBox.Show(this, "Can't merge: " + res.Error, "Merge"); return; }
-            var create = new KeyValuePair<string, Action>("Create the merged mod", () =>
+            string gamePath = Analyzer.Display(t.Key);
+            var plan = XmlMerge.LoadPlan(store.LmlDir, gamePath) ?? XmlMerge.DefaultPlan(gamePath, src);
+            plan.GamePath = gamePath; plan.Sources = src.Select(x => x.Name).ToList();
+            using (var w = new MergeWizard(gamePath, src, plan))
             {
-                if (dirty && MessageBox.Show(this, "Apply your unapplied changes first? The merged mod is added to the list as a new entry.", "Merge", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
-                if (dirty && !SaveOrder()) return;
-                bool gc = Path.GetFileName(gamePath).Equals("gameconfig.xml", StringComparison.OrdinalIgnoreCase);
-                var turnOff = MessageBox.Show(this, "Also turn off " + file + " in the original mods (" + string.Join(", ", src.Select(x => x.Mod.DisplayName)) + ")?\n\n" +
-                    (gc ? "Strongly recommended: two or more active gameconfig.xml files crash the game." : "Recommended: then only the merged copy is active, whatever the order.") +
-                    "\nThe entries are commented out in their install.xml (backups kept; right-click a mod → Restore excluded files).", "Merge", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
-                if (turnOff == DialogResult.Cancel) return;
-                if (backups != null) try { backups.Snapshot("pre-exclude", "Before merging " + file); } catch (Exception ex) { MessageBox.Show(this, "Snapshot failed, nothing was changed:\n" + ex.Message, "Merge"); return; }
-                string folder;
-                try { folder = XmlMerge.WriteMod(store.LmlDir, gamePath, res.Doc, src.Select(x => x.Mod.DisplayName)); }
-                catch (Exception ex) { MessageBox.Show(this, "Couldn't write the merged mod: " + ex.Message, "Merge"); return; }
-                Log("Merged " + file + " from " + src.Count + " mods into lml\\" + folder);
-                if (turnOff == DialogResult.Yes)
-                    foreach (var x in src)
+                if (w.ShowDialog(this) != DialogResult.OK) return;
+                CreateMerged(null, new List<XmlMerge.MergedFile> { new XmlMerge.MergedFile { GamePath = gamePath, Doc = w.Result.Doc, Sources = src, Plan = w.Plan, Result = w.Result } }, new[] { t });
+            }
+        }
+
+        /// Merges every duplicate XML file the Doctor found, each with its default (or last saved) plan, into one mod.
+        void MergeAll()
+        {
+            if (analysis == null || store == null) return;
+            var keys = analysis.Findings.SelectMany(f => f.Actions).Where(x => x.Kind == "mergeXml").Select(x => x.Other).Distinct().ToList();
+            var files = new List<XmlMerge.MergedFile>(); var targets = new List<Target>(); var skipped = new List<string>();
+            foreach (var k in keys)
+            {
+                var t = analysis.Targets.FirstOrDefault(x => x.Key == k); if (t == null) continue;
+                var src = MergeSources(t); string gp = Analyzer.Display(k);
+                if (src.Count < 2 || src.Any(x => !XmlMerge.IsTextXml(x.File))) { skipped.Add(gp); continue; }
+                var plan = XmlMerge.LoadPlan(store.LmlDir, gp) ?? XmlMerge.DefaultPlan(gp, src); plan.GamePath = gp; plan.Sources = src.Select(x => x.Name).ToList();
+                var r = XmlMerge.Merge(src, plan);
+                if (r.Error != null) { skipped.Add(gp + " (" + r.Error + ")"); continue; }
+                files.Add(new XmlMerge.MergedFile { GamePath = gp, Doc = r.Doc, Sources = src, Plan = plan, Result = r }); targets.Add(t);
+            }
+            if (files.Count == 0) { MessageBox.Show(this, "Nothing to merge." + (skipped.Count > 0 ? "\n\nSkipped:\n" + string.Join("\n", skipped) : ""), "Merge all"); return; }
+            if (MessageBox.Show(this, "Merge these " + files.Count + " files into one mod (\"Sage Merged - XML\"), each with its default choices (gameconfig: larger numbers; others: the load-order winner; earlier picks you made are reused)?\n\n" +
+                string.Join("\n", files.Select(f => "  " + f.GamePath + "  (" + f.Sources.Count + " mods, " + f.Result.Choices.Count + " decisions)")) +
+                (skipped.Count > 0 ? "\n\nSkipped:\n  " + string.Join("\n  ", skipped) : "") + "\n\nTo review a file's decisions one by one, use its Merge… button in the Doctor instead.", "Merge all", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            CreateMerged("Sage Merged - XML", files, targets);
+        }
+
+        /// Writes the merged mod, optionally turns the originals' copies off, adds it at the bottom of the list.
+        void CreateMerged(string folderName, List<XmlMerge.MergedFile> files, IList<Target> targets)
+        {
+            if (dirty && MessageBox.Show(this, "Apply your unapplied changes first? The merged mod is added to the list as a new entry.", "Merge", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (dirty && !SaveOrder()) return;
+            var mods = files.SelectMany(f => f.Sources).Select(x => x.Mod).Distinct().ToList();
+            bool gc = files.Any(f => Path.GetFileName(f.GamePath).Equals("gameconfig.xml", StringComparison.OrdinalIgnoreCase));
+            string names = string.Join(", ", files.Select(f => Path.GetFileName(f.GamePath)));
+            var turnOff = MessageBox.Show(this, "Also turn off " + names + " in the original mods (" + string.Join(", ", mods.Select(m => m.DisplayName).Take(8)) + (mods.Count > 8 ? "…" : "") + ")?\n\n" +
+                (gc ? "Strongly recommended: two or more active gameconfig.xml files crash the game." : "Recommended: then only the merged copy is active, whatever the order.") +
+                "\nThe entries are commented out in their install.xml (backups kept; right-click a mod → Restore excluded files).", "Merge", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (turnOff == DialogResult.Cancel) return;
+            if (backups != null) try { backups.Snapshot("pre-exclude", "Before merging " + names); } catch (Exception ex) { MessageBox.Show(this, "Snapshot failed, nothing was changed:\n" + ex.Message, "Merge"); return; }
+            string folder;
+            try { folder = XmlMerge.WriteMod(store.LmlDir, folderName, files); }
+            catch (Exception ex) { MessageBox.Show(this, "Couldn't write the merged mod: " + ex.Message, "Merge"); return; }
+            Log("Merged " + names + " into lml\\" + folder + " (files\\, sources\\, merge.json, merge_report.txt)");
+            if (turnOff == DialogResult.Yes)
+                foreach (var f in files)
+                {
+                    var t = targets.FirstOrDefault(x => Analyzer.Display(x.Key) == f.GamePath); if (t == null) continue;
+                    foreach (var x in f.Sources)
                         try { foreach (var l in ModEditor.Exclude(x.Mod, new[] { t.Key }, store.LmlDir, dataDir)) Log("  " + x.Mod.DisplayName + ": " + l); }
                         catch (Exception ex) { Log("  exclude failed for " + x.Mod.DisplayName + ": " + ex.Message); }
-                foreach (Form f in Application.OpenForms.Cast<Form>().Where(x => x.Text.StartsWith("Merge ")).ToList()) f.Close();
-                LoadGame();   // picks the new folder up at the bottom of the list
-                var nm = store.Mods.FirstOrDefault(x => x.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
-                if (nm != null)
-                {
-                    store.Mods.Remove(nm); store.Mods.Add(nm); nm.Enabled = true;
-                    MarkDirty("Added the merged " + file + " at the bottom");
-                    FillMods(); Reselect(new[] { nm });
-                    MessageBox.Show(this, "Created \"" + folder + "\" at the bottom of the list. Press Apply to write it to mods.xml.", "Merge");
                 }
-            });
-            TextReport("Merge " + file, rt =>
+            // an older Sage merge of the same file would compete with the new one
+            var olderMerges = store.Mods.Where(m => m.Enabled && m.Folder.StartsWith("Sage Merged", StringComparison.OrdinalIgnoreCase) && !m.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase)
+                && analysis.Targets.Any(t => targets.Contains(t) && t.Providers.Any(p => p.Mod == m))).Select(m => m.Folder).ToList();
+            LoadGame();
+            var nm = store.Mods.FirstOrDefault(x => x.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
+            foreach (var om in store.Mods.Where(m => olderMerges.Contains(m.Folder))) { om.Enabled = false; MarkDirty("Turned off the older merge \"" + om.Folder + "\" (same file)"); }
+            if (nm != null)
             {
-                AppendRt(rt, src.Count + " copies of " + gamePath + "\n", Theme.Title, Theme.Accent);
-                AppendRt(rt, "Starting from \"" + src[0].Mod.DisplayName + "\" (the copy the game uses now), adding what the others have:\n", Theme.UiFont, Theme.Text);
-                AppendRt(rt, "  " + res.Added + " entr" + (res.Added == 1 ? "y" : "ies") + " added that only another mod has\n", Theme.UiFont, Theme.Text);
-                if (max) AppendRt(rt, "  " + res.Raised + " value(s) raised to the larger number (gameconfig: bigger pools avoid crashes)\n", Theme.UiFont, Theme.Text);
-                AppendRt(rt, "  " + res.Kept + (max ? " value(s) where the copy in use already had the larger number\n\n" : " value(s) where the mods disagree and the load-order winner's value was kept\n\n"), Theme.UiFont, Theme.Text);
-                if (res.Decisions.Count == 0) AppendRt(rt, "The copies are equivalent — merging adds nothing.\n", Theme.UiFont, Theme.Muted);
-                foreach (var d in res.Decisions.Take(120))
-                {
-                    AppendRt(rt, "• " + d.Where + "\n", Theme.UiFont, Theme.Text);
-                    AppendRt(rt, "     " + (d.Chosen == "(added)" ? "added from \"" + d.From + "\"" : "= " + d.Chosen + "  from \"" + d.From + "\"" + (d.Over.Length > 0 ? "   (other: " + d.Over + ")" : "")) + " — " + d.Why + "\n", Theme.UiFont, d.Why.StartsWith("load-order") ? Theme.Sev[2] : Theme.Muted);
-                }
-                if (res.Decisions.Count > 120) AppendRt(rt, "… and " + (res.Decisions.Count - 120) + " more\n", Theme.UiFont, Theme.Muted);
-                AppendRt(rt, "\nThe merged file becomes a small mod of its own (lml\\Sage Merged - " + Path.GetFileNameWithoutExtension(file) + ") at the bottom of the list. Nothing in the original mods changes unless you choose to turn their copy off. Test in game; if something's wrong, delete that folder and restore the excluded entries.", Theme.UiFont, Theme.Muted);
-            }, src.Select(x => x.Mod.Folder), res.Decisions.Count > 0 ? new[] { create } : new KeyValuePair<string, Action>[0]);
+                store.Mods.Remove(nm); store.Mods.Add(nm); nm.Enabled = true;
+                MarkDirty("Added the merged " + names + " at the bottom");
+                FillMods(); Reselect(new[] { nm });
+                MessageBox.Show(this, "Created \"" + folder + "\" at the bottom of the list. Press Apply to write it to mods.xml.\n\nInside it: files\\ (the merged files where the game loads them), sources\\ (each mod's original), merge.json (your choices — merging again reopens them) and merge_report.txt (every decision with the line from each mod).", "Merge");
+            }
         }
 
         void ShowMergeCandidates()
@@ -1624,11 +1673,16 @@ namespace LmlSage
         {
             var p = spec.Split('\t'); if (p.Length < 4) return;
             int line; int.TryParse(p[1], out line);
-            if (MessageBox.Show(this, "Set " + p[2] + "=" + p[3] + " in\n" + p[0] + "?\n\nOnly that value changes; a copy of the file is kept in " + Path.Combine(dataDir, "ini-backups") + ". It takes effect the next time the game starts.",
-                "Change a script setting", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-            var err = AsiScan.SetIniValue(p[0], line, p[2], p[3], dataDir);
-            if (err != null) { MessageBox.Show(this, "Not changed: " + err + ".", "Change a script setting"); return; }
-            Log("Set " + p[2] + "=" + p[3] + " in " + p[0]);
+            var b = KeyScan.SettingAt(p[0], line, p[2]);
+            if (b == null) { MessageBox.Show(this, "That setting has changed since the check — analyze again.", "Change a script setting"); return; }
+            if (GameRunningWarn("changing a mod's settings")) return;
+            var choices = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>(p[3], "what the Doctor suggests (switches this feature off)") };
+            if (b.Raw != p[3]) choices.Add(new KeyValuePair<string, string>(b.Raw, "keep it as it is"));
+            using (var w = new SettingWizard(b, "Change a script setting", "Two scripts control the same thing. Switching it off in one of them leaves the other in charge. Pick a value, or type your own.", choices, dataDir))
+            {
+                if (w.ShowDialog(this) != DialogResult.OK) return;
+                Log("Set " + p[2] + "=" + w.Written + " in " + p[0] + " (was " + b.Raw + "; backup in SageData\\ini-backups)");
+            }
             Analyze();
         }
 
@@ -1649,6 +1703,7 @@ namespace LmlSage
             ab("Turn on", "Put the selected plugins back", (s, e) => SetPlugins(true));
             ab("Rescan", "Look for plugins again", (s, e) => { plugins = Plugins.Scan(store != null ? store.GameDir : null); FillPlugins(); });
             ab("Open game folder", "", (s, e) => OpenPath(store != null ? store.GameDir : null));
+            BuildPluginsExtras(bar, ab);
             var info = new Label { Dock = DockStyle.Top, Height = 40, ForeColor = Theme.Muted, BackColor = Theme.Face, UseMnemonic = false,
                 Text = "ASI plugins are loaded by an ASI loader (dinput8.dll / version.dll), not by LML. Turning one off moves it into " + Plugins.HoldDir + " in the game folder, keeping its sub-folder, so turning it on puts it back exactly. Close the game first." };
             lvPlugins = new ListView { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, MultiSelect = true, FullRowSelect = true };
@@ -1667,7 +1722,15 @@ namespace LmlSage
                 if (err != null) e.NewValue = e.CurrentValue;
                 BeginInvoke(new Action(FillPlugins));
             };
-            tpPlugins.Controls.Add(Theme.Sunk(lvPlugins)); tpPlugins.Controls.Add(info); tpPlugins.Controls.Add(bar);
+            lvPlugins.SelectedIndexChanged += (s, e) => ShowPluginDetails();
+            lvPlugins.ColumnClick += (s, e) => { if (plugSortCol == e.Column) plugSortDesc = !plugSortDesc; else { plugSortCol = e.Column; plugSortDesc = false; } FillPlugins(); };
+            lvPlugins.DoubleClick += (s, e) => { var p = SelectedPlugin(); if (p == null) return; var ini = PluginInis(p).FirstOrDefault(); if (ini != null) OpenPath(ini); };
+            rtPlug = MkRich();
+            var psplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, BackColor = Theme.Face };
+            psplit.Panel1.Controls.Add(Theme.Sunk(lvPlugins)); psplit.Panel2.Controls.Add(Theme.Sunk(rtPlug));
+            psplit.HandleCreated += (s, e) => { try { psplit.SplitterDistance = (int)(psplit.Width * 0.64); } catch { } };
+            tpPlugins.Controls.Add(psplit); tpPlugins.Controls.Add(info); tpPlugins.Controls.Add(bar);
+            ShowPluginDetails();
             AddHeader(tpPlugins, "plugins", "Plugins", "ASI plugins next to the game: turn them off and on safely.");
         }
 
@@ -1697,7 +1760,9 @@ namespace LmlSage
         {
             if (lvPlugins == null) return;
             fillingPlugins = true;
+            var keepSel = SelectedPlugin();
             lvPlugins.BeginUpdate(); lvPlugins.Items.Clear();
+            var items = new List<ListViewItem>();
             foreach (var p in plugins)
             {
                 string where = Path.GetDirectoryName(p.RelPath); if (string.IsNullOrEmpty(where)) where = "game folder";
@@ -1714,13 +1779,19 @@ namespace LmlSage
                     {
                         var miss = AsiScan.MissingDlls(sf, store.GameDir); if (miss.Count > 0) notes.Add("⚠ needs " + string.Join(", ", miss));
                         if (sf.Natives.Count > 0) notes.Add((sf.Heavy ? "menu/trainer: " : "controls ") + string.Join(", ", AsiScan.Categories.Where(c => sf.Natives.ContainsKey(c.Key)).Select(c => c.Label.ToLowerInvariant())));
-                        var keys = AsiScan.Bindings(sf); if (keys.Count > 0) notes.Add("keys " + string.Join(", ", keys.Select(k => k.Display).Distinct().Take(4)));
+                        string own = Path.GetFileNameWithoutExtension(p.Name);
+                        var keys = (analysis.Keys ?? new List<ModBinding>()).Where(k => k.OnKeyboard && k.Owner.Equals(own, StringComparison.OrdinalIgnoreCase)).ToList();
+                        if (keys.Count > 0) notes.Add("keys " + string.Join(", ", keys.Select(k => k.Display).Distinct().Take(4)) + (keys.Select(k => k.Display).Distinct().Count() > 4 ? "…" : ""));
                     }
                 }
                 if (p.Description.Length > 0 && !p.Core) notes.Add(p.Description);
-                var it = new ListViewItem(new[] { p.Name, where, p.Version, Util.HumanSize(p.Size), string.Join(" · ", notes) }) { Tag = p, Checked = p.Enabled, BackColor = Theme.Panel, ForeColor = p.Enabled ? Theme.Text : Theme.Muted };
-                lvPlugins.Items.Add(it);
+                string nt = string.Join(" · ", notes);
+                if (!PluginMatches(p, nt)) continue;
+                var it = new ListViewItem(new[] { p.Name, where, p.Version, Util.HumanSize(p.Size), nt }) { Tag = p, Checked = p.Enabled, BackColor = Theme.Panel, ForeColor = p.Enabled ? Theme.Text : Theme.Muted };
+                if (keepSel != null && p.RelPath == keepSel.RelPath) it.Selected = true;
+                items.Add(it);
             }
+            lvPlugins.Items.AddRange(SortPluginItems(items).ToArray());
             lvPlugins.EndUpdate();
             fillingPlugins = false;
             int off = plugins.Count(p => !p.Enabled);

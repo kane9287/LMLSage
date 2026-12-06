@@ -590,6 +590,52 @@ namespace LmlSage
             }
         }
 
+        static readonly string[] KnownLogs = { "asiloader.log", "scriptHookRDR2.log", "vfs.log", "modmanager.log", "poolmanager_crash.log", "shaderreplace.log" };
+
+        /// More checks: other plugins' logs with errors, the same mod installed in two folders, Sage's merged mods not at the bottom.
+        public static void Extra(Analysis a)
+        {
+            string g = a.Store.GameDir;
+            if (string.IsNullOrEmpty(g) || !Directory.Exists(g)) return;
+            // 1. logs written by plugins (Alt-Tab fix, heap/packfile adjusters, shader replacers…): recent errors
+            foreach (var log in SafeFiles(g, "*.log"))
+            {
+                string n = Path.GetFileName(log);
+                if (KnownLogs.Any(k => k.Equals(n, StringComparison.OrdinalIgnoreCase))) continue;
+                DateTime when; try { when = File.GetLastWriteTime(log); } catch { continue; }
+                if (DateTime.Now - when > TimeSpan.FromDays(21)) continue;
+                var bad = LogReader.SafeLines(log).Where(l => Regex.IsMatch(l, @"\b(error|exception|fatal|failed|failure|crash(ed)?|access violation|not found|unsupported)\b", RegexOptions.IgnoreCase) && !Regex.IsMatch(l, @"\b(0 errors?|no errors?|without errors?)\b", RegexOptions.IgnoreCase)).Take(200).ToList();
+                if (bad.Count == 0) continue;
+                Add(a, bad.Any(l => Regex.IsMatch(l, "fatal|crash|access violation", RegexOptions.IgnoreCase)) ? Severity.Medium : Severity.Low, "Logs",
+                    n + " reports " + bad.Count + " problem line(s)",
+                    n + " (written " + when.ToString("yyyy-MM-dd HH:mm") + " by a plugin) says:\n  " + string.Join("\n  ", bad.Take(6).Select(l => Util.Clip(l.Trim(), 180))) + (bad.Count > 6 ? "\n  …" : ""),
+                    "Open the log next to RDR2.exe for the whole story. A plugin that logs errors at start-up is the first suspect when the game misbehaves.");
+            }
+            // 2. the same mod in two folders (same name and version, both on)
+            foreach (var grp in a.Store.Mods.Where(m => m.Enabled && m.Info != null && m.Info.Name.Length > 3).GroupBy(m => m.Info.Name.Trim().ToLowerInvariant() + "|" + (m.Info.Version ?? "").Trim()).Where(x => x.Count() > 1))
+            {
+                var list = grp.ToList();
+                var fd = Add(a, Severity.Medium, "Mod files", "\"" + list[0].Info.Name + "\" is in the list " + list.Count + " times",
+                    "The same mod (name and version) is installed in " + list.Count + " folders, all switched on:\n  " + string.Join("\n  ", list.Select(m => m.Folder)) + "\n\nEvery file it changes is loaded twice; the lower copy wins. Usually a re-install into a new folder.",
+                    "Keep one copy: turn the other off (or remove its folder in LML's Mod Manager).", list.Select(m => m.Folder).ToArray());
+                foreach (var m in list.Take(list.Count - 1)) fd.Actions.Add(new FixAction { Kind = "disable", Mod = m.Folder, Label = "Turn off the copy in \"" + m.Folder + "\"" });
+            }
+            // 3. Sage's merged mods must stay below the mods they merged
+            var last = a.Store.Mods.Where(m => m.Enabled).ToList();
+            foreach (var mm in last.Where(m => m.Folder.StartsWith("Sage Merged", StringComparison.OrdinalIgnoreCase)))
+            {
+                int at = last.IndexOf(mm);
+                var below = last.Skip(at + 1).Where(m => !m.Folder.StartsWith("Sage Merged", StringComparison.OrdinalIgnoreCase)).ToList();
+                var mergedTargets = a.Targets.Where(t => t.Providers.Any(p => p.Mod == mm)).ToList();
+                var beat = below.Where(m => mergedTargets.Any(t => t.Providers.Any(p => p.Mod == m))).ToList();
+                if (beat.Count == 0) continue;
+                var fd = Add(a, Severity.High, "Mod files", "Sage's merged mod \"" + mm.Folder + "\" isn't below the mods it merged",
+                    string.Join(", ", beat.Select(m => m.DisplayName)) + " sit lower in the list and replace the merged file again, so the merge has no effect.",
+                    "Move the merged mod to the bottom.", mm.Folder);
+                fd.Actions.Add(new FixAction { Kind = "moveBottom", Mod = mm.Folder, Label = "Move \"" + mm.Folder + "\" to the bottom" });
+            }
+        }
+
         /// Identifies a binding across a rescan: file, line, column and the value Sage read there.
         public static string KeyRef(ModBinding b) { return b.File + "\t" + b.Line + "\t" + b.Start + "\t" + b.Raw; }
 

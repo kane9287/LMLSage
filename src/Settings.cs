@@ -42,6 +42,7 @@ namespace LmlSage
         public bool ColorRowsTint = true;    // colour-coded mods tint the whole row (else a stripe only)
         public bool TipsScan = true;         // Advisor: read #SAGE-TIP# posts from the Sage Nexus page
         public bool Watcher;                 // Sage Watcher ASI (debug data collector) — off by default
+        public bool LauncherLowPriority;     // while RDR2 runs, the Rockstar launcher's processes get below-normal priority
         public string File;
 
         public static Settings Load(string dataDir)
@@ -87,6 +88,7 @@ namespace LmlSage
                     case "ColorRowsTint": s.ColorRowsTint = v != "0"; break;
                     case "TipsScan": s.TipsScan = v != "0"; break;
                     case "Watcher": s.Watcher = v == "1"; break;
+                    case "LauncherLowPriority": s.LauncherLowPriority = v == "1"; break;
                 }
             }
             if (version < 3 && s.HootStyle == "everything") s.HootStyle = "classic";   // a 0.2 test build made "every call" the default for a while
@@ -113,7 +115,7 @@ namespace LmlSage
             sb.AppendLine("ConfirmApply=" + (ConfirmApply ? 1 : 0)); sb.AppendLine("SignModsXml=" + (SignModsXml ? 1 : 0)); sb.AppendLine("KeepBackups=" + KeepBackups);
             sb.AppendLine("CompactRows=" + (CompactRows ? 1 : 0)); sb.AppendLine("ShowTooltips=" + (ShowTooltips ? 1 : 0));
             sb.AppendLine("DoctorFilter=" + DoctorFilter); sb.AppendLine("KeyScope=" + KeyScope); sb.AppendLine("ColorRowsTint=" + (ColorRowsTint ? 1 : 0));
-            sb.AppendLine("TipsScan=" + (TipsScan ? 1 : 0)); sb.AppendLine("Watcher=" + (Watcher ? 1 : 0));
+            sb.AppendLine("TipsScan=" + (TipsScan ? 1 : 0)); sb.AppendLine("Watcher=" + (Watcher ? 1 : 0)); sb.AppendLine("LauncherLowPriority=" + (LauncherLowPriority ? 1 : 0));
             System.IO.File.WriteAllText(File, sb.ToString());
         }
         // API key is encrypted for the current Windows user (DPAPI); falls back to plain base64 elsewhere.
@@ -312,7 +314,7 @@ namespace LmlSage
             cbSound = C("Owl sounds (switching skins from the Sage box)"), cbFlight = C("The owl flies a loop over the window when Sage starts"), cbStartHoot = C("…and hoots when Sage starts"),
             cbWindow = C("Remember the window's size and position"), cbConfirm = C("Ask before Apply writes mods.xml (lists the changes)"),
             cbSign = C("Leave a note at the top of mods.xml saying Sage wrote it (version, date, changes, backup name)"), cbCompact = C("Compact list rows (more mods on screen; applies after a restart)"),
-            cbTips = C("Show tooltips"), cbTint = C("Colour-coded mods tint the whole row (otherwise just a stripe)"), cbSageTips = C("Advisor: read #SAGE-TIP# posts from Sage's Nexus page");
+            cbTips = C("Show tooltips"), cbLauncher = C("While RDR2 runs, give the Rockstar Games Launcher less CPU (below-normal priority; restored when the game closes)"), cbTint = C("Colour-coded mods tint the whole row (otherwise just a stripe)"), cbSageTips = C("Advisor: read #SAGE-TIP# posts from Sage's Nexus page");
         public Settings S;
 
         static CheckBox C(string t) { return new CheckBox { Text = t, AutoSize = true, Margin = new Padding(0, 4, 0, 4) }; }
@@ -386,7 +388,8 @@ namespace LmlSage
             var kr = Row("Keep Apply backups", nuKeep); kr.Controls.Add(new Label { Text = "(0 = keep all)", AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(6, 6, 0, 0) }); bh.Controls.Add(kr);
             cbAuto.Checked = s.AutoAnalyze; cbReadme.Checked = s.ScanReadmes; cbUpdates.Checked = s.CheckUpdates; cbShared.Checked = s.SharedRules;
             cbWindow.Checked = s.RememberWindow; cbConfirm.Checked = s.ConfirmApply; cbSign.Checked = s.SignModsXml; cbSageTips.Checked = s.TipsScan;
-            foreach (var c in new[] { cbConfirm, cbSign, cbAuto, cbWindow, cbUpdates, cbShared, cbReadme, cbSageTips }) bh.Controls.Add(c);
+            cbLauncher.Checked = s.LauncherLowPriority;
+            foreach (var c in new[] { cbConfirm, cbSign, cbAuto, cbWindow, cbUpdates, cbShared, cbReadme, cbSageTips, cbLauncher }) bh.Controls.Add(c);
             tpBeh.Controls.Add(bh);
 
             var ok = new RetroButton { Text = "Save", DialogResult = DialogResult.OK, Width = 90, Primary = true }; var cancel = new RetroButton { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
@@ -405,7 +408,7 @@ namespace LmlSage
                 S.AutoAnalyze = cbAuto.Checked; S.ScanReadmes = cbReadme.Checked; S.CheckUpdates = cbUpdates.Checked; S.SharedRules = cbShared.Checked;
                 S.HootStyle = Hoot.Styles[Math.Max(0, cbHoot.SelectedIndex)]; S.OwlVolume = tbVol.Value; S.OwlSound = cbSound.Checked; S.StartupFlight = cbFlight.Checked; S.StartupHoot = cbStartHoot.Checked;
                 S.CompactRows = cbCompact.Checked; S.ShowTooltips = cbTips.Checked; S.ColorRowsTint = cbTint.Checked;
-                S.StartTab = (string)cbStart.SelectedItem ?? "Doctor"; S.KeepBackups = (int)nuKeep.Value; S.RememberWindow = cbWindow.Checked; S.ConfirmApply = cbConfirm.Checked; S.SignModsXml = cbSign.Checked; S.TipsScan = cbSageTips.Checked;
+                S.StartTab = (string)cbStart.SelectedItem ?? "Doctor"; S.KeepBackups = (int)nuKeep.Value; S.RememberWindow = cbWindow.Checked; S.ConfirmApply = cbConfirm.Checked; S.SignModsXml = cbSign.Checked; S.TipsScan = cbSageTips.Checked; S.LauncherLowPriority = cbLauncher.Checked;
             };
         }
 

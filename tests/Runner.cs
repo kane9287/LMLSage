@@ -157,6 +157,27 @@ namespace LmlSage.Tests
             Check("weapons.meta: items from both", names.Contains("WEAPON_BOW") && names.Contains("WEAPON_RIFLE_SPRINGFIELD") && names.Count == 3, string.Join(",", names));
             var dmg = r2.Doc.Descendants("Item").First(i => (string)i.Element("Name") == "WEAPON_REVOLVER_CATTLEMAN").Element("Damage").Attribute("value").Value;
             Check("weapons.meta: load-order winner's value kept", dmg == "45", dmg);
+            var gsrc = new List<MergeSource> { new MergeSource { Mod = bc, File = Path.Combine(st.LmlDir, "BigContent", "gameconfig.xml") }, new MergeSource { Mod = pb, File = Path.Combine(st.LmlDir, "PerfBooster", "gameconfig.xml") } };
+            var plan = XmlMerge.DefaultPlan("update:/common/data/gameconfig.xml", gsrc);
+            plan.Strategy = MergeStrategy.Smaller;
+            var rs = XmlMerge.Merge(gsrc, plan);
+            Func<MergeResult, string, string> poolOf = (rr, n) => rr.Doc.Descendants("Item").Where(i => (string)i.Element("PoolName") == n).Select(i => (string)i.Element("PoolSize").Attribute("value")).FirstOrDefault();
+            Check("merge: smaller-number strategy", poolOf(rs, "AnimatedBuilding") != "50" && rs.Choices.Count > 0, poolOf(rs, "AnimatedBuilding"));
+            var bld = rs.Choices.First(c => !c.IsAddition && c.Where.Contains("Building") && !c.Where.Contains("Animated"));
+            var add = rs.Choices.FirstOrDefault(c => c.IsAddition);
+            plan.Overrides.Add(new MergeOverride { Id = bld.Id, Custom = "7777" });
+            if (add != null) plan.Overrides.Add(new MergeOverride { Id = add.Id, Exclude = true });
+            var ro = XmlMerge.Merge(gsrc, plan);
+            Check("merge: a custom value for one decision", poolOf(ro, "Building") == "7777" && ro.Choices.First(c => c.Id == bld.Id).Overridden, poolOf(ro, "Building"));
+            Check("merge: an added entry left out", add != null && ro.Excluded == 1 && ro.Choices.First(c => c.Id == add.Id).Pick == -1);
+            Check("merge: each option shows its mod's line", bld.Options.All(o => o.LineNo > 0 && o.Line.Contains("value=")), string.Join(" | ", bld.Options.Select(o => o.LineNo + ":" + o.Line)));
+            string mfold = XmlMerge.WriteMod(st.LmlDir, null, new List<XmlMerge.MergedFile> { new XmlMerge.MergedFile { GamePath = "update:/common/data/gameconfig.xml", Doc = ro.Doc, Sources = gsrc, Plan = plan, Result = ro } });
+            string md = Path.Combine(st.LmlDir, mfold);
+            var lp = XmlMerge.LoadPlan(st.LmlDir, "update:/common/data/gameconfig.xml");
+            Check("merged folder: files\\, sources\\, merge.json, report, readme", File.Exists(Path.Combine(md, "files", "update", "common", "data", "gameconfig.xml")) && Directory.GetFiles(Path.Combine(md, "sources"), "*.xml", SearchOption.AllDirectories).Length == 2 &&
+                File.ReadAllText(Path.Combine(md, "merge_report.txt")).Contains("7777") && File.Exists(Path.Combine(md, "readme_sage.txt")));
+            Check("merge.json reloads your picks", lp != null && lp.Strategy == MergeStrategy.Smaller && lp.Overrides.Any(o => o.Custom == "7777"));
+            Directory.Delete(md, true);
             string folder = XmlMerge.WriteMod(st.LmlDir, "update:/common/data/gameconfig.xml", r.Doc, new[] { "a", "b" });
             var st2 = new LmlStore(game); st2.Load();
             Check("merged mod is picked up as a new mod at the bottom", st2.Mods.Last().Folder == folder && st2.Mods.Last().Info != null && st2.Mods.Last().Info.Entries.Count == 1);
