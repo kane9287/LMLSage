@@ -292,6 +292,7 @@ namespace LmlSage
 
         public static void Apply(Control root)
         {
+            if (root is Form && !(root is MainForm)) Dialogs.EscapeCloses((Form)root);
             foreach (Control c in root.Controls) Apply(c);
             if (root is TextBoxBase) { root.BackColor = Panel2; root.ForeColor = Text; ((TextBoxBase)root).BorderStyle = BorderStyle.FixedSingle; DarkScroll(root); }
             else if (root is ListView || root is ListBox) { root.BackColor = Panel; root.ForeColor = Text; DarkScroll(root); }
@@ -823,13 +824,34 @@ namespace LmlSage
         }
         public string Sub { get { return sub; } set { if (sub == value) return; sub = value; Invalidate(); } }
         public string Title { get { return title; } set { title = value; Invalidate(); } }
+        /// When set, a "? Help" link sits at the top right of the header (F1 does the same).
+        public Action Help;
+        Rectangle helpRect; bool helpHot;
+        const string HelpText = "?  Help  (F1)";
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            bool hot = Help != null && helpRect.Contains(e.Location);
+            if (hot != helpHot) { helpHot = hot; Cursor = hot ? Cursors.Hand : Cursors.Default; Invalidate(helpRect); }
+            base.OnMouseMove(e);
+        }
+        protected override void OnMouseLeave(EventArgs e) { if (helpHot) { helpHot = false; Cursor = Cursors.Default; Invalidate(); } base.OnMouseLeave(e); }
+        protected override void OnMouseClick(MouseEventArgs e) { if (Help != null && helpRect.Contains(e.Location)) Help(); base.OnMouseClick(e); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.SmoothingMode = SmoothingMode.AntiAlias;
             int s = Height - 10;
             if (art != null) g.DrawImage(art, new Rectangle(0, 2, s, s));
             int x = art != null ? s + 12 : 0;
-            TextRenderer.DrawText(g, Theme.Caps(title), Theme.Title, new Rectangle(x, 4, Width - x, 24), Theme.Text, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            int right = Width;
+            if (Help != null)
+            {
+                var sz = TextRenderer.MeasureText(HelpText, Theme.UiFont);
+                helpRect = new Rectangle(Width - sz.Width - 14, 6, sz.Width + 12, sz.Height + 6);
+                using (var p = new Pen(helpHot ? Theme.Accent : Theme.Line)) g.DrawRectangle(p, helpRect.X, helpRect.Y, helpRect.Width - 1, helpRect.Height - 1);
+                TextRenderer.DrawText(g, HelpText, Theme.UiFont, helpRect, helpHot ? Theme.Accent : Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                right = helpRect.X - 8;
+            }
+            TextRenderer.DrawText(g, Theme.Caps(title), Theme.Title, new Rectangle(x, 4, right - x, 24), Theme.Text, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, sub ?? "", Theme.UiFont, new Rectangle(x, 28, Width - x, 20), Theme.Muted, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             using (var p = new Pen(Theme.Line)) g.DrawLine(p, x, Height - 3, Width, Height - 3);
         }

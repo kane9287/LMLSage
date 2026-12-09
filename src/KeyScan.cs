@@ -312,8 +312,29 @@ namespace LmlSage
             string section = ""; var inSection = new List<ModBinding>(); int sectionMods = 0; string modsFrom = null;
             var notKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var ctx = new KeyCtx { Codec = DetectCodec(text) };
+            // a run of settings with F-key codes (112 = F1 … 135 = F24) under names that don't say "key":
+            // EnhancedBrawling's "Player = 112, Player_Winter1 = 113, Bruiser = 114…" picks brawling styles with F1, F2, F3…
+            var fRun = new List<Tuple<int, string, int, string>>();   // line, name, value start, value
+            Action flushF = () =>
+            {
+                if (fRun.Count >= 3 && fRun.Select(x => x.Item4).Distinct().Count() == fRun.Count)
+                {
+                    var fctx = new KeyCtx { Codec = ctx.Codec, KeyComment = true };
+                    foreach (var x in fRun)
+                    {
+                        var b = Classify(x.Item2, x.Item4, false, fctx);
+                        if (b == null) continue;
+                        b.Line = x.Item1; b.Start = x.Item3; b.Length = x.Item4.Length; b.Raw = x.Item4; b.Section = section;
+                        b.Owner = owner; b.File = file; b.OwnerOff = ownerOff; b.ListIndex = -1;
+                        b.Note = "a key code: one of " + fRun.Count + " settings in a row set to F-key numbers (112 = F1, 113 = F2…)";
+                        inSection.Add(b); notKeys.Remove(x.Item2);
+                    }
+                }
+                fRun.Clear();
+            };
             Action close = () =>
             {
+                flushF();
                 foreach (var b in inSection) if ((b.Kind == BindKind.Keyboard || b.Kind == BindKind.Mouse) && sectionMods != 0) { b.SectionMods = sectionMods & ~b.Mods; b.Note = Join(b.Note, "held together with " + ModsText(sectionMods) + " (" + modsFrom + ")"); }
                 res.AddRange(inSection); inSection.Clear(); sectionMods = 0; modsFrom = null;
             };
@@ -334,7 +355,7 @@ namespace LmlSage
                 }
                 string t = l.Trim();
                 if (t.StartsWith("[")) { close(); int cb = t.IndexOf(']'); section = (cb > 0 ? t.Substring(1, cb - 1) : t.Substring(1)).Trim(); ctx.KeyComment = false; continue; }
-                if (t.Length == 0) { ctx.KeyComment = false; continue; }
+                if (t.Length == 0) { flushF(); ctx.KeyComment = false; continue; }
                 if (t[0] == ';' || t[0] == '#' || t.StartsWith("//")) { if (KeyTalk.IsMatch(t)) ctx.KeyComment = true; continue; }
                 int eq = l.IndexOf('='); if (eq <= 0) continue;
                 string name = l.Substring(0, eq).Trim().Trim('"');
@@ -378,6 +399,10 @@ namespace LmlSage
                 }
                 if (idx < 0) inSection.RemoveAll(b => b.Line == i);   // a list where one item isn't a key: probably not a key list
                 else if (parts.Count == 1 && val.Length > 0 && !inSection.Any(b => b.Line == i)) notKeys.Add(name);
+                int fv;
+                if (ctx.Codec != KeyCodec.DirectInput && parts.Count == 1 && !inSection.Any(b => b.Line == i) && int.TryParse(val, out fv) && fv >= 112 && fv <= 135 && !toks.Any(x => NumberWords.Contains(x)))
+                    fRun.Add(Tuple.Create(i, name, vs, val));
+                else if (fRun.Count > 0) flushF();
             }
             close();
             res.RemoveAll(b => b.Kind == BindKind.Unset && notKeys.Contains(b.Name));

@@ -1,0 +1,28 @@
+name: Ask for help or report a problem
+description: Something in Sage doesn't work, a check is wrong, or you're stuck.
+title: "Problem: "
+labels: ["help"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for writing. Sage's **Help → Ask for help** fills in your versions for you.
+        Attach your Doctor report if you can (**More → Export report** in Sage): it has no folder names or personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Filled in by Sage (Sage, LML, Windows, number of mods).
+      placeholder: Sage 0.3 (build …) · LML … · Windows …
+  - type: textarea
+    id: report
+    attributes:
+      label: Doctor report or screenshots
+      description: Drag the exported report or screenshots here.

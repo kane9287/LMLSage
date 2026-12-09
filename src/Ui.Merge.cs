@@ -78,7 +78,7 @@ namespace LmlSage
             var center = new Panel { Dock = DockStyle.Fill };
             center.Controls.Add(split); center.Controls.Add(lblSum);
             Controls.Add(center); Controls.Add(left); Controls.Add(top); Controls.Add(bar);
-            Theme.Apply(this);
+            Dialogs.Dress(this, "merge", "Merge", "One file from several mods' copies: pick a winner for every value they disagree on."); Theme.Apply(this);
             Shown += (s, e) => { try { split.SplitterDistance = (int)(split.Height * 0.58); } catch { } };
             Recompute();
         }

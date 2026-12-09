@@ -160,7 +160,8 @@ namespace LmlSage
             more.DropDownItems.Add("Settings…", null, (s, e) => OpenSettings());
             more.DropDownItems.Add("About Sage…", null, (s, e) => ShowAbout());
             foreach (ToolStripItem i in more.DropDownItems) i.ForeColor = Theme.Text;
-            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more, new ToolStripSeparator(), btWise, btCulprit, btWatcher });
+            var help = BuildHelpMenu();
+            tools.Items.AddRange(new ToolStripItem[] { logo, btLml, btRefresh, btAnalyze, btSort, btSave, btBackups, trouble, more, help, new ToolStripSeparator(), btWise, btCulprit, btWatcher });
             ThemeMenu(trouble); ThemeMenu(more);
             foreach (ToolStripItem it in tools.Items) it.ForeColor = Theme.Text;
             UpdateLogo();
@@ -179,7 +180,7 @@ namespace LmlSage
             var left = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = Theme.Face };
             var top = new Panel { Dock = DockStyle.Top, Height = 26, BackColor = Theme.Face };
             tbSearch = new TextBox { Dock = DockStyle.Fill, BackColor = Theme.Panel2, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 10f) };
-            SetCue(tbSearch, "Filter mods…  (Ctrl+F)");
+            SetCue(tbSearch, "Filter mods…  (Ctrl+F)  ·  Ctrl+K finds anything");
             tbSearch.TextChanged += (s, e) => { FillMods(); UpdateUndoButtons(); };
             tbSearch.KeyDown += (s, e) =>
             {
@@ -504,7 +505,7 @@ namespace LmlSage
                     });
                     Diag.Step("results shown");
                     if (reanalyzeQueued) { reanalyzeQueued = false; Analyze(); }
-                    else if (!autoChecksDone) { autoChecksDone = true; Safe("update checks", AutoChecks); }
+                    else if (!autoChecksDone) { autoChecksDone = true; Safe("update checks", AutoChecks); Safe("first steps", MaybeShowFirstSteps); }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
@@ -657,7 +658,7 @@ namespace LmlSage
                 var lb = new ListBox { Dock = DockStyle.Fill, BackColor = Theme.Panel, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, IntegralHeight = false };
                 lb.Items.AddRange(store.Mods.Where(x => x != m).Cast<object>().ToArray());
                 lb.DoubleClick += (s, e) => f.DialogResult = DialogResult.OK;
-                f.Controls.Add(lb); Theme.Apply(f);
+                Dialogs.Dress(f, "advisor", below ? "Move below…" : "Move above…", "Pick the mod it should go " + (below ? "below" : "above") + ". Double-click to choose."); f.Controls.Add(lb); Theme.Apply(f);
                 if (f.ShowDialog(this) != DialogResult.OK || lb.SelectedItem == null) return;
                 var t = (ModEntry)lb.SelectedItem;
                 store.Mods.Remove(m); store.Mods.Insert(store.Mods.IndexOf(t) + (below ? 1 : 0), m);
@@ -989,7 +990,7 @@ namespace LmlSage
                 var ok = new RetroButton { Text = "Exclude the ticked lines", AutoSize = true, Primary = true, Margin = new Padding(0, 0, 8, 0) }; ok.Click += (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); };
                 bar.Controls.Add(cancel); bar.Controls.Add(ok);
                 f.Controls.Add(Theme.Sunk(cl)); f.Controls.Add(l); f.Controls.Add(bar);
-                Theme.Apply(f); f.CancelButton = cancel;
+                Dialogs.Dress(f, "details", "Exclude files", m.DisplayName + ": skip the ticked files and keep the rest of the mod."); Theme.Apply(f); f.CancelButton = cancel;
                 if (f.ShowDialog(this) != DialogResult.OK) return null;
                 return prev.Where((p, i) => cl.GetItemChecked(i)).Select(p => p.Item1).ToList();
             }
@@ -1251,6 +1252,7 @@ namespace LmlSage
         void AddHeader(TabPage tp, string theme, string title, string sub)
         {
             var h = new TabHeader(theme, title, sub); headers[tp] = h;
+            var page = tp; h.Help = () => ShowTabHelp(page);
             tp.Controls.Add(h);   // added last = docked outermost (top)
         }
 
@@ -2211,7 +2213,7 @@ namespace LmlSage
                 var lb = new ListBox { Dock = DockStyle.Fill, BackColor = Theme.Panel, ForeColor = Theme.Text, BorderStyle = BorderStyle.None };
                 foreach (var r in res) lb.Items.Add(r[1] + " — " + r[2] + " (v" + r[3] + ", #" + r[0] + ")");
                 lb.DoubleClick += (s, e) => f.DialogResult = DialogResult.OK;
-                f.Controls.Add(lb); Theme.Apply(f);
+                Dialogs.Dress(f, "advisor", "Pick the Nexus page", "Which of these is " + m.DisplayName + "? Double-click to choose."); f.Controls.Add(lb); Theme.Apply(f);
                 if (f.ShowDialog(this) != DialogResult.OK || lb.SelectedIndex < 0) return;
                 string url = "https://www.nexusmods.com/" + WebFetcher.NexusGame + "/mods/" + res[lb.SelectedIndex][0];
                 List<string> l; if (!memory.Urls.TryGetValue(m.Folder, out l)) memory.Urls[m.Folder] = l = new List<string>();
@@ -2257,6 +2259,7 @@ namespace LmlSage
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == (Keys.Control | Keys.Shift | Keys.F)) { ShowWhoProvides(); return true; }
+            if (HelpKeys(keyData)) return true;
             // list moves are handled here so they work the same on every ListView implementation
             if (lvMods != null && lvMods.Focused && store != null)
             {

@@ -27,6 +27,7 @@ namespace LmlSage
         public int OwlVolume = 10;           // percent
         public string HootStyle = "everything"; // Hoot.Styles (default: a random call, real or funny)
         public bool StartupFlight = true;    // the owl's loop over the window at start-up
+        public bool ShowFirstSteps = true;   // the First steps window at start-up (on the first run, then when ticked)
         public bool StartupHoot = true;      // … with a hoot
         public bool RememberWindow = true;
         public string WindowBounds = "";     // x,y,w,h,maximized
@@ -73,6 +74,7 @@ namespace LmlSage
                     case "OwlVolume": int.TryParse(v, out s.OwlVolume); s.OwlVolume = Math.Max(0, Math.Min(100, s.OwlVolume)); break;
                     case "HootStyle": if (Array.IndexOf(Hoot.Styles, v) >= 0) s.HootStyle = v; break;
                     case "StartupFlight": s.StartupFlight = v != "0"; break;
+                    case "ShowFirstSteps": s.ShowFirstSteps = v != "0"; break;
                     case "StartupHoot": s.StartupHoot = v != "0"; break;
                     case "RememberWindow": s.RememberWindow = v != "0"; break;
                     case "WindowBounds": s.WindowBounds = v; break;
@@ -112,7 +114,7 @@ namespace LmlSage
             sb.AppendLine("CheckUpdates=" + (CheckUpdates ? 1 : 0));
             sb.AppendLine("SharedRules=" + (SharedRules ? 1 : 0));
             sb.AppendLine("OwlVolume=" + OwlVolume); sb.AppendLine("HootStyle=" + HootStyle);
-            sb.AppendLine("StartupFlight=" + (StartupFlight ? 1 : 0)); sb.AppendLine("StartupHoot=" + (StartupHoot ? 1 : 0));
+            sb.AppendLine("StartupFlight=" + (StartupFlight ? 1 : 0)); sb.AppendLine("ShowFirstSteps=" + (ShowFirstSteps ? 1 : 0)); sb.AppendLine("StartupHoot=" + (StartupHoot ? 1 : 0));
             sb.AppendLine("RememberWindow=" + (RememberWindow ? 1 : 0)); sb.AppendLine("WindowBounds=" + WindowBounds);
             sb.AppendLine("StartTab=" + StartTab); sb.AppendLine("LastTab=" + LastTab);
             sb.AppendLine("ConfirmApply=" + (ConfirmApply ? 1 : 0)); sb.AppendLine("SignModsXml=" + (SignModsXml ? 1 : 0)); sb.AppendLine("KeepBackups=" + KeepBackups);
@@ -445,7 +447,7 @@ namespace LmlSage
                 var ok = new RetroButton { Text = "OK", DialogResult = DialogResult.OK, Width = 90, Primary = true }; var cancel = new RetroButton { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
                 var bp = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(10, 6, 10, 6) }; bp.Controls.Add(cancel); bp.Controls.Add(ok);
                 f.Controls.Add(host); f.Controls.Add(l); f.Controls.Add(bp); if (!multiline) f.AcceptButton = ok; f.CancelButton = cancel;
-                Theme.Apply(f);
+                Dialogs.Dress(f, "tips", title, ""); Theme.Apply(f);
                 return f.ShowDialog(owner) == DialogResult.OK ? tb.Text : null;
             }
         }

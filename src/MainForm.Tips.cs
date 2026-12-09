@@ -188,7 +188,7 @@ namespace LmlSage
                 vs.Click += (s, e) => { try { Clipboard.SetText("view-source:" + posts); } catch { } vs.Text = "Copied: paste it in the address bar"; };
                 bar.Controls.Add(cancel); bar.Controls.Add(ok); bar.Controls.Add(open); bar.Controls.Add(vs);
                 f.Controls.Add(tb); f.Controls.Add(l); f.Controls.Add(bar);
-                Theme.Apply(f); f.CancelButton = cancel;
+                Dialogs.Dress(f, "tips", "Read the posts", "Through your browser, when Nexus won't let Sage read them itself."); Theme.Apply(f); f.CancelButton = cancel;
                 if (f.ShowDialog(this) != DialogResult.OK || tb.Text.Trim().Length == 0) return;
                 bool html;
                 var read = PostsFromPaste(tb.Text, out html);
@@ -266,7 +266,7 @@ namespace LmlSage
                     f.DialogResult = DialogResult.OK; f.Close();
                 };
                 f.Controls.AddRange(new Control[] { lk, kind, la, ca, lb, cb, lt, tt, ll, tl, lsh, share, lnote, ok, cancel });
-                Theme.Apply(f); f.CancelButton = cancel;
+                Dialogs.Dress(f, "tips", "Add advice", "A tip, a load-order rule or an incompatibility. Keep it for yourself or share it."); Theme.Apply(f); f.CancelButton = cancel;
                 if (f.ShowDialog(this) != DialogResult.OK) return;
                 var A = ca.SelectedIndex > 0 ? store.Mods[ca.SelectedIndex - 1] : null; var B = cb.SelectedIndex > 0 ? store.Mods[cb.SelectedIndex - 1] : null;
                 var tip = new SageTip { Mine = true, Author = "you", Kind = new[] { "tip", "below", "above", "incompatible" }[kind.SelectedIndex], Mod = A != null ? A.Folder : null, Other = B != null ? B.Folder : null };
@@ -350,7 +350,7 @@ namespace LmlSage
                 btn("Share on Nexus", x => ShareTip(x));
                 btn("Delete", x => Tips.Remove(x));
                 f.Controls.Add(Theme.Sunk(lv)); f.Controls.Add(bar);
-                Theme.Apply(f);
+                Dialogs.Dress(f, "tips", "Your advice and community tips", "Keep the tips you trust, reject the rest, and share your own."); Theme.Apply(f);
                 f.ShowDialog(this);
                 RebuildRules();
             }

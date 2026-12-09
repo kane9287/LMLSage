@@ -5,6 +5,8 @@ Everything since 0.1 in one release (the 0.2 builds were never published on Nexu
 - **Key codes in any notation:** Windows VK, JavaScript keyCodes (EnhancedBrawling), DirectInput scan codes, .NET `Keys.` names and numbers a comment calls key codes; changes are written back in the same notation.
 - **Wise fix, Find the culprit and Watcher** are featured toolbar buttons; the mod list's *OW* column is now **Overwrite**; no API-key prompts when a key is set.
 - **Community tips from GitHub issues and through your browser** (pasted posts, page source or a saved page) when Nexus won't let programs read its posts; tips must point at a mod; share a tip as a filled-in GitHub issue.
+- **Find anything (Ctrl+K)**, **F1** help on every tab, a **Help** menu with First steps, keyboard shortcuts and a filled-in *Ask for help* issue; every window and message now in Sage's own style, and Esc closes them.
+- **EnhancedBrawling's F1–F3 / F7–F10 style keys** now show on the Keys tab (runs of F-key numbers are read as hotkeys).
 - **Catch the owl:** click her as she flies in (from a random side) and she rests in the window's corner in her idle loop; click again to send her to the Sage box. She idles on the About page otherwise.
 - **Keys tab:** every mod hotkey on a keyboard and mouse, clashes with the game's own controls and between mods, and a wizard that changes any key (shows the line, takes the key you press, checks it live, backup first).
 - **Merge wizard:** each difference between the copies with the line from each mod's file; pick values, type your own, leave entries out; strategies; a complete merged-mod folder with your choices saved for next time. **Merge all** for every duplicate file at once.

@@ -363,7 +363,7 @@ namespace LmlSage
             // Dock order: last added = outermost (top)
             foreach (var c in new Control[] { tbNew, l2, lblCheck, custom, pPad, pAction, pKey, modes, tbOld, l1, sub, head }) Controls.Add(c);
             Controls.Add(bar);
-            Theme.Apply(this);
+            Dialogs.Dress(this, "keys", "Change a key", "Pick the new key; Sage writes only that value, in the file's own notation, after a backup."); Theme.Apply(this);
             mini.BackColor = Theme.Face;
             AcceptButton = null; CancelButton = cancel;
 
@@ -504,7 +504,7 @@ namespace LmlSage
                 DialogResult = DialogResult.OK; Close();
             };
             Controls.AddRange(new Control[] { l, lo, co, lk, cap, ln, tn, ok, cancel });
-            Theme.Apply(this); CancelButton = cancel;
+            Dialogs.Dress(this, "keys", "Add a hard-coded key", "A fixed key a mod uses without a setting, so the Keys tab can show its clashes."); Theme.Apply(this); CancelButton = cancel;
         }
     }
 
@@ -553,7 +553,7 @@ namespace LmlSage
             bar.Controls.AddRange(new Control[] { cancel, ok, note });
             foreach (var c in new Control[] { tbNew, l2, pick, tbOld, l1, whyL, head }) Controls.Add(c);
             Controls.Add(bar);
-            Theme.Apply(this); CancelButton = cancel;
+            Dialogs.Dress(this, "keys", "Change a setting", "Sage changes this one line of the file, with a backup first."); Theme.Apply(this); CancelButton = cancel;
             upd();
         }
     }

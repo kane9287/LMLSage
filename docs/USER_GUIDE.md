@@ -84,6 +84,15 @@ You can select several mods (Ctrl/Shift+click, Ctrl+A). They move as one block a
 - Analysis runs on a frozen copy of the list, so you can keep moving mods while it works.
 - Status bar: shows whether LML's Mod Manager is open.
 
+## Getting around
+
+- **Find anything — Ctrl+K** (or Help → Find anything): type a few letters of any button, menu entry, tab, mod or help topic and press Enter. "merge" finds both merge tools, "brawl" jumps to Enhanced Brawling in the list, "skin" lists every skin.
+- **F1, or "? Help" at the top right of a tab**: what that tab shows and what to do there, with a link to the right part of this guide.
+- **Help → First steps**: a short checklist (point Sage at the game, read the Doctor, Wise fix, keep a backup, Apply) with a button for each step; the ticks follow your setup. It opens once on the first run; tick *Show this when Sage starts* to keep it.
+- **Help → Keyboard shortcuts (Ctrl+/)**: every shortcut in one list.
+- **Help → Ask for help or report a problem**: opens a GitHub issue form with your Sage, LML and Windows versions already filled in (no folder names), and offers to save your Doctor report to attach.
+- Every Sage window wears the same header (its owl, a title and one line about it), every message comes in the current skin with *Copy text*, links in messages are clickable, and **Esc** closes any window.
+
 ## Doctor
 - Rebuilds LML's virtual file system:
   - `FileReplacement`, plus `FileReplacements` folders expanded per file.
@@ -183,6 +192,7 @@ The keyboard (with navigation keys, numpad and the mouse) colours each key: free
 - the JavaScript keyCode table some mods use (EnhancedBrawling.ini: `KickToChest = 38` is the Up arrow, `Kick1NoRagdoll = 71` is G). It's the same as the Windows codes except `59` (;), `61` (=) and `173` (-)
 - DirectInput scan codes, as numbers (`59` is F1) or `DIK_` names (`DIK_F2`)
 - .NET `Keys.` names (`Keys.F7`, `D1`, `NumPad0`, `OemMinus`)
+- a run of three or more settings set to F-key numbers (112 = F1 … 123 = F12), even with plain names: EnhancedBrawling's style switcher (`Player = 112`, `Player_Winter1 = 113`, `Bruiser = 114`, `Micah_Finale = 118`…) is F1, F2, F3, F7, F8, F9 and F10
 - plain numbers in a block whose comment says they're key codes ("key codes", "keycode table", "use 38 for Up"…), up to the next blank line or section. Settings with numbers in their name (seconds, distance, FOV, chance…) are never taken for keys.
 
 A key you change is written back in the same notation: a scan code stays a scan code, `DIK_F3` stays a `DIK_` name, `Keys.F8` keeps its prefix.

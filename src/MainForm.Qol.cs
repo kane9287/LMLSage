@@ -254,7 +254,7 @@ namespace LmlSage
                 bar.Controls.AddRange(new Control[] { tbPat, cbCol, add, del, up, ok });
                 var note = new Label { Dock = DockStyle.Bottom, Height = 22, ForeColor = Theme.Muted, Text = "Rules are tried top to bottom; the first match colours the mod." };
                 f.Controls.Add(Theme.Sunk(lv)); f.Controls.Add(names); f.Controls.Add(intro); f.Controls.Add(note); f.Controls.Add(bar);
-                Theme.Apply(f);
+                Dialogs.Dress(f, "details", "Mod colours", "Name your colours and let rules paint the mod list for you."); Theme.Apply(f);
                 if (f.ShowDialog(this) != DialogResult.OK) { modColors = null; return; }
                 for (int i = 0; i < ModPalette.Length; i++) d.Labels[i] = tbs[i].Text.Trim().Length > 0 ? tbs[i].Text.Trim() : null;
                 SaveModColors(); FillMods();
