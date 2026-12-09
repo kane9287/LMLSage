@@ -70,7 +70,7 @@ void *memcpy(void *d, const void *s, u64 n) { unsigned char *p = d; const unsign
 #define SAGE_VERSION "0.31"
 #endif
 #ifndef SAGE_BUILD
-#define SAGE_BUILD "2026.12.06"
+#define SAGE_BUILD "2026.12.08"
 #endif
 
 static void *self;

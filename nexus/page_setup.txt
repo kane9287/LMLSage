@@ -40,12 +40,17 @@ Permissions (match the MIT License in the repo: anything goes as long as the cop
 Main file
   Name .......... Sage 0.31
   Version ....... 0.31
-  Category ...... Main file  (move 0.1 to "Old files")
+  Category ...... Main file  (move 0.3 to "Old files")
   Description ... Single exe. Extract anywhere and run. Requires Lenny's Mod Loader.
                   Source code on GitHub; SHA-256 in SHA256SUMS.txt on the GitHub release.
 
 Changelog (Nexus "Logs" tab)
-  0.31 Everything since 0.1 (the 0.2 builds were never published here).
+  0.31 Keys tab: runs of F-key numbers read as hotkeys (EnhancedBrawling's style switcher: F1-F3, F7-F10).
+       Find anything (Ctrl+K); F1 / "? Help" on every tab; Help menu with First steps, keyboard shortcuts
+         and Ask for help (a GitHub issue with your versions filled in).
+       Every message and dialog in Sage's own style; Esc closes any window.
+       MIT License.
+  0.3  Everything since 0.1 (the 0.2 builds were never published here).
        Keys tab: every mod hotkey on one keyboard and mouse, clashes with the game and between mods, change wizard.
          Reads Windows key codes, JavaScript keyCodes, DirectInput scan codes / DIK_ names, .NET Keys. names
          and numbers a comment calls key codes; writes changes back in the same notation.

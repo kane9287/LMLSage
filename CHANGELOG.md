@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.31 (build 2026.12.06)
+## 0.31 (build 2026.12.08)
+
+Changes since 0.3.
+
+- **More keys on the Keys tab.** A run of three or more settings set to F-key numbers is read as hotkeys, even when their names don't say "key": EnhancedBrawling's brawling-style switcher (`Player = 112`, `Player_Winter1 = 113`, `Bruiser = 114`, `Micah_Finale = 118`…) now shows as F1, F2, F3, F7, F8, F9 and F10, with its clashes.
+- **Find anything (Ctrl+K).** Type a few letters of any button, menu entry, tab, mod or help topic and press Enter.
+- **Help on every tab.** Press **F1**, or click "? Help" at the top right of a tab: what it shows and what to do there, with a link to the right part of the guide.
+- **Help menu.** *First steps* (a checklist with a button for each step; it opens once on the first run), *Keyboard shortcuts* (Ctrl+/), the user guide, and *Ask for help*, which opens a GitHub issue form with your Sage, LML and Windows versions filled in (no folder names) and offers to save your Doctor report.
+- **Every window in Sage's style.** Messages now use the current skin, with an owl, clickable links and *Copy text*, instead of plain Windows boxes; the dialogs that had no header got one; **Esc** closes any window.
+- **MIT License.** Sage is open source under the MIT License: fork it, change it and share your version, keeping the notice. The license is in the release zip and in Sage.exe (About → License); `THIRD_PARTY_NOTICES.md` credits the game data from other projects.
+- Screenshots retaken, with new ones for Keys, Wise fix, Watcher, Find anything, help, First steps, Add advice, messages and shortcuts.
+
+## 0.3 (build 2026.12.06)
 
 Everything since 0.1 in one release (the 0.2 builds were never published on Nexus).
 
@@ -14,11 +26,6 @@ Everything since 0.1 in one release (the 0.2 builds were never published on Nexu
 - **Tips must point at a mod:** a link to a mod's page (Nexus, GitHub, rdr2mods.com, GameBanana, ModDB) or a mod you have. A Nexus link to a mod you have counts as naming it. Sharing fills in the mod's page when Sage knows it.
 - **Catch the owl.** She flies in from a random side at start-up. Click her in flight and she settles in the window's corner, hovering in her idle loop; click again and she flies up to the Sage box and vanishes. Otherwise she idles in the corner of the About page.
 - **Nexus main image** redrawn with large, bold points.
-- **F-key hotkeys with plain names.** A run of settings set to F-key numbers is read as hotkeys: EnhancedBrawling's style switcher (`Player = 112`, `Bruiser = 114`…) now shows on the Keys tab as F1, F2, F3, F7, F8, F9 and F10.
-- **Getting around.** *Find anything* (Ctrl+K) searches every button, menu entry, tab, mod and help topic; **F1** or the "? Help" in each tab header explains the tab; **Help** menu with *First steps* (a checklist with a button per step, shown once on the first run), *Keyboard shortcuts* (Ctrl+/), the user guide and *Ask for help*, which opens a GitHub issue form with your versions filled in (new `problem` issue form).
-- **Art pass on every window.** Messages are drawn in the current skin with an owl, clickable links and *Copy text* (instead of plain Windows boxes); every dialog has Sage's header; **Esc** closes any window.
-- **MIT License.** Sage is now open source under the MIT License (`LICENSE`, also embedded in Sage.exe: About → License, and in the release zip). `THIRD_PARTY_NOTICES.md` lists the game data from other projects and the banner fonts.
-- **Screenshots** retaken for 0.3, with new ones for Keys, Wise fix, Watcher, Find anything, help, First steps, Add advice, messages and shortcuts.
 - **Keys tab (the Keys owl).** Every hotkey from every mod's settings (INI, TXT, TOML, JSON — hex, decimal, letters, key names, mouse buttons, key lists, ScriptHook's Hold+Press keys, game actions by `INPUT_` name or hash, controller buttons) on a full keyboard and mouse. Keys are coloured: free, used by the game, one mod, a mod and the game, or two mods (clash). The game's own controls (all 670 actions with their default keys, controller buttons and situations) come from femga/rdr3_discoveries. Pick the situation (on foot, horse, wagon, menus). Double-click any binding to change it: the wizard shows the line in the file, lets you press any key or mouse button (or pick a game action / pad button, or type a custom value), checks the new key live against the game and the other mods, previews the new line and writes only that value, byte for byte, with a backup. Keys a mod hard-codes can be added by hand. The Doctor uses the same scan.
 - **One Sage at a time.** Starting Sage again brings the open window to the front.
 - **Owls.** Every owl is now transparent (no rounded tile), including the app icon; every window has the owl icon. New owls: Keys, Merge, Wise, Tips, Watcher. At start-up the owl flies a loop over the window and lands on the Sage box (can be turned off). `art/owl_flight.gif` has the same flight for web pages.
@@ -32,7 +39,7 @@ Everything since 0.1 in one release (the 0.2 builds were never published on Nexu
 - **Plugins tab.** Search, sortable columns, a details pane (what the plugin needs, what's missing, game systems it controls, its settings files, hotkeys and Doctor findings), open its INI or folder, find it on Nexus, plugin profiles (save and switch sets), "only essentials on" for crash hunting, copy the list.
 - **More Doctor checks.** Plugins' own logs with recent errors, the same mod installed in two folders, and a Sage merged mod that isn't below the mods it merged.
 - **Community tips.** The Advisor reads `#SAGE-TIP#` posts on Sage's Nexus page (text, links, the mods named, which goes below which); you keep or reject each. **Add advice…** writes your own (a tip, an order rule, or "these two don't mix") and can share it as a `#SAGE-TIP#` post. **Your advice…** manages both.
-- **Sage Watcher** (optional, off by default). A small ScriptHookRDR2 plugin (`watcher/SageWatcher.c`, no CRT, built with clang) that Sage installs only when asked. In game it shows a small owl and "Sage 0.31 (build …) - Watcher collecting debug data", and logs frame times, memory, position, in-game time, hitches, hangs, serious exceptions with their module, crashes with module and offset, and clean exits. The Doctor reads the log: crashes inside a plugin, fragile plugins, sessions that didn't end cleanly, low memory, frequent hitches.
+- **Sage Watcher** (optional, off by default). A small ScriptHookRDR2 plugin (`watcher/SageWatcher.c`, no CRT, built with clang) that Sage installs only when asked. In game it shows a small owl and "Sage 0.3 (build …) - Watcher collecting debug data", and logs frame times, memory, position, in-game time, hitches, hangs, serious exceptions with their module, crashes with module and offset, and clean exits. The Doctor reads the log: crashes inside a plugin, fragile plugins, sessions that didn't end cleanly, low memory, frequent hitches.
 - **Mod updates you already have aren't flagged.** A mod installed after its newest Nexus upload, with the latest version or upload timestamp in its folder name, or whose version matches a current main file, counts as current even if the author didn't raise the version number. **Mine is current** silences one for good.
 - **Softer 8-bit owl** in the Underground skin (a NES-style triangle voice, low-passed).
 - Audit fixes: the shared-rules download no longer overrides your web-cache setting; *Test key* no longer freezes the Settings window.

@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 namespace LmlSage
 {
-    public static class AppInfo { public const string Version = "0.31"; public const string Build = "2026.12.06"; public const string Name = "Sage"; }
+    public static class AppInfo { public const string Version = "0.31"; public const string Build = "2026.12.08"; public const string Name = "Sage"; }
 
     static class Program
     {
