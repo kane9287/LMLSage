@@ -1631,7 +1631,8 @@ namespace LmlSage
                 if (shared != null) AppendRt(rt, "Shared rules: list of " + shared.Updated + ", " + shared.RuleCount + " rule(s) (" + shared.Origin + ")\n", Theme.UiFont, Theme.Muted);
                 if (gameBuild != null) AppendRt(rt, "Game build: " + gameBuild + "\n", Theme.UiFont, Theme.Muted);
                 AppendRt(rt, "\nSage is independent and isn't affiliated with or endorsed by the author of Lenny's Mod Loader.", Theme.UiFont, Theme.Muted);
-            }, new string[0], new KeyValuePair<string, Action>("Check for updates", CheckEverything));
+                AppendRt(rt, "\nCopyright (c) 2026 rams95 · MIT License: use it, change it, fork it and share your version, keeping the copyright notice.\nhttps://github.com/rams95blue/LMLSage/blob/main/LICENSE", Theme.UiFont, Theme.Muted);
+            }, new string[0], new KeyValuePair<string, Action>("License", ShowLicense), new KeyValuePair<string, Action>("Check for updates", CheckEverything));
             // the owl idles in the corner of the About page (unless she's resting in the main window's corner)
             try
             {
@@ -1860,8 +1861,8 @@ namespace LmlSage
             var f = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 560), BackColor = Theme.Face, Font = Theme.UiFont, ShowIcon = false, MinimizeBox = false };
             var rt = MkRich(); fill(rt); HookLinks(rt); Linkify(rt, linkMods);
             string sub = title.StartsWith("What changed") ? "Everything that differs from the setup you marked as known good." : title.StartsWith("Sort") ? "Shared rules, Sage's own rules and authors' instructions." :
-                         title.StartsWith("Merge") ? "Combine the copies several mods replace, value by value." : title.StartsWith("Compare") ? "Your setup next to someone else's." : title.StartsWith("About") ? "Version, links and checksum." : title.StartsWith("Find") ? "Turn off half the suspects, play, answer, repeat." : "";
-            string theme = title.StartsWith("Sort") || title.StartsWith("About") ? "advisor" : title.StartsWith("Merge") || title.StartsWith("Compare") ? "conflicts" : "troubleshoot";
+                         title.StartsWith("Merge") ? "Combine the copies several mods replace, value by value." : title.StartsWith("Compare") ? "Your setup next to someone else's." : title.StartsWith("About") ? "Version, links and checksum." : title == "License" ? "MIT: use it, change it, fork it, share it — keep this notice." : title.StartsWith("Find") ? "Turn off half the suspects, play, answer, repeat." : "";
+            string theme = title.StartsWith("Sort") || title.StartsWith("About") || title == "License" ? "advisor" : title.StartsWith("Merge") || title.StartsWith("Compare") ? "conflicts" : "troubleshoot";
             var hdr = new TabHeader(theme, title, sub);
             var close = MkButton("Close", (s, e) => f.Close()); close.Dock = DockStyle.Right;
             var bar = new Panel { Dock = DockStyle.Bottom, Height = 36, BackColor = Theme.Face, Padding = new Padding(0, 6, 0, 0) }; bar.Controls.Add(close);

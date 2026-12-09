@@ -45,7 +45,8 @@ jobs:
           $v = "${{ github.ref_name }}".TrimStart('v')
           New-Item -ItemType Directory dist | Out-Null
           Copy-Item bin/Release/net48/Sage.exe dist/Sage.exe
-          Compress-Archive -Path dist/Sage.exe -DestinationPath "dist/Sage-$v.zip"
+          Copy-Item LICENSE dist/LICENSE.txt
+          Compress-Archive -Path dist/Sage.exe, dist/LICENSE.txt -DestinationPath "dist/Sage-$v.zip"
           $lines = Get-ChildItem dist -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
           $lines | Set-Content dist/SHA256SUMS.txt -Encoding ascii
           Get-Content dist/SHA256SUMS.txt

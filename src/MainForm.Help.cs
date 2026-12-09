@@ -143,6 +143,18 @@ namespace LmlSage
             }
         }
 
+        /// Sage's MIT License (embedded in the exe, so it travels with every copy) and where the rest comes from.
+        void ShowLicense()
+        {
+            string text = "";
+            try { using (var st = typeof(MainForm).Assembly.GetManifestResourceStream("LICENSE.txt")) if (st != null) using (var r = new StreamReader(st)) text = r.ReadToEnd(); } catch { }
+            TextReport("License", rt =>
+            {
+                AppendRt(rt, text.Length > 0 ? text : "MIT License — https://github.com/rams95blue/LMLSage/blob/main/LICENSE", Theme.Mono, Theme.Text);
+                AppendRt(rt, "\nNot covered by this license: the game-control and native names Sage looks up (from femga/rdr3_discoveries and alloc8or/rdr3-nativedb-data). See https://github.com/rams95blue/LMLSage/blob/main/THIRD_PARTY_NOTICES.md", Theme.UiFont, Theme.Muted);
+            }, new string[0]);
+        }
+
         // ------------------------------------------------------------------ keyboard shortcuts
         void ShowShortcuts()
         {

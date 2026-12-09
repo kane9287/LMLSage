@@ -8,6 +8,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Sage (addon for Lenny's Mod Loader)")]
 [assembly: System.Reflection.AssemblyDescription("Requires Lenny's Mod Loader. Load order doctor, conflict analyser and author-instruction advisor.")]
 [assembly: System.Reflection.AssemblyProduct("Sage — Doctor & Advisor addon for Lenny's Mod Loader")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 rams95 · MIT License")]
 [assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
 [assembly: System.Reflection.AssemblyInformationalVersion("0.3")]

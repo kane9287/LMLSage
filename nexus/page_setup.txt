@@ -28,13 +28,14 @@ Requirements tab
   Off-site: .NET Framework 4.8 — https://dotnet.microsoft.com/download/dotnet-framework/net48
             Note: "Already part of Windows 10 1903+ and Windows 11."
 
-Permissions (your choice; these are suggestions)
-  Upload to other sites ............ ask first
-  Modify / reupload modified ........ ask first
-  Convert to other games ............ no
-  Asset use ......................... owl art: ask first
-  Commercial use .................... no
+Permissions (match the MIT License in the repo: anything goes as long as the copyright notice stays)
+  Upload to other sites ............ yes, with credit (keep LICENSE)
+  Modify / reupload modified ........ yes, with credit (keep LICENSE)
+  Convert to other games ............ yes
+  Asset use ......................... yes, with credit (owl art is MIT too)
+  Commercial use .................... yes (MIT allows it)
   Donation points ................... your choice
+  Extra text ........................ "Sage is under the MIT License: https://github.com/rams95blue/LMLSage/blob/main/LICENSE"
 
 Main file
   Name .......... Sage 0.3

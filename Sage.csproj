@@ -33,6 +33,7 @@
     <!-- owl art, loaded by name at runtime (Theme.Owl / Theme.OwlArt) -->
     <EmbeddedResource Include="assets\owl_*.png" LogicalName="%(Filename)%(Extension)" />
     <!-- built-in copy of the shared load-order rules (used offline) -->
+    <EmbeddedResource Include="LICENSE" LogicalName="LICENSE.txt" />
     <EmbeddedResource Include="rules\lml-rules.json" LogicalName="lml-rules.json" />
     <EmbeddedResource Include="rules\asi-natives.json" LogicalName="asi-natives.json" />
     <EmbeddedResource Include="rules\game-controls.json" LogicalName="game-controls.json" />

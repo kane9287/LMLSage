@@ -146,4 +146,9 @@ dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Re
 - LML's license forbids reverse engineering or redistributing it, so Sage works only through LML's own files (`lml\mods.xml`, each mod's `install.xml`, the logs) and ships nothing from LML.
 - Sage is an independent project. It isn't affiliated with or endorsed by the author of Lenny's Mod Loader.
 
+## License
+
+Sage is under the [MIT License](LICENSE): use it, change it, fork it and share your version, keeping the copyright notice.
+Game data from other projects and the fonts used for the banners are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 Made by **rams95**.
