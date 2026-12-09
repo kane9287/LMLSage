@@ -9,13 +9,13 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyDescription("Requires Lenny's Mod Loader. Load order doctor, conflict analyser and author-instruction advisor.")]
 [assembly: System.Reflection.AssemblyProduct("Sage — Doctor & Advisor addon for Lenny's Mod Loader")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 rams95 · MIT License")]
-[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.3")]
+[assembly: System.Reflection.AssemblyVersion("0.31.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.31.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.31")]
 
 namespace LmlSage
 {
-    public static class AppInfo { public const string Version = "0.3"; public const string Build = "2026.12.06"; public const string Name = "Sage"; }
+    public static class AppInfo { public const string Version = "0.31"; public const string Build = "2026.12.06"; public const string Name = "Sage"; }
 
     static class Program
     {

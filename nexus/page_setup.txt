@@ -3,7 +3,7 @@ Sage — Nexus page checklist
 
 Mod name ........ Sage - Doctor and Advisor for Lenny's Mod Loader
 Category ........ Utilities (Tools is the alternative)
-Version ......... 0.3
+Version ......... 0.31
 Summary ......... see summary.txt
 Description ..... paste description.bbcode in BBCode mode. Every image in it (header, owls, screenshots) loads
                   from GitHub (raw.githubusercontent.com/rams95blue/LMLSage/main/...), so pushing new art updates the page.
@@ -38,14 +38,14 @@ Permissions (match the MIT License in the repo: anything goes as long as the cop
   Extra text ........................ "Sage is under the MIT License: https://github.com/rams95blue/LMLSage/blob/main/LICENSE"
 
 Main file
-  Name .......... Sage 0.3
-  Version ....... 0.3
+  Name .......... Sage 0.31
+  Version ....... 0.31
   Category ...... Main file  (move 0.1 to "Old files")
   Description ... Single exe. Extract anywhere and run. Requires Lenny's Mod Loader.
                   Source code on GitHub; SHA-256 in SHA256SUMS.txt on the GitHub release.
 
 Changelog (Nexus "Logs" tab)
-  0.3  Everything since 0.1 (the 0.2 builds were never published here).
+  0.31 Everything since 0.1 (the 0.2 builds were never published here).
        Keys tab: every mod hotkey on one keyboard and mouse, clashes with the game and between mods, change wizard.
          Reads Windows key codes, JavaScript keyCodes, DirectInput scan codes / DIK_ names, .NET Keys. names
          and numbers a comment calls key codes; writes changes back in the same notation.

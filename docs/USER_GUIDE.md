@@ -1,4 +1,4 @@
-# Sage 0.3 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
+# Sage 0.31 — Doctor & Advisor addon for Lenny's Mod Loader (RDR2)
 
 **Requires [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/)** (`vfs.asi` + its DLLs next to `RDR2.exe`).
 
@@ -306,7 +306,7 @@ Lists every ASI plugin the loader will load (game folder, `scripts\`, `plugins\`
 To write a tip on Nexus by hand, start the post with `#SAGE-TIP#`, name the mods as they're called on Nexus, and add a link if it helps, for example: `#SAGE-TIP# Weather Pack B must be below Lighting Pack A, see https://…`
 
 ## Sage Watcher (debug data while you play)
-Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`SageWatcher.asi`, built from [`watcher/SageWatcher.c`](../watcher/SageWatcher.c)). It's off by default. While on, a little pixel owl idles at the top of the screen next to "Sage 0.3 (build …) - Watcher collecting debug data" (or just the owl, or fading away, or nothing: see below), and `SageWatcher.log` next to RDR2.exe records:
+Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`SageWatcher.asi`, built from [`watcher/SageWatcher.c`](../watcher/SageWatcher.c)). It's off by default. While on, a little pixel owl idles at the top of the screen next to "Sage 0.31 (build …) - Watcher collecting debug data" (or just the owl, or fading away, or nothing: see below), and `SageWatcher.log` next to RDR2.exe records:
 - the game build and every DLL/ASI loaded (and any loaded later)
 - every 30 s: average frame rate and worst frame, memory (the game's and Windows'), position, in-game time, weather, on foot or mounted, mission, loading or paused
 - hitches (frames over 250 ms outside loading screens) and hangs (scripts stopped for 15 s)

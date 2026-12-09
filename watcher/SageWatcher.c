@@ -67,7 +67,7 @@ void *memset(void *d, int c, u64 n) { unsigned char *p = d; while (n--) *p++ = (
 void *memcpy(void *d, const void *s, u64 n) { unsigned char *p = d; const unsigned char *q = s; while (n--) *p++ = *q++; return d; }
 
 #ifndef SAGE_VERSION
-#define SAGE_VERSION "0.3"
+#define SAGE_VERSION "0.31"
 #endif
 #ifndef SAGE_BUILD
 #define SAGE_BUILD "2026.12.06"

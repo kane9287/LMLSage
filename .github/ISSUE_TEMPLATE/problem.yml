@@ -20,7 +20,7 @@ body:
     attributes:
       label: Versions
       description: Filled in by Sage (Sage, LML, Windows, number of mods).
-      placeholder: Sage 0.3 (build …) · LML … · Windows …
+      placeholder: Sage 0.31 (build …) · LML … · Windows …
   - type: textarea
     id: report
     attributes:

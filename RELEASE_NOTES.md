@@ -1,4 +1,4 @@
-# Sage 0.3 (build 2026.12.06)
+# Sage 0.31 (build 2026.12.06)
 
 Everything since 0.1 in one release (the 0.2 builds were never published on Nexus).
 
@@ -60,7 +60,7 @@ Everything since 0.1 in one release (the 0.2 builds were never published on Nexu
 
 ### Install
 
-Download `Sage-0.3.zip` and extract `Sage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
+Download `Sage-0.31.zip` and extract `Sage.exe` anywhere (your game folder is a good place). It needs Windows 10/11 with .NET Framework 4.8.
 
 ### Verify the download
 

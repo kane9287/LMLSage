@@ -113,7 +113,7 @@ certutil -hashfile Sage.exe SHA256
 
 **More → About Sage** shows the SHA-256 of the exe you're running. When the repository has a code-signing certificate (secrets `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD`), the release exe is also Authenticode-signed.
 
-To publish a release, push a tag such as `v0.3`.
+To publish a release, push a tag such as `v0.31`.
 
 ## Tests
 
